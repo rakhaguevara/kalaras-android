@@ -1,0 +1,30 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin
+# Firebase config and Supabase local secrets (PTD-Mobile sections 12-13)
+google-services.json
+supabase/.env
+supabase/.temp
+supabase/.branches
+# Tugas kuliah lain di folder ini, bukan bagian Kalaras
+/b-arab/
+/pab/
+/pgim/
+/Laporan_Tugas_TinkerCAD.docx
+# Pengaturan lokal per komputer
+.claude/settings.local.json
+# Hasil build di semua modul
+build/

@@ -1,0 +1,22 @@
+# Kalaras (Android, tugas akhir)
+
+Aplikasi Android native untuk Kalaras (Penjadwal Cerdas Mahasiswa). Acuan di `docs/`:
+- `PTD-Mobile.md`: satu-satunya acuan teknologi. Bila PRD menyebut tech stack lain, PTD yang berlaku.
+- `PRD Penjadwal Cerdas Mahasiswa (versi demo).md`: perilaku produk, rumus skor, aturan keputusan.
+- `KALARAS-KONTEKS.md`: keputusan terbaru pemilik proyek.
+- `DESIGN-PWA.md`: token desain (warna, tipografi, bentuk) yang juga dipakai di Android.
+
+Proyek ini **tidak boleh** dipakai untuk Hacking Day Hackvidia (versi lomba adalah PWA terpisah).
+
+## Aturan
+- `:engine` adalah Kotlin murni: tidak boleh mengimpor Android, Compose, atau supabase-kt. Semua angka yang bisa dikalibrasi ada di `EngineConfig.kt`.
+- Mesin aturan menghitung (bentrok, skor, poin, penempatan jadwal); LLM hanya mengekstrak dan menjelaskan. Hasil AI berstatus draf sampai dikonfirmasi pengguna.
+- Versi dependensi hanya di `gradle/libs.versions.toml`; cek repositori Maven, jangan menulis versi dari ingatan.
+- Kunci LLM hanya di Supabase secrets. Di klien hanya URL Supabase dan anon key, dibaca dari `local.properties` (`supabase.url`, `supabase.anonKey`) lewat `BuildConfig`.
+- Zona waktu Asia/Jakarta selalu eksplisit; tidak ada jam sistem tersembunyi di engine.
+- Item `[KEPUTUSAN TERBUKA]` di PTD belum diputuskan; ajukan sebagai usulan, jangan dianggap keputusan.
+
+## Perintah
+JDK: pakai JBR Android Studio (`C:/Program Files/Android/Android Studio/jbr`, Java 25).
+- `./gradlew :engine:test`: uji mesin aturan (JVM, tanpa emulator)
+- `./gradlew :app:assembleDebug`: build APK debug
