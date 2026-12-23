@@ -58,6 +58,11 @@ class RepositoriKalaras(private val jam: JamDemo) {
         k.copy(kalender = k.kalender.copy(tugas = k.kalender.tugas.filter { it.id !in ids } + tugas))
     }
 
+    /** Replaces every work block of a task, so scheduling it again does not stack blocks. */
+    fun gantiBlokTugas(tugasId: String, blok: List<Acara>) = _keadaan.update { k ->
+        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.tugasId != tugasId } + blok))
+    }
+
     fun tandaiSelesai(tugasId: String) = _keadaan.update { k ->
         k.copy(
             kalender = k.kalender.copy(

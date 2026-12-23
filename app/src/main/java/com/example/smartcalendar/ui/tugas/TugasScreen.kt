@@ -161,6 +161,7 @@ private fun DialogTambahTugas(zona: ZoneId, sekarang: Instant, onTutup: () -> Un
                     value = judul,
                     onValueChange = { judul = it },
                     label = { Text("Judul") },
+                    supportingText = if (judul.isBlank()) ({ Text("Judul wajib diisi.") }) else null,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge,
                     shape = Bentuk.md,

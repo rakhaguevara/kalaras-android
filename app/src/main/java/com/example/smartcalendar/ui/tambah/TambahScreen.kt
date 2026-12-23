@@ -1,5 +1,6 @@
 package com.example.smartcalendar.ui.tambah
 
+import com.example.smartcalendar.ui.komponen.Memuat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -158,7 +159,7 @@ fun TambahScreen(
                 }
                 Tahap.PERIKSA -> LangkahPeriksa(ui, vm)
                 Tahap.MENGHITUNG -> {
-                    Text("Menghitung bentrok dan skor beban…", style = MaterialTheme.typography.bodyLarge, color = Warna.onSurfaceMuted)
+                    Memuat("Menghitung bentrok dan skor beban…")
                 }
                 Tahap.KEPUTUSAN -> ui.hasil?.let { KartuKeputusan(ui, it, vm::pakaiSlot, vm::koreksi) }
             }

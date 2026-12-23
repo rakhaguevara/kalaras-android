@@ -50,6 +50,9 @@ data class KalenderUi(
     val bentrokPer: Map<String, List<Bentrok>>,
     val tugasDekat: List<Tugas>,
     val jamKosong: Double,
+    val kapasitasJam: Double,
+    /** Dates of the selected month with any acara, for the dots on the month grid. */
+    val hariBerAcara: Set<LocalDate> = emptySet(),
 ) {
     val awal: LocalDate get() = analisis.awal
     val hariPadat: Int get() = analisis.harian.count { it.kategori != KategoriBeban.RINGAN }
@@ -101,7 +104,13 @@ class KalenderViewModel(private val repo: RepositoriKalaras, private val jam: Ja
                 it.deadline.isBefore(sekarang.plus(Duration.ofDays(7)))
         }
         val jamKosong = analisis.harian.sumOf { maxOf(0.0, k.profil.kapasitasJam - it.totalJam) }
-        KalenderUi(k.persona, zona, sekarang, jam.hariIni(), p, analisis, kejadian, bentrokPer, tugasDekat, jamKosong)
+        val bulan = p.dipilih.withDayOfMonth(1)
+        val hariBerAcara = ekspansi(k.kalender.acara, bulan, bulan.plusMonths(1).minusDays(1), zona)
+            .map { it.mulai.tanggal(zona) }.toSet()
+        KalenderUi(
+            k.persona, zona, sekarang, jam.hariIni(), p, analisis, kejadian, bentrokPer, tugasDekat, jamKosong,
+            k.profil.kapasitasJam, hariBerAcara,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), awal())
 
     private fun awal(): KalenderUi {
@@ -110,6 +119,7 @@ class KalenderViewModel(private val repo: RepositoriKalaras, private val jam: Ja
         return KalenderUi(
             k.persona, k.profil.zona, jam.sekarang(), hari, pilihan.value,
             analisisMinggu(k.kalender, hari, k.profil), emptyList(), emptyMap(), emptyList(), 0.0,
+            k.profil.kapasitasJam,
         )
     }
 

@@ -1,5 +1,9 @@
 package com.example.smartcalendar.ui
 
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.data.RepositoriKalaras
+import org.koin.compose.koinInject
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,7 +83,11 @@ fun KalarasApp() {
     LaunchedEffect(pesan) {
         pesan?.let { snackbar.showSnackbar(it); pesan = null }
     }
-    val selesai: (String?) -> Unit = { p -> nav.popBackStack(); if (p != null) pesan = p }
+    // Only pop a flow screen: a double tap must not pop the tab underneath and leave a blank screen.
+    val selesai: (String?) -> Unit = { p ->
+        if (TUJUAN.none { nav.currentDestination?.hasRoute(it.kelas) == true }) nav.popBackStack()
+        if (p != null) pesan = p
+    }
 
     val entri by nav.currentBackStackEntryAsState()
     val tujuanAktif = TUJUAN.firstOrNull { t -> entri?.destination?.hasRoute(t.kelas) == true }
@@ -93,13 +101,7 @@ fun KalarasApp() {
                 BilahBawah(
                     nav = nav,
                     aktif = tujuanAktif,
-                    onTambah = {
-                        if (tujuanAktif.rute == RuteKalender ||
-                            tujuanAktif.rute == RuteBeban
-                        ) {
-                            nav.navigate(RuteTambah())
-                        }
-                    },
+                    onTambah = { nav.navigate(RuteTambah()) { launchSingleTop = true } },
                 )
             }
         },
@@ -110,7 +112,12 @@ fun KalarasApp() {
             // Full-screen flows draw their own bars; only tabs take the scaffold's padding.
             modifier = if (tujuanAktif != null) Modifier.padding(padding) else Modifier,
         ) {
-            composable<RuteKalender> { KalenderScreen(onCekDraf = { nav.navigate(RuteTambah(drafId = it)) }) }
+            composable<RuteKalender> {
+                KalenderScreen(
+                    onCekDraf = { nav.navigate(RuteTambah(drafId = it)) },
+                    onAnalisis = { nav.bukaTab(RuteBeban) },
+                )
+            }
             composable<RuteBeban> { BebanScreen() }
             composable<RuteTugas> {
                 TugasScreen(
@@ -126,8 +133,15 @@ fun KalarasApp() {
     }
 }
 
+private fun NavHostController.bukaTab(rute: Any) = navigate(rute) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
 @Composable
-private fun BilahAtas() {
+private fun BilahAtas(repo: RepositoriKalaras = koinInject()) {
+    val keadaan by repo.keadaan.collectAsStateWithLifecycle()
     Row(
         Modifier
             .fillMaxWidth()
@@ -162,7 +176,7 @@ private fun BilahAtas() {
         )
 
         Text(
-            "8 jam/hari · WIB",
+            "${angkaJam(keadaan.profil.kapasitasJam)} jam/hari · WIB",
             modifier = Modifier
                 .clip(CircleShape)
                 .background(Warna.surface)
@@ -209,15 +223,7 @@ private fun BilahBawah(
                             if (dipilih) Warna.primaryContainer
                             else Color.Transparent,
                         )
-                        .clickable {
-                            nav.navigate(tujuan.rute) {
-                                popUpTo(nav.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
+                        .clickable { nav.bukaTab(tujuan.rute) }
                         .padding(
                             horizontal = if (dipilih) 16.dp else 13.dp,
                             vertical = 12.dp,

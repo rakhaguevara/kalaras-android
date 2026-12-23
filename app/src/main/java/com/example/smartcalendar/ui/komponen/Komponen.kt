@@ -1,5 +1,13 @@
 package com.example.smartcalendar.ui.komponen
 
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -268,17 +276,38 @@ fun BlokAi(judul: String, modifier: Modifier = Modifier, isi: @Composable () -> 
 }
 
 /** "AI sedang menyusun" skeleton, instead of a bare spinner. */
+/** Spinner with a label, for work that is not the AI. */
+@Composable
+fun Memuat(teks: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(Modifier.size(22.dp), color = Warna.primary, strokeWidth = 2.5.dp)
+        Spacer(Modifier.width(12.dp))
+        Text(teks, style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted)
+    }
+}
+
 @Composable
 fun KerangkaAi(teks: String = "AI sedang menyusun…", baris: Int = 3) {
+    val denyut by rememberInfiniteTransition(label = "kerangka").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+        label = "denyut",
+    )
     BlokAi(teks) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinearProgressIndicator(Modifier.fillMaxWidth(), color = Warna.ai)
             repeat(baris) { i ->
                 Box(
                     Modifier
                         .fillMaxWidth(if (i == baris - 1) 0.6f else 1f)
                         .height(12.dp)
                         .clip(Bentuk.sm)
-                        .background(Warna.surface.copy(alpha = 0.7f)),
+                        .background(Warna.surface.copy(alpha = denyut)),
                 )
             }
         }

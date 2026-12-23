@@ -89,6 +89,7 @@ import java.util.Locale
 @Composable
 fun KalenderScreen(
     onCekDraf: (String) -> Unit,
+    onAnalisis: () -> Unit,
     vm: KalenderViewModel = koinViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -105,7 +106,7 @@ fun KalenderScreen(
             )
         }
 
-        item { RingkasanMinggu(ui) }
+        item { RingkasanMinggu(ui, onAnalisis) }
 
         item {
             KontrolSegmen(
@@ -159,6 +160,7 @@ fun KalenderScreen(
                         hariIni = tanggal == ui.hariIni,
                         bentrokPer = ui.bentrokPer,
                         filter = ui.pilihan.filter,
+                        kapasitasJam = ui.kapasitasJam,
                         tidakAdaAcaraMingguIni = ui.kejadian.isEmpty(),
                         onAcaraKlik = { detail = it },
                     )
@@ -221,7 +223,7 @@ fun KalenderScreen(
                     KalenderBulan(
                         tanggal = tanggal,
                         hariIni = ui.hariIni,
-                        acara = ui.kejadian,
+                        hariBerAcara = ui.hariBerAcara,
                         onPilihTanggal = vm::pilihTanggal,
                     )
                 }
@@ -236,6 +238,7 @@ fun KalenderScreen(
                         hariIni = tanggal == ui.hariIni,
                         bentrokPer = ui.bentrokPer,
                         filter = ui.pilihan.filter,
+                        kapasitasJam = ui.kapasitasJam,
                         tidakAdaAcaraMingguIni = ui.kejadian.isEmpty(),
                         onAcaraKlik = { detail = it },
                     )
@@ -368,7 +371,7 @@ private fun HeaderKalender(
 }
 
 @Composable
-private fun RingkasanMinggu(ui: KalenderUi) {
+private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
     val skorKategori = kategori(ui.analisis.skor)
 
     KartuPermukaan(
@@ -391,6 +394,7 @@ private fun RingkasanMinggu(ui: KalenderUi) {
                         .clip(CircleShape)
                         .background(Warna.surface)
                         .border(1.dp, Warna.outline, CircleShape)
+                        .clickable(role = Role.Button, onClick = onAnalisis)
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = Warna.onPrimaryContainer,
@@ -526,7 +530,7 @@ private fun TabFilter(
             val aktif = ui.pilihan.filter == nilai
             val jumlah = when (nilai) {
                 Filter.SEMUA -> ui.kejadian.size
-                Filter.BENTROK -> ui.bentrokPer.size
+                Filter.BENTROK -> ui.kejadian.count { it.id in ui.bentrokPer }
                 Filter.DRAF -> ui.jumlahDraf
             }
 
@@ -670,7 +674,7 @@ private fun JalurHari(
 private fun KalenderBulan(
     tanggal: LocalDate,
     hariIni: LocalDate,
-    acara: List<Acara>,
+    hariBerAcara: Set<LocalDate>,
     onPilihTanggal: (LocalDate) -> Unit,
 ) {
     val bulan = tanggal.withDayOfMonth(1)
@@ -719,9 +723,7 @@ private fun KalenderBulan(
                         val dipilih = hari == tanggal
                         val hariIniAktif = hari == hariIni
                         val bulanIni = hari.month == bulan.month && hari.year == bulan.year
-                        val adaAcara = acara.any {
-                            it.mulai.atZone(ZoneId.systemDefault()).toLocalDate() == hari
-                        }
+                        val adaAcara = hari in hariBerAcara
 
                         Column(
                             modifier = Modifier
@@ -843,6 +845,7 @@ private fun AgendaHari(
     hariIni: Boolean,
     bentrokPer: Map<String, List<Bentrok>>,
     filter: Filter,
+    kapasitasJam: Double,
     tidakAdaAcaraMingguIni: Boolean,
     onAcaraKlik: (Acara) -> Unit,
 ) {
@@ -860,9 +863,9 @@ private fun AgendaHari(
             )
 
             if (rincian != null) {
-                val kapasitasSisa = (8.0 - rincian.totalJam).coerceAtLeast(0.0)
+                val kapasitasSisa = (kapasitasJam - rincian.totalJam).coerceAtLeast(0.0)
                 Text(
-                    "Terisi ${angkaJam(rincian.totalJam)} jam · sisa ${angkaJam(kapasitasSisa)} jam dari 8 jam",
+                    "Terisi ${angkaJam(rincian.totalJam)} jam · sisa ${angkaJam(kapasitasSisa)} jam dari ${angkaJam(kapasitasJam)} jam",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Warna.onSurfaceMuted,
                 )
@@ -870,11 +873,6 @@ private fun AgendaHari(
             }
 
             if (acara.isNotEmpty()) {
-                Text(
-                    "Tepi kuning menandai kegiatan terpanjang atau fleksibel yang membuat hari ini padat",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Warna.onSurfaceMuted,
-                )
                 HorizontalDivider(color = Warna.outline)
                 DaftarTimeline(
                     acara = acara,
@@ -882,6 +880,7 @@ private fun AgendaHari(
                     sekarang = sekarang,
                     hariIni = hariIni,
                     bentrokPer = bentrokPer,
+                    tampilkanJeda = filter == Filter.SEMUA,
                     onAcaraKlik = onAcaraKlik,
                 )
             } else {
@@ -901,10 +900,12 @@ private fun DaftarTimeline(
     sekarang: java.time.Instant,
     hariIni: Boolean,
     bentrokPer: Map<String, List<Bentrok>>,
+    tampilkanJeda: Boolean,
     onAcaraKlik: (Acara) -> Unit,
 ) {
+    val berikutSekarang = acara.indexOfFirst { it.mulai.isAfter(sekarang) }
     acara.forEachIndexed { indeks, kegiatan ->
-        if (hariIni && indeks == 0 && kegiatan.mulai.isAfter(sekarang)) {
+        if (hariIni && indeks == berikutSekarang) {
             GarisSekarang(jam = sekarang.jamTeks(zona))
         }
 
@@ -916,10 +917,14 @@ private fun DaftarTimeline(
         )
 
         val berikutnya = acara.getOrNull(indeks + 1)
-        if (berikutnya != null) {
+        // A filtered list skips events, so the gap between two rows would be wrong there.
+        if (tampilkanJeda && berikutnya != null) {
             val jedaMenit = Duration.between(kegiatan.selesai, berikutnya.mulai).toMinutes()
             if (jedaMenit > 0) {
-                TeksJeda(jedaMenit)
+                val kurang = bentrokPer[kegiatan.id].orEmpty().any {
+                    it is Bentrok.JedaKurang && it.sebelum.id == kegiatan.id && it.sesudah.id == berikutnya.id
+                }
+                TeksJeda(jedaMenit, kurang)
             }
         }
     }
@@ -1013,14 +1018,15 @@ private fun BarisTimeline(
 }
 
 @Composable
-private fun TeksJeda(menit: Long) {
+private fun TeksJeda(menit: Long, kurang: Boolean) {
+    val nilai = if (kurang) "kurang" else "cukup"
     val teks = if (menit >= 60) {
         val jam = menit / 60
         val sisaMenit = menit % 60
-        if (sisaMenit == 0L) "Jeda $jam jam · cukup"
-        else "Jeda $jam jam $sisaMenit mnt · cukup"
+        if (sisaMenit == 0L) "Jeda $jam jam · $nilai"
+        else "Jeda $jam jam $sisaMenit mnt · $nilai"
     } else {
-        "Jeda $menit mnt · cukup"
+        "Jeda $menit mnt · $nilai"
     }
 
     Row(

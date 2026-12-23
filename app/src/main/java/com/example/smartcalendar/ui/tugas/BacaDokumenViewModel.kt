@@ -65,6 +65,7 @@ class BacaDokumenViewModel(
     fun masukkan() {
         val u = _ui.value
         val hasil = u.hasil ?: return
+        if (u.selesai != null) return
         val tugas = u.dipilih.sorted().mapNotNull { i ->
             val t = hasil.tanggal[i]
             val tgl = u.tanggalAkhir(i) ?: return@mapNotNull null

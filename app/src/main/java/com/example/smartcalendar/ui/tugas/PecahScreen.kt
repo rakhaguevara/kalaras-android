@@ -1,5 +1,6 @@
 package com.example.smartcalendar.ui.tugas
 
+import com.example.smartcalendar.ui.komponen.Memuat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,12 +87,11 @@ fun PecahScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     when (ui.hasil) {
-                        null -> TombolUtama(
-                            if (ui.menyusun) "Menyusun…" else "Susun jadwal",
-                            vm::susun,
-                            Modifier.fillMaxWidth(),
-                            aktif = ui.langkah.isNotEmpty() && !ui.menyusun,
-                        )
+                        null -> if (ui.menyusun) {
+                            Memuat("Menyusun jadwal…")
+                        } else {
+                            TombolUtama("Susun jadwal", vm::susun, Modifier.fillMaxWidth(), aktif = ui.langkah.isNotEmpty())
+                        }
                         is HasilPenyusunan.Rencana -> {
                             TombolUtama("Masukkan ke kalender", vm::masukkan, Modifier.fillMaxWidth())
                             TombolTeks("Ubah langkah", vm::ubahLangkah, Modifier.fillMaxWidth())

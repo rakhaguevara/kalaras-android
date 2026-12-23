@@ -130,8 +130,10 @@ class PecahViewModel(
         _ui.update { it.copy(menyusun = true) }
         viewModelScope.launch {
             val k = repo.keadaan.value
+            // The task's old blocks are about to be replaced, so they do not occupy time.
+            val kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.tugasId != tugas.id })
             val hasil = withContext(Dispatchers.Default) {
-                susunJadwal(k.kalender, u.langkah.map { it.langkah }, tugas.deadline, k.profil, jam.sekarang(), tugas.id)
+                susunJadwal(kalender, u.langkah.map { it.langkah }, tugas.deadline, k.profil, jam.sekarang(), tugas.id)
             }
             _ui.update { it.copy(menyusun = false, hasil = hasil) }
         }
@@ -144,7 +146,8 @@ class PecahViewModel(
         val u = _ui.value
         val rencana = u.hasil as? HasilPenyusunan.Rencana ?: return
         val tugas = u.tugas ?: return
-        repo.simpanAcara(rencana.blok.map { it.keAcaraDraf(repo.idBaru("blok"), tugas.id).copy(status = StatusAcara.AKTIF) })
+        if (u.selesai != null) return
+        repo.gantiBlokTugas(tugas.id, rencana.blok.map { it.keAcaraDraf(repo.idBaru("blok"), tugas.id).copy(status = StatusAcara.AKTIF) })
         _ui.update { it.copy(selesai = "${rencana.blok.size} blok kerja masuk kalender.") }
     }
 
