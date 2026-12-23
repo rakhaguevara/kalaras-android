@@ -23,6 +23,7 @@ supabase/.branches
 /b-arab/
 /pab/
 /pgim/
+/pmedis/
 /Laporan_Tugas_TinkerCAD.docx
 # Pengaturan lokal per komputer
 .claude/settings.local.json
