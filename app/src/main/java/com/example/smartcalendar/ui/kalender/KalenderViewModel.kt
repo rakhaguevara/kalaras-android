@@ -27,7 +27,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-enum class Tampilan { HARI, MINGGU }
+enum class Tampilan { HARI, MINGGU, BULAN }
 
 enum class Filter { SEMUA, BENTROK, DRAF }
 

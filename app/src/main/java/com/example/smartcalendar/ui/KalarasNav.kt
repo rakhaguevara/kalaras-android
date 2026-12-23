@@ -1,19 +1,21 @@
 package com.example.smartcalendar.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -26,7 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -83,16 +88,19 @@ fun KalarasApp() {
         containerColor = Warna.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = { if (tujuanAktif != null) BilahAtas() },
-        bottomBar = { if (tujuanAktif != null) BilahBawah(nav, tujuanAktif) },
-        floatingActionButton = {
-            if (tujuanAktif?.rute == RuteKalender || tujuanAktif?.rute == RuteBeban) {
-                FloatingActionButton(
-                    onClick = { nav.navigate(RuteTambah()) },
-                    shape = CircleShape,
-                    containerColor = Warna.ink,
-                    contentColor = Warna.onInk,
-                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-                ) { Icon(Ikon.Tambah, contentDescription = "Tambah atau cek kegiatan") }
+        bottomBar = {
+            if (tujuanAktif != null) {
+                BilahBawah(
+                    nav = nav,
+                    aktif = tujuanAktif,
+                    onTambah = {
+                        if (tujuanAktif.rute == RuteKalender ||
+                            tujuanAktif.rute == RuteBeban
+                        ) {
+                            nav.navigate(RuteTambah())
+                        }
+                    },
+                )
             }
         },
     ) { padding ->
@@ -121,37 +129,139 @@ fun KalarasApp() {
 @Composable
 private fun BilahAtas() {
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .background(Warna.primaryContainer.copy(alpha = 0.45f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Kalaras", style = MaterialTheme.typography.titleLarge, color = Warna.primary)
-        Spacer(Modifier.weight(1f))
-        LabelDemo()
+        Box(
+            Modifier
+                .size(42.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(Warna.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Ikon.Kalender,
+                contentDescription = null,
+                tint = Warna.onPrimary,
+                modifier = Modifier.size(25.dp),
+            )
+        }
+
+        Spacer(Modifier.width(10.dp))
+
+        Text(
+            "Penjadwal Cerdas",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Medium,
+            color = Warna.ink,
+            modifier = Modifier.weight(1f),
+        )
+
+        Text(
+            "8 jam/hari · WIB",
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Warna.surface)
+                .border(1.dp, Warna.outline, CircleShape)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = Warna.onSurfaceMuted,
+        )
     }
 }
 
+
 @Composable
-private fun BilahBawah(nav: NavHostController, aktif: Tujuan) {
-    NavigationBar(containerColor = Warna.surface, tonalElevation = 0.dp) {
-        TUJUAN.forEach { t ->
-            NavigationBarItem(
-                selected = t == aktif,
-                onClick = {
-                    nav.navigate(t.rute) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+private fun BilahBawah(
+    nav: NavHostController,
+    aktif: Tujuan,
+    onTambah: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .clip(CircleShape)
+                .background(Warna.surface.copy(alpha = 0.96f))
+                .border(1.dp, Warna.outline, CircleShape)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TUJUAN.forEach { tujuan ->
+                val dipilih = tujuan == aktif
+
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(
+                            if (dipilih) Warna.primaryContainer
+                            else Color.Transparent,
+                        )
+                        .clickable {
+                            nav.navigate(tujuan.rute) {
+                                popUpTo(nav.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                        .padding(
+                            horizontal = if (dipilih) 16.dp else 13.dp,
+                            vertical = 12.dp,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = tujuan.ikon,
+                        contentDescription = tujuan.label,
+                        modifier = Modifier.size(22.dp),
+                        tint = if (dipilih) {
+                            Warna.onPrimaryContainer
+                        } else {
+                            Warna.onSurfaceMuted
+                        },
+                    )
+
+                    if (dipilih) {
+                        Text(
+                            text = tujuan.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Warna.onPrimaryContainer,
+                        )
                     }
-                },
-                icon = { Icon(t.ikon, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                label = { Text(t.label, style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Warna.onPrimaryContainer,
-                    selectedTextColor = Warna.onPrimaryContainer,
-                    indicatorColor = Warna.primaryContainer,
-                    unselectedIconColor = Warna.onSurfaceMuted,
-                    unselectedTextColor = Warna.onSurfaceMuted,
-                ),
+                }
+            }
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Box(
+            modifier = Modifier
+                .size(62.dp)
+                .clip(CircleShape)
+                .background(Warna.primary)
+                .clickable(onClick = onTambah),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Ikon.Tambah,
+                contentDescription = "Tambah atau cek kegiatan",
+                tint = Warna.onPrimary,
+                modifier = Modifier.size(28.dp),
             )
         }
     }
