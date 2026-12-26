@@ -29,7 +29,7 @@ import java.time.ZoneId
 
 enum class Tampilan { HARI, MINGGU, BULAN }
 
-enum class Filter { SEMUA, BENTROK, DRAF }
+enum class Filter { SEMUA, BENTROK, PADAT, DRAF }
 
 data class PilihanKalender(
     val dipilih: LocalDate,
@@ -65,6 +65,9 @@ data class KalenderUi(
             when (pilihan.filter) {
                 Filter.SEMUA -> true
                 Filter.BENTROK -> bentrokPer.containsKey(it.id)
+                Filter.PADAT ->
+                    analisis.hari(it.mulai.tanggal(zona))
+                        ?.kategori != KategoriBeban.RINGAN
                 Filter.DRAF -> it.status == StatusAcara.DRAF
             }
         }
@@ -130,6 +133,11 @@ class KalenderViewModel(private val repo: RepositoriKalaras, private val jam: Ja
         // Land on today when returning to the current week, else on Monday.
         val hari = if (awalMinggu(baru) == awalMinggu(jam.hariIni())) jam.hariIni() else awalMinggu(baru)
         it.copy(dipilih = hari)
+    }
+    fun geserBulan(arah: Int) = pilihan.update {
+        val baru = it.dipilih.plusMonths(arah.toLong())
+        val hari = minOf(it.dipilih.dayOfMonth, baru.lengthOfMonth())
+        it.copy(dipilih = baru.withDayOfMonth(hari))
     }
 
     fun keHariIni() = pilihan.update { it.copy(dipilih = jam.hariIni()) }

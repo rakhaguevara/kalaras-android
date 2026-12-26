@@ -1,5 +1,7 @@
 package com.example.smartcalendar.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.data.RepositoriKalaras
 import org.koin.compose.koinInject
@@ -113,9 +115,26 @@ fun KalarasApp() {
             modifier = if (tujuanAktif != null) Modifier.padding(padding) else Modifier,
         ) {
             composable<RuteKalender> {
+                val pemilihDokumen = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument()
+                ) { uri ->
+                    if (uri != null) {
+                        // File berhasil dipilih.
+                    }
+                }
                 KalenderScreen(
-                    onCekDraf = { nav.navigate(RuteTambah(drafId = it)) },
-                    onAnalisis = { nav.bukaTab(RuteBeban) },
+                    onCekDraf = {
+                        nav.navigate(RuteTambah(drafId = it))
+                    },
+                    onAnalisis = {
+                        nav.bukaTab(RuteBeban)
+                    },
+                    onTambahKegiatan = {
+                        nav.navigate(RuteTambah())
+                    },
+                    onImportDokumen = { tipeBerkas ->
+                        pemilihDokumen.launch(tipeBerkas)
+                    },
                 )
             }
             composable<RuteBeban> { BebanScreen() }
@@ -126,7 +145,12 @@ fun KalarasApp() {
                 )
             }
             composable<RuteProfil> { ProfilScreen() }
-            composable<RuteTambah> { e -> TambahScreen(drafId = e.toRoute<RuteTambah>().drafId, onSelesai = selesai) }
+            composable<RuteTambah> { e ->
+                TambahScreen(
+                    drafId = e.toRoute<RuteTambah>().drafId,
+                    onSelesai = selesai,
+                )
+            }
             composable<RutePecah> { e -> PecahScreen(tugasId = e.toRoute<RutePecah>().tugasId, onSelesai = selesai) }
             composable<RuteBacaDokumen> { BacaDokumenScreen(onSelesai = selesai) }
         }

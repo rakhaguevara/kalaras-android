@@ -1,6 +1,11 @@
 
 package com.example.smartcalendar.ui.kalender
 
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material3.Checkbox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,16 +58,15 @@ import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.StatusAcara
 import com.example.smartcalendar.engine.kategori
-import com.example.smartcalendar.ui.komponen.BlokAcara
 import com.example.smartcalendar.ui.komponen.ChipBeban
 import com.example.smartcalendar.ui.komponen.HARI_SINGKAT
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
 import com.example.smartcalendar.ui.komponen.KontrolSegmen
+import com.example.smartcalendar.ui.komponen.NadaLembut
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.TombolLembut
-import com.example.smartcalendar.ui.komponen.NadaLembut
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -90,10 +94,14 @@ import java.util.Locale
 fun KalenderScreen(
     onCekDraf: (String) -> Unit,
     onAnalisis: () -> Unit,
+    onTambahKegiatan: () -> Unit = {},
+    onTempelWhatsApp: () -> Unit = {},
+    onImportDokumen: (Array<String>) -> Unit,
     vm: KalenderViewModel = koinViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var detail by remember { mutableStateOf<Acara?>(null) }
+    var tampilkanModalImpor by remember { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = PaddingValues(top = 8.dp, bottom = 112.dp),
@@ -106,7 +114,36 @@ fun KalenderScreen(
             )
         }
 
-        item { RingkasanMinggu(ui, onAnalisis) }
+        item {
+            RingkasanMinggu(ui, onAnalisis)
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TombolUtama(
+                    teks = "＋ Tambah kegiatan",
+                    onClick = onTambahKegiatan,
+                )
+
+                TombolSekunder(
+                    teks = "▢ Tempel WhatsApp",
+                    onClick = onTempelWhatsApp,
+                )
+
+                TombolSekunder(
+                    teks = "⇧ Import",
+                    onClick = { tampilkanModalImpor = true },
+                )
+
+            }
+        }
 
         item {
             KontrolSegmen(
@@ -123,23 +160,29 @@ fun KalenderScreen(
             )
         }
 
-        item { TabFilter(ui, vm::ubahFilter) }
-
         item {
-            KartuPermukaan(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NavigasiMinggu(
-                        ui = ui,
-                        onGeser = vm::geserMinggu,
-                        onHariIni = vm::keHariIni,
-                    )
+            TabFilter(ui, vm::ubahFilter)
+        }
 
-                    if (ui.pilihan.tampilan == Tampilan.HARI) {
-                        JalurHari(ui, vm::pilihTanggal)
+        if (ui.pilihan.tampilan != Tampilan.BULAN) {
+            item {
+                KartuPermukaan(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        NavigasiMinggu(
+                            ui = ui,
+                            onGeser = vm::geserMinggu,
+                            onHariIni = vm::keHariIni,
+                        )
+
+                        if (ui.pilihan.tampilan == Tampilan.HARI) {
+                            JalurHari(ui, vm::pilihTanggal)
+                        }
                     }
                 }
             }
@@ -179,8 +222,12 @@ fun KalenderScreen(
                                 .padding(horizontal = 16.dp),
                             padding = 16.dp,
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     Text(
                                         tanggal.panjang() +
                                                 if (tanggal == ui.hariIni) " · Hari ini" else "",
@@ -225,6 +272,7 @@ fun KalenderScreen(
                         hariIni = ui.hariIni,
                         hariBerAcara = ui.hariBerAcara,
                         onPilihTanggal = vm::pilihTanggal,
+                        onGeserBulan = vm::geserBulan,
                     )
                 }
 
@@ -265,6 +313,25 @@ fun KalenderScreen(
             onHapus = {
                 vm.hapus(it)
                 detail = null
+            },
+            onUbah = {
+                detail = null
+                // Sambungkan ke alur edit acara saat rute edit tersedia.
+            },
+        )
+    }
+    if (tampilkanModalImpor) {
+        ModalImporJadwal(
+            onTutup = {
+                tampilkanModalImpor = false
+            },
+            onPilihGambarKrs = {
+                tampilkanModalImpor = false
+                onImportDokumen(arrayOf("image/*"))
+            },
+            onPilihBerkasIcs = {
+                tampilkanModalImpor = false
+                onImportDokumen(arrayOf("text/calendar", "text/plain"))
             },
         )
     }
@@ -318,7 +385,7 @@ private fun KartuAcaraMinggu(
 
             acara.lokasi?.let { lokasi ->
                 Text(
-                    lokasi,
+                    labelLokasi(lokasi),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Warna.onSurfaceMuted,
                 )
@@ -336,11 +403,12 @@ private fun KartuAcaraMinggu(
         )
 
         Icon(
-            imageVector = Ikon.Kanan,
-            contentDescription = "Detail ${acara.judul}",
+            imageVector = Icons.Outlined.Image,
+            contentDescription = null,
             tint = Warna.onSurfaceMuted,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(28.dp),
         )
+
     }
 }
 
@@ -362,6 +430,7 @@ private fun HeaderKalender(
             fontWeight = FontWeight.SemiBold,
             color = Warna.ink,
         )
+
         Text(
             ringkasan,
             style = MaterialTheme.typography.bodyLarge,
@@ -371,7 +440,10 @@ private fun HeaderKalender(
 }
 
 @Composable
-private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
+private fun RingkasanMinggu(
+    ui: KalenderUi,
+    onAnalisis: () -> Unit,
+) {
     val skorKategori = kategori(ui.analisis.skor)
 
     KartuPermukaan(
@@ -380,14 +452,19 @@ private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
             .padding(horizontal = 16.dp),
         padding = 20.dp,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     "Ringkasan beban pekan ini",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     color = Warna.onSurfaceMuted,
                 )
+
                 Text(
                     "Lihat analisis  ›",
                     modifier = Modifier
@@ -401,19 +478,23 @@ private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
                 )
             }
 
-            Row(verticalAlignment = Alignment.Bottom) {
+            Row(
+                verticalAlignment = Alignment.Bottom,
+            ) {
                 Text(
                     "${ui.analisis.skor}",
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = Warna.ink,
                 )
+
                 Text(
                     " /100",
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleLarge,
                     color = Warna.onSurfaceMuted,
                 )
+
                 Spacer(Modifier.width(12.dp))
                 ChipBeban(ui.analisis.skor, skorKategori)
             }
@@ -427,7 +508,9 @@ private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
             ) {
                 Box(
                     Modifier
-                        .fillMaxWidth(ui.analisis.skor.coerceIn(0, 100) / 100f)
+                        .fillMaxWidth(
+                            ui.analisis.skor.coerceIn(0, 100) / 100f,
+                        )
                         .height(12.dp)
                         .clip(CircleShape)
                         .background(Warna.primary),
@@ -443,6 +526,7 @@ private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = Warna.onSurfaceMuted,
                 )
+
                 Text(
                     "Padat 50 · Overload 75",
                     style = MaterialTheme.typography.bodyMedium,
@@ -450,19 +534,23 @@ private fun RingkasanMinggu(ui: KalenderUi, onAnalisis: () -> Unit) {
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 MetrikKalender(
                     judul = "Hari padat",
                     nilai = "${ui.hariPadat}",
                     unit = "hari",
                     modifier = Modifier.weight(1f),
                 )
+
                 MetrikKalender(
                     judul = "Bentrok",
                     nilai = "${ui.jumlahBentrok}",
                     unit = "kasus",
                     modifier = Modifier.weight(1f),
                 )
+
                 MetrikKalender(
                     judul = "Ruang kosong",
                     nilai = angkaJam(ui.jamKosong),
@@ -485,19 +573,25 @@ private fun MetrikKalender(
         modifier = modifier,
         padding = 12.dp,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
             Text(
                 judul,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Warna.onSurfaceMuted,
             )
-            Row(verticalAlignment = Alignment.Bottom) {
+
+            Row(
+                verticalAlignment = Alignment.Bottom,
+            ) {
                 Text(
                     nilai,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Medium,
                     color = Warna.ink,
                 )
+
                 Text(
                     " $unit",
                     style = MaterialTheme.typography.bodySmall,
@@ -516,6 +610,7 @@ private fun TabFilter(
     val filter = listOf(
         Filter.SEMUA to "Semua",
         Filter.BENTROK to "Bentrok",
+        Filter.PADAT to "Padat",
         Filter.DRAF to "Draf",
     )
 
@@ -528,9 +623,13 @@ private fun TabFilter(
     ) {
         filter.forEach { (nilai, labelFilter) ->
             val aktif = ui.pilihan.filter == nilai
+
             val jumlah = when (nilai) {
                 Filter.SEMUA -> ui.kejadian.size
-                Filter.BENTROK -> ui.kejadian.count { it.id in ui.bentrokPer }
+                Filter.BENTROK -> ui.kejadian.count {
+                    it.id in ui.bentrokPer
+                }
+                Filter.PADAT -> ui.hariPadat
                 Filter.DRAF -> ui.jumlahDraf
             }
 
@@ -545,7 +644,9 @@ private fun TabFilter(
                         color = if (aktif) Warna.primary else Warna.outline,
                         shape = CircleShape,
                     )
-                    .clickable(role = Role.Tab) { onPilih(nilai) }
+                    .clickable(role = Role.Tab) {
+                        onPilih(nilai)
+                    }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -553,12 +654,21 @@ private fun TabFilter(
                 Text(
                     labelFilter,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (aktif) Warna.onPrimaryContainer else Warna.onSurfaceMuted,
+                    color = if (aktif) {
+                        Warna.onPrimaryContainer
+                    } else {
+                        Warna.onSurfaceMuted
+                    },
                 )
+
                 Text(
                     "$jumlah",
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (aktif) Warna.primary else Warna.onSurfaceMuted,
+                    color = if (aktif) {
+                        Warna.primary
+                    } else {
+                        Warna.onSurfaceMuted
+                    },
                 )
             }
         }
@@ -583,10 +693,17 @@ private fun NavigasiMinggu(
         )
 
         IconButton(onClick = { onGeser(-1) }) {
-            Icon(Ikon.Kiri, contentDescription = "Minggu sebelumnya")
+            Icon(
+                Ikon.Kiri,
+                contentDescription = "Minggu sebelumnya",
+            )
         }
+
         IconButton(onClick = { onGeser(1) }) {
-            Icon(Ikon.Kanan, contentDescription = "Minggu berikutnya")
+            Icon(
+                Ikon.Kanan,
+                contentDescription = "Minggu berikutnya",
+            )
         }
     }
 
@@ -622,7 +739,9 @@ private fun JalurHari(
                 modifier = Modifier
                     .weight(1f)
                     .clip(Bentuk.md)
-                    .clickable(role = Role.Tab) { onPilih(tanggal) }
+                    .clickable(role = Role.Tab) {
+                        onPilih(tanggal)
+                    }
                     .padding(vertical = 6.dp)
                     .semantics {
                         contentDescription = buildString {
@@ -650,7 +769,11 @@ private fun JalurHari(
                         )
                         .then(
                             if (hariIni && !dipilih) {
-                                Modifier.border(1.5.dp, Warna.primary, CircleShape)
+                                Modifier.border(
+                                    1.5.dp,
+                                    Warna.primary,
+                                    CircleShape,
+                                )
                             } else {
                                 Modifier
                             },
@@ -660,11 +783,17 @@ private fun JalurHari(
                     Text(
                         "${tanggal.dayOfMonth}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (dipilih) Warna.onPrimary else Warna.onSurface,
+                        color = if (dipilih) {
+                            Warna.onPrimary
+                        } else {
+                            Warna.onSurface
+                        },
                     )
                 }
 
-                rincian?.let { PenandaBeban(it) }
+                rincian?.let {
+                    PenandaBeban(it)
+                }
             }
         }
     }
@@ -676,39 +805,73 @@ private fun KalenderBulan(
     hariIni: LocalDate,
     hariBerAcara: Set<LocalDate>,
     onPilihTanggal: (LocalDate) -> Unit,
+    onGeserBulan: (Int) -> Unit,
 ) {
     val bulan = tanggal.withDayOfMonth(1)
-    val awalGrid = bulan.minusDays((bulan.dayOfWeek.value - 1).toLong())
-    val akhirBulan = bulan.withDayOfMonth(bulan.lengthOfMonth())
-    val akhirGrid = akhirBulan.plusDays((7 - akhirBulan.dayOfWeek.value).toLong())
-    val semuaTanggal = generateSequence(awalGrid) { it.plusDays(1) }
-        .takeWhile { !it.isAfter(akhirGrid) }
-        .toList()
 
-    val namaBulan = bulan.format(
-        DateTimeFormatter.ofPattern("MMMM yyyy", Locale("id", "ID"))
+    val awalGrid = bulan.minusDays(
+        (bulan.dayOfWeek.value - 1).toLong()
     )
 
-    val namaHari = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+    val hariTerakhir = bulan.withDayOfMonth(
+        bulan.lengthOfMonth()
+    )
+
+    val akhirGrid = hariTerakhir.plusDays(
+        (7 - hariTerakhir.dayOfWeek.value).toLong()
+    )
+
+    val semuaTanggal = generateSequence(awalGrid) { hari ->
+        if (hari < akhirGrid) hari.plusDays(1) else null
+    }.toList()
+
+    val namaBulan = bulan.format(
+        DateTimeFormatter.ofPattern(
+            "MMMM yyyy",
+            Locale("id", "ID")
+        )
+    ).replaceFirstChar {
+        it.uppercase(Locale("id", "ID"))
+    }
+
+    val namaHari = listOf(
+        "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"
+    )
 
     KartuPermukaan(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        padding = 14.dp,
+        padding = 16.dp,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                namaBulan.replaceFirstChar { it.uppercase(Locale("id", "ID")) },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = Warna.ink,
-            )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    namaBulan,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Warna.ink,
+                )
 
-            Row(Modifier.fillMaxWidth()) {
+                Text(
+                    "Pekan dimulai Senin",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warna.onSurfaceMuted,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 namaHari.forEach { nama ->
                     Text(
-                        nama,
+                        text = nama,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelMedium,
@@ -717,38 +880,53 @@ private fun KalenderBulan(
                 }
             }
 
-            semuaTanggal.chunked(7).forEach { minggu ->
-                Row(Modifier.fillMaxWidth()) {
-                    minggu.forEach { hari ->
+            semuaTanggal.chunked(7).forEachIndexed { indeksPekan, pekan ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(62.dp),
+                ) {
+                    pekan.forEach { hari ->
+                        val bulanIni =
+                            hari.month == bulan.month &&
+                                    hari.year == bulan.year
+
                         val dipilih = hari == tanggal
                         val hariIniAktif = hari == hariIni
-                        val bulanIni = hari.month == bulan.month && hari.year == bulan.year
                         val adaAcara = hari in hariBerAcara
 
                         Column(
                             modifier = Modifier
                                 .weight(1f)
+                                .height(62.dp)
                                 .clip(Bentuk.md)
                                 .clickable(role = Role.Button) {
                                     onPilihTanggal(hari)
-                                }
-                                .padding(vertical = 7.dp),
+                                },
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.Top,
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
+                                    .padding(top = 2.dp)
+                                    .size(
+                                        width = 40.dp,
+                                        height = 42.dp,
+                                    )
+                                    .clip(Bentuk.md)
                                     .background(
-                                        if (dipilih) Warna.primary else Color.Transparent
+                                        when {
+                                            dipilih -> Warna.primary
+                                            indeksPekan == 0 -> Warna.surface
+                                            else -> Color.Transparent
+                                        }
                                     )
                                     .then(
                                         if (hariIniAktif && !dipilih) {
                                             Modifier.border(
-                                                1.5.dp,
+                                                1.dp,
                                                 Warna.primary,
-                                                CircleShape,
+                                                Bentuk.md,
                                             )
                                         } else {
                                             Modifier
@@ -760,20 +938,23 @@ private fun KalenderBulan(
                                     "${hari.dayOfMonth}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (dipilih) {
-                                        FontWeight.Bold
+                                        FontWeight.SemiBold
                                     } else {
                                         FontWeight.Normal
                                     },
                                     color = when {
                                         dipilih -> Warna.onPrimary
                                         bulanIni -> Warna.onSurface
-                                        else -> Warna.onSurfaceMuted.copy(alpha = 0.4f)
+                                        else -> Warna.onSurfaceMuted.copy(
+                                            alpha = 0.5f
+                                        )
                                     },
                                 )
                             }
 
                             Box(
-                                Modifier
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
                                     .size(5.dp)
                                     .clip(CircleShape)
                                     .background(
@@ -788,29 +969,14 @@ private fun KalenderBulan(
                     }
                 }
             }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(Warna.primary)
-                )
-                Text(
-                    "Ada kegiatan",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Warna.onSurfaceMuted,
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun PenandaBeban(rincian: RincianSkor) {
+private fun PenandaBeban(
+    rincian: RincianSkor,
+) {
     val status = rincian.kategori.warna()
 
     Row(
@@ -826,7 +992,9 @@ private fun PenandaBeban(rincian: RincianSkor) {
             tint = status.aksen,
             modifier = Modifier.size(11.dp),
         )
+
         Spacer(Modifier.width(3.dp))
+
         Text(
             "${rincian.skor}",
             style = MaterialTheme.typography.labelSmall,
@@ -855,7 +1023,9 @@ private fun AgendaHari(
             .padding(horizontal = 16.dp),
         padding = 16.dp,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(
                 tanggal.panjang(),
                 style = MaterialTheme.typography.titleLarge,
@@ -863,17 +1033,23 @@ private fun AgendaHari(
             )
 
             if (rincian != null) {
-                val kapasitasSisa = (kapasitasJam - rincian.totalJam).coerceAtLeast(0.0)
+                val kapasitasSisa =
+                    (kapasitasJam - rincian.totalJam).coerceAtLeast(0.0)
+
                 Text(
-                    "Terisi ${angkaJam(rincian.totalJam)} jam · sisa ${angkaJam(kapasitasSisa)} jam dari ${angkaJam(kapasitasJam)} jam",
+                    "Terisi ${angkaJam(rincian.totalJam)} jam · " +
+                            "sisa ${angkaJam(kapasitasSisa)} jam dari " +
+                            "${angkaJam(kapasitasJam)} jam",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Warna.onSurfaceMuted,
                 )
+
                 ChipBeban(rincian.skor, rincian.kategori)
             }
 
             if (acara.isNotEmpty()) {
                 HorizontalDivider(color = Warna.outline)
+
                 DaftarTimeline(
                     acara = acara,
                     zona = zona,
@@ -903,7 +1079,10 @@ private fun DaftarTimeline(
     tampilkanJeda: Boolean,
     onAcaraKlik: (Acara) -> Unit,
 ) {
-    val berikutSekarang = acara.indexOfFirst { it.mulai.isAfter(sekarang) }
+    val berikutSekarang = acara.indexOfFirst {
+        it.mulai.isAfter(sekarang)
+    }
+
     acara.forEachIndexed { indeks, kegiatan ->
         if (hariIni && indeks == berikutSekarang) {
             GarisSekarang(jam = sekarang.jamTeks(zona))
@@ -917,13 +1096,20 @@ private fun DaftarTimeline(
         )
 
         val berikutnya = acara.getOrNull(indeks + 1)
-        // A filtered list skips events, so the gap between two rows would be wrong there.
+
         if (tampilkanJeda && berikutnya != null) {
-            val jedaMenit = Duration.between(kegiatan.selesai, berikutnya.mulai).toMinutes()
+            val jedaMenit = Duration.between(
+                kegiatan.selesai,
+                berikutnya.mulai,
+            ).toMinutes()
+
             if (jedaMenit > 0) {
                 val kurang = bentrokPer[kegiatan.id].orEmpty().any {
-                    it is Bentrok.JedaKurang && it.sebelum.id == kegiatan.id && it.sesudah.id == berikutnya.id
+                    it is Bentrok.JedaKurang &&
+                            it.sebelum.id == kegiatan.id &&
+                            it.sesudah.id == berikutnya.id
                 }
+
                 TeksJeda(jedaMenit, kurang)
             }
         }
@@ -953,7 +1139,9 @@ private fun BarisTimeline(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
             )
+
             Spacer(Modifier.height(32.dp))
+
             Text(
                 acara.selesai.jamTeks(zona),
                 style = MaterialTheme.typography.bodySmall,
@@ -966,7 +1154,11 @@ private fun BarisTimeline(
                 .weight(1f)
                 .then(
                     if (bentrok) {
-                        Modifier.border(1.5.dp, Warna.alert, Bentuk.lg)
+                        Modifier.border(
+                            1.5.dp,
+                            Warna.alert,
+                            Bentuk.lg,
+                        )
                     } else {
                         Modifier
                     },
@@ -974,14 +1166,19 @@ private fun BarisTimeline(
                 .clickable(onClick = onClick),
             padding = 14.dp,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.Top,
+                ) {
                     Text(
                         acara.judul,
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
+
                     Text(
                         acara.kategori.label,
                         modifier = Modifier
@@ -995,7 +1192,7 @@ private fun BarisTimeline(
 
                 acara.lokasi?.let { lokasi ->
                     Text(
-                        "⌖  $lokasi",
+                        "⌖  ${labelLokasi(lokasi)}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Warna.onSurfaceMuted,
                     )
@@ -1018,13 +1215,21 @@ private fun BarisTimeline(
 }
 
 @Composable
-private fun TeksJeda(menit: Long, kurang: Boolean) {
+private fun TeksJeda(
+    menit: Long,
+    kurang: Boolean,
+) {
     val nilai = if (kurang) "kurang" else "cukup"
+
     val teks = if (menit >= 60) {
         val jam = menit / 60
         val sisaMenit = menit % 60
-        if (sisaMenit == 0L) "Jeda $jam jam · $nilai"
-        else "Jeda $jam jam $sisaMenit mnt · $nilai"
+
+        if (sisaMenit == 0L) {
+            "Jeda $jam jam · $nilai"
+        } else {
+            "Jeda $jam jam $sisaMenit mnt · $nilai"
+        }
     } else {
         "Jeda $menit mnt · $nilai"
     }
@@ -1035,8 +1240,13 @@ private fun TeksJeda(menit: Long, kurang: Boolean) {
             .padding(start = 70.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("⋮", color = Warna.outlineStrong)
+        Text(
+            "⋮",
+            color = Warna.outlineStrong,
+        )
+
         Spacer(Modifier.width(10.dp))
+
         Text(
             teks,
             style = MaterialTheme.typography.bodyMedium,
@@ -1046,7 +1256,9 @@ private fun TeksJeda(menit: Long, kurang: Boolean) {
 }
 
 @Composable
-private fun GarisSekarang(jam: String) {
+private fun GarisSekarang(
+    jam: String,
+) {
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1060,6 +1272,7 @@ private fun GarisSekarang(jam: String) {
                 .background(Warna.nowLine)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )
+
         Box(
             Modifier
                 .weight(1f)
@@ -1075,12 +1288,16 @@ private fun TeksKosong(
     tidakAdaAcaraMingguIni: Boolean,
 ) {
     val teks = when (filter) {
-        Filter.SEMUA -> if (tidakAdaAcaraMingguIni) {
-            "Belum ada kegiatan minggu ini. Tambahkan kegiatan untuk melihat jadwal harian."
-        } else {
-            "Tidak ada kegiatan di hari ini."
+        Filter.SEMUA -> {
+            if (tidakAdaAcaraMingguIni) {
+                "Belum ada kegiatan minggu ini. Tambahkan kegiatan untuk melihat jadwal harian."
+            } else {
+                "Tidak ada kegiatan di hari ini."
+            }
         }
+
         Filter.BENTROK -> "Tidak ada bentrok di hari ini."
+        Filter.PADAT -> "Tidak ada acara pada hari yang padat."
         Filter.DRAF -> "Tidak ada draf di hari ini."
     }
 
@@ -1090,6 +1307,18 @@ private fun TeksKosong(
         color = Warna.onSurfaceMuted,
     )
 }
+
+private fun labelLokasi(lokasi: String): String {
+    return when (lokasi.trim().lowercase(Locale("id", "ID"))) {
+        "sekre",
+        "sekre himpunan",
+        "sekretariat h mti",
+        "sekretariat hmti" -> "Sekretariat HMTI"
+
+        else -> lokasi
+    }
+}
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1102,21 +1331,29 @@ private fun SheetDetail(
     onCekDraf: (String) -> Unit,
     onSimpanDraf: (String) -> Unit,
     onHapus: (String) -> Unit,
+    onUbah: () -> Unit,
 ) {
     val idInduk = kejadian.idInduk
     val draf = kejadian.status == StatusAcara.DRAF
     val berulang = induk?.aturanUlang != null
-    var konfirmasiHapus by remember { mutableStateOf(false) }
+
+    var konfirmasiHapus by remember {
+        mutableStateOf(false)
+    }
 
     ModalBottomSheet(
         onDismissRequest = onTutup,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+        ),
         containerColor = Warna.surface,
         shape = Bentuk.xl.copy(
             bottomStart = androidx.compose.foundation.shape.CornerSize(0),
             bottomEnd = androidx.compose.foundation.shape.CornerSize(0),
         ),
-        dragHandle = { Pegangan() },
+        dragHandle = {
+            Pegangan()
+        },
     ) {
         Column(
             Modifier
@@ -1125,95 +1362,214 @@ private fun SheetDetail(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    kejadian.judul,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                if (draf) {
+            // Header kategori, judul, dan tombol tutup
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val warnaKategori = kejadian.kategori.warna()
+
                     Text(
-                        "Draf",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Warna.onSurfaceMuted,
+                        kejadian.kategori.label,
                         modifier = Modifier
                             .clip(Bentuk.pil)
-                            .background(Warna.surfaceAlt)
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                            .background(warnaKategori.isi)
+                            .padding(
+                                horizontal = 12.dp,
+                                vertical = 7.dp,
+                            ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = warnaKategori.garis,
                     )
+
+                    Spacer(Modifier.weight(1f))
+
+                    IconButton(
+                        onClick = onTutup,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Warna.surface)
+                            .border(
+                                1.dp,
+                                Warna.outline,
+                                CircleShape,
+                            ),
+                    ) {
+                        Icon(
+                            Ikon.Tutup,
+                            contentDescription = "Tutup detail acara",
+                            tint = Warna.onSurfaceMuted,
+                        )
+                    }
                 }
+
+                Text(
+                    kejadian.judul,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Warna.ink,
+                )
             }
 
+            HorizontalDivider(color = Warna.outline)
+
+            // Informasi tanggal dan waktu
             BarisInfo(
                 Ikon.Kalender,
                 "${kejadian.mulai.atZone(zona).toLocalDate().panjang()} · " +
-                        rentangJam(kejadian.mulai, kejadian.selesai, zona),
+                        rentangJam(
+                            kejadian.mulai,
+                            kejadian.selesai,
+                            zona,
+                        ),
             )
 
-            induk?.aturanUlang?.let { aturan ->
+            kejadian.lokasi?.let { lokasi ->
                 BarisInfo(
-                    Ikon.Jam,
-                    "Setiap " +
-                            aturan.hari.sorted().joinToString(", ") {
-                                HARI_SINGKAT.getValue(it)
-                            },
+                    Ikon.Lokasi,
+                    labelLokasi(lokasi),
                 )
             }
 
-            kejadian.lokasi?.let { BarisInfo(Ikon.Lokasi, it) }
-            BarisInfo(Ikon.Tugas, kejadian.kategori.label)
-
+            // Informasi bentrok kegiatan
             bentrok.forEach { masalah ->
                 val keras = masalah is Bentrok.Keras
+
                 KakiStatus(
-                    status = if (keras) StatusBentrok else StatusPadat,
-                    ikon = if (keras) Ikon.Seru else Ikon.Segitiga,
-                    teks = teksBentrok(masalah, kejadian.id, zona),
+                    status = if (keras) {
+                        StatusBentrok
+                    } else {
+                        StatusPadat
+                    },
+                    ikon = if (keras) {
+                        Ikon.Seru
+                    } else {
+                        Ikon.Segitiga
+                    },
+                    teks = teksBentrok(
+                        masalah,
+                        kejadian.id,
+                        zona,
+                    ),
                 )
             }
 
             Spacer(Modifier.height(4.dp))
 
             if (draf) {
-                TombolUtama(
-                    "Cek dampaknya",
-                    { onCekDraf(idInduk) },
-                    Modifier.fillMaxWidth(),
-                )
+                // Tombol khusus kegiatan draf
                 TombolLembut(
                     "Simpan ke kalender",
                     { onSimpanDraf(idInduk) },
                     Modifier.fillMaxWidth(),
                     nada = NadaLembut.MINT,
                 )
+
                 TombolTeks(
                     "Hapus draf",
-                    { onHapus(idInduk) },
+                    { konfirmasiHapus = true },
                     Modifier.fillMaxWidth(),
                     warna = Warna.alert,
                 )
             } else {
-                TombolSekunder(
-                    if (berulang) "Hapus semua pertemuan" else "Hapus kegiatan",
-                    { konfirmasiHapus = true },
-                    Modifier.fillMaxWidth(),
-                    ikon = Ikon.Hapus,
-                )
+                // Tombol ubah dan hapus kegiatan aktif
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    KartuPermukaan(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(onClick = onUbah),
+                        padding = 14.dp,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "✎",
+                                color = Warna.onSurfaceMuted,
+                            )
+
+                            Spacer(Modifier.width(8.dp))
+
+                            Text(
+                                "Ubah acara",
+                                color = Warna.ink,
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(Bentuk.pil)
+                            .background(Warna.alertContainer)
+                            .clickable {
+                                konfirmasiHapus = true
+                            }
+                            .padding(
+                                horizontal = 14.dp,
+                                vertical = 14.dp,
+                            ),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Ikon.Hapus,
+                            contentDescription = null,
+                            tint = Warna.alert,
+                            modifier = Modifier.size(18.dp),
+                        )
+
+                        Spacer(Modifier.width(8.dp))
+
+                        Text(
+                            "Hapus",
+                            color = Warna.alert,
+                        )
+                    }
+                }
             }
         }
     }
 
+    // Dialog konfirmasi penghapusan
     if (konfirmasiHapus) {
         AlertDialog(
-            onDismissRequest = { konfirmasiHapus = false },
-            title = { Text("Hapus ${kejadian.judul}?") },
+            onDismissRequest = {
+                konfirmasiHapus = false
+            },
+            title = {
+                Text(
+                    if (draf) {
+                        "Hapus draf ${kejadian.judul}?"
+                    } else {
+                        "Hapus ${kejadian.judul}?"
+                    }
+                )
+            },
             text = {
                 Text(
-                    if (berulang) {
-                        "Semua pertemuan mingguan kegiatan ini akan dihapus dari kalender."
-                    } else {
-                        "Kegiatan ini akan dihapus dari kalender."
-                    },
+                    when {
+                        draf -> {
+                            "Draf kegiatan ini akan dihapus dan tidak dapat dikembalikan."
+                        }
+
+                        berulang -> {
+                            "Semua pertemuan mingguan kegiatan ini akan dihapus dari kalender."
+                        }
+
+                        else -> {
+                            "Kegiatan ini akan dihapus dari kalender."
+                        }
+                    }
                 )
             },
             confirmButton = {
@@ -1227,10 +1583,257 @@ private fun SheetDetail(
                 )
             },
             dismissButton = {
-                TombolTeks("Batal", { konfirmasiHapus = false })
+                TombolTeks(
+                    "Batal",
+                    {
+                        konfirmasiHapus = false
+                    },
+                )
             },
             containerColor = Warna.surface,
         )
+    }
+}
+
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModalImporJadwal(
+    onTutup: () -> Unit,
+    onPilihGambarKrs: () -> Unit,
+    onPilihBerkasIcs: () -> Unit,
+) {
+    var tabGambar by remember { mutableStateOf(true) }
+    var setujuKirim by remember { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+        ),
+        containerColor = Warna.surface,
+        shape = Bentuk.xl.copy(
+            bottomStart = androidx.compose.foundation.shape.CornerSize(0),
+            bottomEnd = androidx.compose.foundation.shape.CornerSize(0),
+        ),
+        dragHandle = {
+            Pegangan()
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Header modal
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "Impor jadwal",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+
+                Text(
+                    "Pembacaan AI",
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Warna.primaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Warna.onPrimaryContainer,
+                )
+
+                Spacer(Modifier.weight(1f))
+
+                IconButton(onClick = onTutup) {
+                    Icon(
+                        Ikon.Tutup,
+                        contentDescription = "Tutup impor jadwal",
+                        tint = Warna.onSurfaceMuted,
+                    )
+                }
+            }
+
+
+            // Pilihan jenis berkas
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .clip(CircleShape)
+                    .background(Warna.surfaceAlt)
+                    .padding(4.dp),
+            ) {
+                listOf(
+                    "Screenshot KRS",
+                    "Berkas .ics",
+                ).forEachIndexed { index, label ->
+                    val aktif = tabGambar == (index == 0)
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .background(
+                                if (aktif) {
+                                    Warna.surface
+                                } else {
+                                    Color.Transparent
+                                },
+                            )
+                            .clickable {
+                                tabGambar = index == 0
+                            }
+                            .padding(
+                                horizontal = 8.dp,
+                                vertical = 10.dp,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Warna.ink,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(color = Warna.outline)
+
+            // Kartu pemilihan berkas
+            KartuPermukaan(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                padding = 20.dp,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Image,
+                        contentDescription = "Ikon unggah gambar",
+                        tint = Warna.onSurfaceMuted,
+                        modifier = Modifier.size(32.dp),
+                    )
+
+                    Text(
+                        "Unggah tangkapan layar KRS kuliah",
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    Text(
+                        "AI mengekstrak mata kuliah, hari, jam, dan ruang. " +
+                                "Periksa seluruh baris sebelum disimpan.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Warna.onSurfaceMuted,
+                        textAlign = TextAlign.Center,
+                    )
+
+
+                    // Tombol pemilihan berkas
+
+                    Button(
+                        onClick = {
+                            if (setujuKirim) {
+                                onPilihGambarKrs()
+                            }
+                        },
+                        enabled = !tabGambar || setujuKirim,
+                        shape = Bentuk.pil,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Warna.primary,
+                            contentColor = Warna.onPrimary,
+                            disabledContainerColor = Warna.primary.copy(alpha = 0.45f),
+                            disabledContentColor = Warna.onPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Image,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+
+                        Spacer(Modifier.width(8.dp))
+
+                        Text("Pilih gambar KRS")
+                    }
+                }
+            }
+
+            // Persetujuan pengiriman gambar
+            if (tabGambar) {
+                KartuPermukaan(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    padding = 12.dp,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = setujuKirim,
+                            onCheckedChange = {
+                                setujuKirim = it
+                            },
+                        )
+
+                        Text(
+                            "Saya menyetujui gambar KRS dikirim ke layanan AI hanya untuk ekstraksi jadwal dan tidak disimpan di log server.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Warna.onSurfaceMuted,
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(color = Warna.outline)
+
+
+// Tombol simpan dan tutup
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    shape = Bentuk.pil,
+                    colors = ButtonDefaults.buttonColors(
+                        disabledContainerColor = Warna.primary.copy(alpha = 0.45f),
+                        disabledContentColor = Warna.onPrimary,
+                    ),
+                ) {
+                    Text("Simpan 0 acara dan hitung ulang")
+                }
+
+                TombolSekunder(
+                    teks = "Tutup",
+                    onClick = onTutup,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+        }
     }
 }
 
@@ -1239,15 +1842,22 @@ private fun BarisInfo(
     ikon: ImageVector,
     teks: String,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(
             ikon,
             contentDescription = null,
             tint = Warna.onSurfaceMuted,
             modifier = Modifier.size(20.dp),
         )
+
         Spacer(Modifier.width(10.dp))
-        Text(teks, style = MaterialTheme.typography.bodyMedium)
+
+        Text(
+            teks,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -1257,7 +1867,12 @@ internal fun teksBentrok(
     zona: ZoneId,
 ): String = when (bentrok) {
     is Bentrok.Keras -> {
-        val lain = if (bentrok.a.id == id) bentrok.b else bentrok.a
+        val lain = if (bentrok.a.id == id) {
+            bentrok.b
+        } else {
+            bentrok.a
+        }
+
         "Bertabrakan dengan ${lain.judul} " +
                 "(${rentangJam(lain.mulai, lain.selesai, zona)})."
     }
@@ -1268,14 +1883,16 @@ internal fun teksBentrok(
         } else {
             bentrok.sebelum
         }
+
         "Jeda dengan ${lain.judul} hanya ${bentrok.jeda.toMinutes()} menit, " +
                 "kurang dari ${bentrok.minimum.toMinutes()} menit."
     }
 
-    is Bentrok.IstirahatTerpotong ->
+    is Bentrok.IstirahatTerpotong -> {
         "Waktu istirahat hanya " +
                 "${angkaJam(bentrok.jarak.toMinutes() / 60.0)} jam, " +
                 "kurang dari ${angkaJam(bentrok.minimum.toMinutes() / 60.0)} jam."
+    }
 }
 
 @Preview(showBackground = true)

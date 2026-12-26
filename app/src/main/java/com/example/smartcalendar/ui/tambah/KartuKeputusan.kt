@@ -1,17 +1,17 @@
+
 package com.example.smartcalendar.ui.tambah
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,21 +20,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.Alasan
 import com.example.smartcalendar.engine.HasilSimulasi
+import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.SlotAlternatif
 import com.example.smartcalendar.engine.kalimat
 import com.example.smartcalendar.engine.kategori
-import com.example.smartcalendar.ui.komponen.AngkaUnit
 import com.example.smartcalendar.ui.komponen.ChipBeban
 import com.example.smartcalendar.ui.komponen.ChipPilih
-import com.example.smartcalendar.ui.komponen.HARI_SINGKAT
 import com.example.smartcalendar.ui.komponen.Ikon
-import com.example.smartcalendar.ui.komponen.JalurHeatmap
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.ui.komponen.KeteranganHeatmap
-import com.example.smartcalendar.ui.komponen.SelHeatmap
+import com.example.smartcalendar.ui.komponen.arsir
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.ikon
 import com.example.smartcalendar.ui.komponen.label
@@ -43,10 +41,7 @@ import com.example.smartcalendar.ui.komponen.status
 import com.example.smartcalendar.ui.komponen.tanggal
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
-import java.time.ZoneId
 
-/** F7 decision card: decision first, then the numbers and reasons behind it, then options. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KartuKeputusan(
     ui: TambahUi,
@@ -55,156 +50,416 @@ fun KartuKeputusan(
     onKoreksi: (Koreksi) -> Unit,
 ) {
     val zona = ui.zona
-    val st = hasil.keputusan.status()
+    val status = hasil.keputusan.status()
+    val sebelumPerHari = hasil.sebelum.harian.associateBy { it.tanggal }
 
-    // Decision
-    Column(
-        Modifier.fillMaxWidth().clip(Bentuk.lg).background(st.wadah).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(hasil.keputusan.ikon(), contentDescription = null, tint = st.aksen, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(hasil.keputusan.label, style = MaterialTheme.typography.headlineMedium, color = st.teks)
-        }
-        ui.penjelasan?.let { Text(it.ringkasan, style = MaterialTheme.typography.bodyLarge, color = st.teks) }
-        Text(
-            "Perkiraan dari mesin aturan, berdasarkan profil kapasitasmu.",
-            style = MaterialTheme.typography.bodySmall,
-            color = st.teks,
-        )
+    val perubahanHari = hasil.sesudah.harian.filter { sesudah ->
+        sebelumPerHari[sesudah.tanggal]?.skor != sesudah.skor
     }
-    if (ui.slotDipakai) {
-        Text("Slot alternatif dipakai. Ini hasil hitungan barunya.", style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
-    }
-    if (!ui.penjelasanDariAi) {
+
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+
+        // Label simulasi
         Text(
-            "Penjelasan otomatis belum tersedia. Ini hasil hitungannya.",
-            style = MaterialTheme.typography.bodySmall,
+            "Simulasi draf · kalender asli belum berubah",
+            modifier = Modifier.padding(start = 20.dp),
+            style = MaterialTheme.typography.titleMedium,
             color = Warna.onSurfaceMuted,
         )
-    }
 
-    // Drafts being tested
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Yang dicek", style = MaterialTheme.typography.labelLarge, color = Warna.onSurfaceMuted)
-            ui.draf.forEach { d ->
-                val hari = d.aturanUlang?.hari?.sorted()?.joinToString(", ") { HARI_SINGKAT.getValue(it) }
-                    ?.let { "Setiap $it" }
-                    ?: d.mulai.tanggal(zona).hariSingkat()
-                Text("${d.judul} · $hari · ${rentangJam(d.mulai, d.selesai, zona)}", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-
-    // Weekly score before and after
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Skor minggu ini", style = MaterialTheme.typography.titleLarge)
+        // Kartu keputusan
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(Bentuk.lg)
+                .background(status.wadah)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Sebelum", style = MaterialTheme.typography.labelSmall, color = Warna.onSurfaceMuted)
-                    AngkaUnit("${hasil.sebelum.skor}", "dari 100")
-                    ChipBeban(hasil.sebelum.skor, kategori(hasil.sebelum.skor))
-                }
-                Icon(Ikon.Kanan, contentDescription = "menjadi", tint = Warna.onSurfaceMuted)
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text("Sesudah", style = MaterialTheme.typography.labelSmall, color = Warna.onSurfaceMuted)
-                    AngkaUnit("${hasil.sesudah.skor}", "dari 100")
-                    ChipBeban(hasil.sesudah.skor, kategori(hasil.sesudah.skor))
-                }
-            }
-            val hariDraf = hasil.sesudah.acara
-                .filter { a -> ui.draf.any { it.id == a.idInduk } }
-                .map { it.mulai.tanggal(zona) }
-                .toSet()
-            Text("Sebelum", style = MaterialTheme.typography.labelLarge)
-            JalurHeatmap(hasil.sebelum.harian.map { SelHeatmap(it.tanggal, it.skor) }, tinggi = 64.dp, ringkas = true)
-            Text("Sesudah", style = MaterialTheme.typography.labelLarge)
-            JalurHeatmap(hasil.sesudah.harian.map { SelHeatmap(it.tanggal, it.skor) }, sorot = hariDraf, tinggi = 64.dp, ringkas = true)
-            KeteranganHeatmap()
-            if (hariDraf.isNotEmpty()) {
-                Text("Bertepi gelap: hari yang terkena kegiatan baru.", style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
-            }
-        }
-    }
+                Icon(
+                    hasil.keputusan.ikon(),
+                    contentDescription = null,
+                    tint = status.aksen,
+                    modifier = Modifier.size(30.dp),
+                )
 
-    // Reasons, engine numbers only
-    val pemicu = hasil.alasan.filter { it !is Alasan.SkorHari && it !is Alasan.SkorMingguan }
-    val info = hasil.alasan - pemicu.toSet()
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Alasan", style = MaterialTheme.typography.titleLarge)
-            if (pemicu.isEmpty()) {
-                BarisAlasan(Ikon.Aman, Warna.safe, "Tidak ada bentrok dan tidak ada hari yang naik ke overload.")
-            }
-            pemicu.forEach { a ->
-                val (ik, warna) = ikonAlasan(a)
-                BarisAlasan(ik, warna, kalimat(a, zona))
-            }
-            if (info.isNotEmpty()) {
-                Text("Perubahan skor", style = MaterialTheme.typography.labelLarge, color = Warna.onSurfaceMuted, modifier = Modifier.padding(top = 4.dp))
-                info.forEach { a -> Text(kalimat(a, zona), style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted) }
-            }
-        }
-    }
+                Spacer(Modifier.width(12.dp))
 
-    // Alternative slots
-    if (hasil.slotAlternatif.isNotEmpty()) {
-        KartuPermukaan(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Opsi lain", style = MaterialTheme.typography.titleLarge)
-                val target = hasil.slotAlternatif.first().idKejadian
-                val kejadian = hasil.sesudah.acara.firstOrNull { it.id == target }
                 Text(
-                    kejadian?.let { "Geser ${it.judul} hari ${it.mulai.tanggal(zona).hariSingkat()} ke salah satu slot ini:" }
-                        ?: "Geser ke salah satu slot ini:",
+                    hasil.keputusan.label,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = status.teks,
+                )
+
+                Text(
+                    "Perkiraan",
+                    modifier = Modifier
+                        .clip(Bentuk.pil)
+                        .background(Warna.surface)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Warna.ink,
+                )
+            }
+
+            ui.penjelasan?.ringkasan?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = status.teks,
+                )
+            }
+        }
+
+        // Perbandingan skor minggu
+        KartuPermukaan(
+            modifier = Modifier.fillMaxWidth(),
+            padding = 20.dp,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Perbandingan sebelum dan sesudah (mesin aturan)",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RingkasanSkor(
+                        judul = "Sebelum",
+                        skor = hasil.sebelum.skor,
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    RingkasanSkor(
+                        judul = "Sesudah draf",
+                        skor = hasil.sesudah.skor,
+                        skorSebelum = hasil.sebelum.skor,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                HorizontalDivider(color = Warna.outline)
+
+                perubahanHari.forEach { sesudah ->
+                    val sebelumnya =
+                        sebelumPerHari[sesudah.tanggal] ?: return@forEach
+
+                    val overload =
+                        sesudah.kategori == KategoriBeban.OVERLOAD
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(Bentuk.md)
+                            .background(
+                                if (overload) Warna.alertContainer
+                                else Warna.surfaceAlt,
+                            )
+                            .then(
+                                if (overload) {
+                                    Modifier.arsir(
+                                        Warna.alert.copy(alpha = 0.22f),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(
+                                horizontal = 12.dp,
+                                vertical = 10.dp,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            sesudah.tanggal.hariSingkat(),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Warna.ink,
+                        )
+
+                        Text(
+                            "${sebelumnya.skor} (${kategori(sebelumnya.skor).label})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Warna.onSurfaceMuted,
+                        )
+
+                        Text(
+                            "→",
+                            color = Warna.onSurfaceMuted,
+                        )
+
+                        Text(
+                            "${sesudah.skor} (${kategori(sesudah.skor).label})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Warna.ink,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Alasan berbasis hasil mesin aturan
+        KartuPermukaan(
+            modifier = Modifier.fillMaxWidth(),
+            padding = 16.dp,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Alasan berbasis angka",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Warna.onSurfaceMuted,
+                )
+
+                if (hasil.alasan.isEmpty()) {
+                    BarisAlasan(
+                        Ikon.Aman,
+                        Warna.safe,
+                        "Tidak ada bentrok atau kenaikan beban yang perlu diperhatikan.",
+                    )
+                } else {
+                    hasil.alasan.forEach { alasan ->
+                        val (ikon, warna) = ikonAlasan(alasan)
+
+                        BarisAlasan(
+                            ikon,
+                            warna,
+                            kalimat(alasan, zona),
+                        )
+                    }
+                }
+            }
+        }
+
+        // Penjelasan AI
+        ui.penjelasan?.let { penjelasan ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(Bentuk.lg)
+                    .background(Warna.aiContainer)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    "Penjelasan AI",
+                    modifier = Modifier
+                        .clip(Bentuk.pil)
+                        .background(Warna.surface.copy(alpha = 0.75f))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Warna.onAiContainer,
+                )
+
+                Text(
+                    penjelasan.ringkasan,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Warna.onAiContainer,
+                )
+
+                penjelasan.langkahSaran.forEach { saran ->
+                    Text(
+                        "Saran: $saran",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Warna.onAiContainer,
+                    )
+                }
+            }
+        }
+
+        // Slot alternatif
+        if (hasil.slotAlternatif.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Slot alternatif lebih lega",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+
+                hasil.slotAlternatif.forEach { slot ->
+                    val acaraAsal = hasil.sesudah.acara.firstOrNull {
+                        it.id == slot.idKejadian
+                    }
+
+                    val tanggalBaru = slot.mulai.tanggal(zona)
+                    val nomorMinggu = tanggalBaru.get(
+                        java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear(),
+                    )
+
+                    val judul = buildString {
+                        append("Geser ")
+                        append(
+                            acaraAsal?.mulai?.tanggal(zona)?.hariSingkat()
+                                ?: "kegiatan",
+                        )
+                        append(" ke ")
+                        append(tanggalBaru.hariSingkat())
+                        append(" ")
+                        append(rentangJam(slot.mulai, slot.selesai, zona))
+                    }
+
+                    val keterangan =
+                        "${tanggalBaru.hariSingkat()} menjadi ${slot.skorHari} " +
+                                "(${kategori(slot.skorHari).label}) · minggu $nomorMinggu"
+
+                    KartuPermukaan(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPakaiSlot(slot) },
+                        padding = 12.dp,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Icon(
+                                Ikon.Jam,
+                                contentDescription = null,
+                                tint = Warna.onSurfaceMuted,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(20.dp),
+                            )
+
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Text(
+                                    judul,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Warna.ink,
+                                )
+
+                                Text(
+                                    keterangan,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Warna.onSurfaceMuted,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Umpan balik
+        KartuPermukaan(
+            modifier = Modifier.fillMaxWidth(),
+            padding = 12.dp,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Apakah estimasi ini terasa pas?",
+                    modifier = Modifier.weight(0.8f),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Warna.onSurfaceMuted,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    hasil.slotAlternatif.forEach { s -> ChipPilih(teksSlot(s, zona), false, { onPakaiSlot(s) }, ikon = Ikon.Jam) }
-                }
+
+                ChipPilih(
+                    teks = "👎 Terlalu ketat",
+                    terpilih = ui.koreksi == Koreksi.TERLALU_KETAT,
+                    onClick = {
+                        onKoreksi(Koreksi.TERLALU_KETAT)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+
+                ChipPilih(
+                    teks = "👍 Terlalu longgar",
+                    terpilih = ui.koreksi == Koreksi.TERLALU_LONGGAR,
+                    onClick = {
+                        onKoreksi(Koreksi.TERLALU_LONGGAR)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (ui.koreksi != null) {
+                Text(
+                    "Terima kasih. Masukanmu dicatat untuk kalibrasi.",
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warna.onSurfaceMuted,
+                )
             }
         }
-    } else if (hasil.bentrokDraf.isNotEmpty()) {
-        Text(
-            "Tidak ada slot lain yang muat minggu ini tanpa bentrok.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Warna.onSurfaceMuted,
-        )
     }
-
-    // Correction (F7): recorded for calibration, does not change this result
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Hasil ini terasa…", style = MaterialTheme.typography.labelLarge, color = Warna.onSurfaceMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChipPilih("Terlalu ketat", ui.koreksi == Koreksi.TERLALU_KETAT, { onKoreksi(Koreksi.TERLALU_KETAT) })
-            ChipPilih("Terlalu longgar", ui.koreksi == Koreksi.TERLALU_LONGGAR, { onKoreksi(Koreksi.TERLALU_LONGGAR) })
-        }
-        if (ui.koreksi != null) {
-            Text("Terima kasih. Masukanmu dicatat untuk kalibrasi.", style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
-        }
-    }
-    Spacer(Modifier.height(8.dp))
 }
 
 @Composable
-private fun BarisAlasan(ikon: ImageVector, warna: androidx.compose.ui.graphics.Color, teks: String) {
-    Row {
-        Icon(ikon, contentDescription = null, tint = warna, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(teks, style = MaterialTheme.typography.bodyMedium)
+private fun RingkasanSkor(
+    judul: String,
+    skor: Int,
+    skorSebelum: Int? = null,
+    modifier: Modifier = Modifier,
+) {
+    KartuPermukaan(
+        modifier = modifier,
+        padding = 18.dp,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                judul,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Warna.onSurfaceMuted,
+            )
+
+            Text(
+                "$skor",
+                style = MaterialTheme.typography.displayMedium,
+                color = Warna.ink,
+            )
+
+            if (skorSebelum != null) {
+                val perubahan = skor - skorSebelum
+
+                Text(
+                    "${if (perubahan >= 0) "+" else ""}$perubahan poin vs sebelumnya",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warna.onSurfaceMuted,
+                )
+            }
+
+            ChipBeban(skor, kategori(skor))
+        }
     }
 }
 
-private fun ikonAlasan(a: Alasan): Pair<ImageVector, androidx.compose.ui.graphics.Color> = when (a) {
-    is Alasan.BentrokKeras, is Alasan.HariBaruOverload, is Alasan.MingguMenjadiRawan -> Ikon.Seru to Warna.alert
-    else -> Ikon.Segitiga to Warna.caution
+@Composable
+private fun BarisAlasan(
+    ikon: ImageVector,
+    warna: androidx.compose.ui.graphics.Color,
+    teks: String,
+) {
+    Row {
+        Icon(
+            ikon,
+            contentDescription = null,
+            tint = warna,
+            modifier = Modifier.size(20.dp),
+        )
+
+        Spacer(Modifier.width(10.dp))
+
+        Text(
+            teks,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
 }
 
-private fun teksSlot(s: SlotAlternatif, zona: ZoneId): String {
-    val k = kategori(s.skorHari)
-    return "${s.mulai.tanggal(zona).hariSingkat()} ${rentangJam(s.mulai, s.selesai, zona)} · ${s.skorHari} ${k.label}"
+private fun ikonAlasan(
+    a: Alasan,
+): Pair<ImageVector, androidx.compose.ui.graphics.Color> = when (a) {
+    is Alasan.BentrokKeras,
+    is Alasan.HariBaruOverload,
+    is Alasan.MingguMenjadiRawan -> Ikon.Seru to Warna.alert
+
+    else -> Ikon.Segitiga to Warna.caution
 }
