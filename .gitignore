@@ -32,3 +32,4 @@ build/
 
 # Tab Claude Code, berbeda di tiap laptop
 /.idea/claudeCodeEditorTabs.xml
+/.idea/claudeCodeTabState.xml
