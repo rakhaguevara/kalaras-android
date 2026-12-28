@@ -29,3 +29,7 @@ supabase/.branches
 .claude/settings.local.json
 # Hasil build di semua modul
 build/
+
+# Tab Claude Code, berbeda di tiap laptop
+/.idea/claudeCodeEditorTabs.xml
+/.idea/claudeCodeTabState.xml
