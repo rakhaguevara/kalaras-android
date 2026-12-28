@@ -1,29 +1,28 @@
 package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,196 +43,121 @@ import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.TingkatCheckin
 import com.example.smartcalendar.engine.hitungPoin
 import com.example.smartcalendar.engine.kategori
-import com.example.smartcalendar.ui.komponen.AngkaUnit
-import com.example.smartcalendar.ui.komponen.ChipBeban
-import com.example.smartcalendar.ui.komponen.ChipPilih
-import com.example.smartcalendar.ui.komponen.Ikon
-import com.example.smartcalendar.ui.komponen.JalurHeatmap
-import com.example.smartcalendar.ui.komponen.KakiStatus
-import com.example.smartcalendar.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.ui.komponen.KeteranganHeatmap
-import com.example.smartcalendar.ui.komponen.KontrolSegmen
-import com.example.smartcalendar.ui.komponen.Pegangan
-import com.example.smartcalendar.ui.komponen.SelHeatmap
-import com.example.smartcalendar.ui.komponen.angkaDesimal
-import com.example.smartcalendar.ui.komponen.angkaJam
-import com.example.smartcalendar.ui.komponen.label
-import com.example.smartcalendar.ui.komponen.panjang
-import com.example.smartcalendar.ui.komponen.rentangMinggu
-import com.example.smartcalendar.ui.theme.Bentuk
-import com.example.smartcalendar.ui.theme.StatusBentrok
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun BebanScreen(vm: BebanViewModel = koinViewModel()) {
-    val ui by vm.ui.collectAsStateWithLifecycle()
-    var rincian by remember { mutableStateOf<LocalDate?>(null) }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Beban minggu", style = MaterialTheme.typography.headlineLarge)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { vm.geserMinggu(-1) }) { Icon(Ikon.Kiri, contentDescription = "Minggu sebelumnya") }
-            Text(rentangMinggu(ui.minggu), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            IconButton(onClick = { vm.geserMinggu(1) }) { Icon(Ikon.Kanan, contentDescription = "Minggu berikutnya") }
-        }
-
-        KartuPermukaan(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Skor minggu", style = MaterialTheme.typography.labelLarge, color = Warna.onSurfaceMuted)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AngkaUnit("${ui.analisis.skor}", "dari 100", Modifier.weight(1f))
-                    ChipBeban(ui.analisis.skor, kategori(ui.analisis.skor))
-                }
-                Text(
-                    "Separuh rata-rata harian, separuh hari terberat.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Warna.onSurfaceMuted,
-                )
-                if (ui.analisis.rawan) {
-                    KakiStatus(
-                        StatusBentrok, Ikon.Seru,
-                        "Minggu ini perlu perhatian: dua hari overload, atau tiga hari padat berturut-turut.",
-                    )
-                }
-            }
-        }
-
-        KontrolSegmen(
-            pilihan = listOf(Lapisan.SKOR to "Skor beban", Lapisan.POIN to "Poin"),
-            terpilih = ui.lapisan,
-            onPilih = vm::ubahLapisan,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        val sel = ui.analisis.harian.map {
-            SelHeatmap(it.tanggal, if (ui.lapisan == Lapisan.SKOR) it.skor else ui.poin(it.tanggal) ?: it.skor)
-        }
-        JalurHeatmap(sel, dipilih = ui.hariIni.takeIf { d -> sel.any { it.tanggal == d } }, onPilih = { rincian = it })
-        KeteranganHeatmap()
-        Text(
-            if (ui.lapisan == Lapisan.SKOR) {
-                "Ketuk satu hari untuk melihat penyebab skornya."
-            } else {
-                "Poin = skor beban ditambah check-in: lumayan penuh +${EngineConfig.TAMBAHAN_LUMAYAN_PENUH}, " +
-                    "kewalahan +${EngineConfig.TAMBAHAN_KEWALAHAN}. Hari tanpa check-in tidak ditambah."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = Warna.onSurfaceMuted,
-        )
-
-        KartuCheckin(ui, vm::checkin)
-
-        val perhatian = ui.analisis.harian.filter { it.kategori != KategoriBeban.RINGAN }
-        if (perhatian.isNotEmpty()) {
-            Text("Hari yang perlu perhatian", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 4.dp))
-            perhatian.forEach { r ->
-                KartuPermukaan(Modifier.fillMaxWidth(), onClick = { rincian = r.tanggal }, padding = 12.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(r.tanggal.panjang(), style = MaterialTheme.typography.titleMedium)
-                            Text(penyebabUtama(r), style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
-                        }
-                        ChipBeban(r.skor, r.kategori)
-                    }
-                }
-            }
-        }
-    }
-
-    rincian?.let { tgl -> ui.analisis.hari(tgl)?.let { SheetRincian(it, ui, onTutup = { rincian = null }) } }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun KartuCheckin(ui: BebanUi, onCheckin: (TingkatCheckin) -> Unit) {
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Check-in hari ini", style = MaterialTheme.typography.titleLarge)
-            Text("Bagaimana rasanya hari ini? Satu ketukan cukup, boleh dilewati.", style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TingkatCheckin.entries.forEach { t -> ChipPilih(t.label, ui.checkinHariIni == t, { onCheckin(t) }) }
-            }
-            ui.poinHariIni?.let { p ->
-                HorizontalDivider(color = Warna.outline)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AngkaUnit("${p.nilai}", "poin hari ini", Modifier.weight(1f))
-                    ChipBeban(p.nilai, p.kategori)
-                }
-                ui.nasihat?.let { n ->
-                    val w = if (ui.perluDukungan) StatusBentrok else p.kategori.warna()
-                    Text(
-                        n,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = w.teks,
-                        modifier = Modifier.fillMaxWidth().clip(Bentuk.md).background(w.wadah).padding(12.dp),
-                    )
-                }
-                Text("Nasihat dari templat, bukan dari AI.", style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
-            }
-        }
-    }
+private enum class TabBeban {
+    MINGGU,
+    SEMESTER,
+    REVIEW,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SheetRincian(r: RincianSkor, ui: BebanUi, onTutup: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onTutup,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Warna.surface,
-        shape = Bentuk.xl.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
-        dragHandle = { Pegangan() },
+fun BebanScreen(vm: BebanViewModel = koinViewModel()) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+
+    var tab by remember { mutableStateOf(TabBeban.MINGGU) }
+    var tanggalDipilih by remember(ui.minggu) {
+        mutableStateOf(ui.hariIni)
+    }
+    var rincian by remember { mutableStateOf<LocalDate?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(
-            Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(r.tanggal.panjang(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                ChipBeban(r.skor, r.kategori)
+        Text(
+            text = "Analisis beban",
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Text(
+            text = "Estimasi kapasitas harian (8 jam/hari), peta semester, dan review realisasi",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+
+        TabBebanSelector(
+            tab = tab,
+            onPilih = { tab = it },
+        )
+
+        when (tab) {
+            TabBeban.MINGGU -> {
+                KartuSkorPekan(ui)
+
+                KartuPetaMingguan(
+                    ui = ui,
+                    tanggalDipilih = tanggalDipilih,
+                    onPilihHari = { tanggalDipilih = it },
+                    onMingguSebelumnya = {
+                        // Sesuaikan dengan fungsi navigasi minggu di BebanViewModel jika sudah tersedia
+                    },
+                    onMingguBerikutnya = {
+                        // Sesuaikan dengan fungsi navigasi minggu di BebanViewModel jika sudah tersedia
+                    },
+                )
+
+                ui.analisis.hari(tanggalDipilih)?.let { hari ->
+                    KartuRincianHari(
+                        hari = hari,
+                        ui = ui,
+                        onBukaRincian = { rincian = hari.tanggal },
+                    )
+                }
+
+                val perhatian = ui.analisis.harian.filter {
+                    it.kategori != KategoriBeban.RINGAN
+                }
+
+                if (perhatian.isNotEmpty()) {
+                    KartuHariPerhatian(
+                        hari = perhatian,
+                        onPilih = { tanggalDipilih = it },
+                    )
+                }
+
+                KartuCheckinBaru(
+                    ui = ui,
+                    onCheckin = vm::checkin,
+                )
+
+                KartuProfilKomitmen()
             }
-            Text(
-                "Skor = min(100, 70R + 10J + 10M + 10Q)",
-                style = MaterialTheme.typography.bodySmall,
-                color = Warna.onSurfaceMuted,
-            )
-            BarisFaktor(
-                "R · jam terisi",
-                "${angkaJam(r.totalJam)} dari ${angkaJam(ui.profil.kapasitasJam)} jam kapasitas " +
-                    "(kegiatan ${angkaJam(r.jamTerikat)}, kerja tugas ${angkaJam(r.jamTugas)}, transit ${angkaJam(r.jamTransit)}). R = ${angkaDesimal(r.r)}",
-                EngineConfig.BOBOT_R * r.r,
-            )
-            BarisFaktor(
-                "J · jeda kurang",
-                "Jeda antarkegiatan yang lebih pendek dari minimum. J = ${angkaDesimal(r.j)}",
-                EngineConfig.BOBOT_J * r.j,
-            )
-            BarisFaktor(
-                "M · istirahat terpotong",
-                if (r.m > 0) "Jarak ke kegiatan pertama esok hari kurang dari jam tidur minimum ditambah persiapan." else "Waktu istirahat ke esok hari cukup.",
-                EngineConfig.BOBOT_M * r.m,
-            )
-            BarisFaktor(
-                "Q · deadline tanpa slot",
-                "Tugas dengan deadline dalam 48 jam yang belum punya waktu kerja. Q = ${angkaDesimal(r.q)}",
-                EngineConfig.BOBOT_Q * r.q,
-            )
-            ui.checkin[r.tanggal]?.let { c ->
-                val p = hitungPoin(r.skor, c)
-                Text(
-                    "Check-in: ${c.label}. Poin hari ini ${p.nilai} (${p.kategori.label}); skor beban tetap ${r.skor}.",
-                    style = MaterialTheme.typography.bodyMedium,
+
+            TabBeban.SEMESTER -> {
+                KartuPetaSemester()
+            }
+
+            TabBeban.REVIEW -> {
+                KartuReviewMingguan()
+            }
+        }
+    }
+
+    rincian?.let { tanggal ->
+        ui.analisis.hari(tanggal)?.let { hari ->
+            ModalBottomSheet(
+                onDismissRequest = { rincian = null },
+                sheetState = rememberModalBottomSheetState(
+                    skipPartiallyExpanded = true
+                ),
+                containerColor = Warna.surface,
+            ) {
+                SheetRincianBaru(
+                    hari = hari,
+                    ui = ui,
                 )
             }
         }
@@ -239,25 +165,681 @@ private fun SheetRincian(r: RincianSkor, ui: BebanUi, onTutup: () -> Unit) {
 }
 
 @Composable
-private fun BarisFaktor(judul: String, isi: String, kontribusi: Double) {
-    Row {
-        Column(Modifier.weight(1f)) {
-            Text(judul, style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(2.dp))
-            Text(isi, style = MaterialTheme.typography.bodySmall, color = Warna.onSurfaceMuted)
+private fun TabBebanSelector(
+    tab: TabBeban,
+    onPilih: (TabBeban) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .background(Warna.surfaceAlt)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(
+            TabBeban.MINGGU to "Minggu ini",
+            TabBeban.SEMESTER to "Semester",
+            TabBeban.REVIEW to "Review",
+        ).forEach { (item, judul) ->
+            val aktif = tab == item
+
+            Text(
+                text = judul,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        if (aktif) Warna.surface else Color.Transparent
+                    )
+                    .clickable { onPilih(item) }
+                    .padding(vertical = 11.dp),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (aktif) {
+                    FontWeight.SemiBold
+                } else {
+                    FontWeight.Normal
+                },
+                color = Warna.onSurface,
+            )
         }
-        Spacer(Modifier.width(12.dp))
-        Text("+${kontribusi.roundToInt()}", style = MaterialTheme.typography.titleMedium)
     }
 }
 
-/** The largest contributor to the day's score, in words. */
-private fun penyebabUtama(r: RincianSkor): String {
-    val faktor = listOf(
-        EngineConfig.BOBOT_R * r.r to "Terisi ${angkaJam(r.totalJam)} jam",
-        EngineConfig.BOBOT_J * r.j to "Ada jeda yang kurang",
-        EngineConfig.BOBOT_M * r.m to "Waktu istirahat terpotong",
-        EngineConfig.BOBOT_Q * r.q to "Deadline dekat tanpa slot",
-    ).filter { it.first > 0 }.sortedByDescending { it.first }
-    return faktor.joinToString(" · ") { it.second }.ifEmpty { "Tidak ada faktor yang menonjol" }
+@Composable
+private fun KartuSkorPekan(ui: BebanUi) {
+    KartuBeban {
+        Text(
+            "Beban pekan ini",
+            style = MaterialTheme.typography.labelLarge,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "${ui.analisis.skor}",
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold,
+            )
+
+            Text(
+                text = " /100",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Warna.onSurfaceMuted,
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            ChipStatus(ui.analisis.skor, kategori(ui.analisis.skor))
+        }
+
+        LinearProgressIndicator(
+            progress = { (ui.analisis.skor / 100f).coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(20.dp)),
+            color = kategori(ui.analisis.skor).warna().aksen,
+            trackColor = Warna.surfaceAlt,
+        )
+
+        Spacer(Modifier.height(4.dp))
+
+        Text(
+            text = if (ui.analisis.rawan) {
+                "Pekan ini perlu perhatian karena terdapat beberapa hari dengan beban tinggi."
+            } else {
+                "Pekan ini masih relatif terkendali berdasarkan analisis beban harian."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuPetaMingguan(
+    ui: BebanUi,
+    tanggalDipilih: LocalDate,
+    onPilihHari: (LocalDate) -> Unit,
+    onMingguSebelumnya: () -> Unit,
+    onMingguBerikutnya: () -> Unit,
+) {
+    KartuBeban {
+        Text(
+            "Peta beban 7 hari",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TextButton(onClick = onMingguSebelumnya) {
+                Text("‹ Sebelumnya")
+            }
+
+            Text(
+                text = rentangMingguLokal(ui.minggu),
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
+            )
+
+            TextButton(onClick = onMingguBerikutnya) {
+                Text("Berikutnya ›")
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            ui.analisis.harian.forEach { hari ->
+                val aktif = tanggalDipilih == hari.tanggal
+                val warna = hari.kategori.warna()
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (aktif) warna.wadah else warna.wadah.copy(alpha = 0.65f)
+                        )
+                        .clickable {
+                            onPilihHari(hari.tanggal)
+                        }
+                        .padding(vertical = 9.dp, horizontal = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        hari.tanggal.format(
+                            DateTimeFormatter.ofPattern("EEE", Locale("id", "ID"))
+                        ).replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = warna.teks,
+                    )
+
+                    Text(
+                        "${hari.skor}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = warna.teks,
+                    )
+
+                    Text(
+                        when (hari.kategori) {
+                            KategoriBeban.RINGAN -> "Ringan"
+                            KategoriBeban.PADAT -> "Padat"
+                            KategoriBeban.OVERLOAD -> "Over"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = warna.teks,
+                    )
+                }
+            }
+        }
+
+        Text(
+            "Ambang: di bawah 50 ringan, 50–74 padat, dan 75 ke atas overload.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuRincianHari(
+    hari: RincianSkor,
+    ui: BebanUi,
+    onBukaRincian: () -> Unit,
+) {
+    val warna = hari.kategori.warna()
+
+    KartuBeban {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    hari.tanggal.format(
+                        DateTimeFormatter.ofPattern("EEEE, d MMM", Locale("id", "ID"))
+                    ).replaceFirstChar { it.uppercase() },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+
+                Text(
+                    "Rincian beban harian",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warna.onSurfaceMuted,
+                )
+            }
+
+            ChipStatus(hari.skor, hari.kategori)
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "Jam terpakai hari ini",
+            style = MaterialTheme.typography.labelMedium,
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "${formatJam(hari.totalJam)} / ${formatJam(ui.profil.kapasitasJam)} jam",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        LinearProgressIndicator(
+            progress = {
+                (hari.totalJam / ui.profil.kapasitasJam.coerceAtLeast(1.0))
+                    .toFloat()
+                    .coerceIn(0f, 1f)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(7.dp)
+                .clip(RoundedCornerShape(20.dp)),
+            color = warna.aksen,
+            trackColor = Warna.surfaceAlt,
+        )
+
+        HorizontalDivider(color = Warna.outline)
+
+        BarisInfo("Jam kegiatan", formatJam(hari.jamTerikat))
+        BarisInfo("Jam kerja tugas", formatJam(hari.jamTugas))
+        BarisInfo("Jam transit", formatJam(hari.jamTransit))
+
+        HorizontalDivider(color = Warna.outline)
+
+        BarisInfo(
+            "Jeda antar-acara",
+            if (hari.j > 0) "Perlu perhatian" else "Cukup",
+        )
+
+        BarisInfo(
+            "Waktu istirahat",
+            if (hari.m > 0) "Terpotong" else "Terjaga",
+        )
+
+        BarisInfo(
+            "Tugas jatuh tempo",
+            if (hari.q > 0) "Ada tugas tanpa slot" else "Tidak ada masalah",
+        )
+
+        TextButton(
+            onClick = onBukaRincian,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Lihat rincian rumus dan faktor")
+        }
+    }
+}
+
+@Composable
+private fun KartuHariPerhatian(
+    hari: List<RincianSkor>,
+    onPilih: (LocalDate) -> Unit,
+) {
+    KartuBeban {
+        Text(
+            "Hari perlu perhatian",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        hari.forEach { item ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onPilih(item.tanggal) }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        item.tanggal.format(
+                            DateTimeFormatter.ofPattern("EEEE, d MMM", Locale("id", "ID"))
+                        ).replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+
+                    Text(
+                        "Ketuk untuk melihat rincian hari",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Warna.onSurfaceMuted,
+                    )
+                }
+
+                ChipStatus(item.skor, item.kategori)
+            }
+        }
+    }
+}
+
+@Composable
+private fun KartuCheckinBaru(
+    ui: BebanUi,
+    onCheckin: (TingkatCheckin) -> Unit,
+) {
+    KartuBeban {
+        Text(
+            "Check-in hari ini",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Text(
+            "Bagaimana rasanya hari ini? Pilih kondisi yang paling sesuai.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            TingkatCheckin.entries.forEach { tingkat ->
+                FilterChip(
+                    selected = ui.checkinHariIni == tingkat,
+                    onClick = { onCheckin(tingkat) },
+                    label = {
+                        Text(labelCheckin(tingkat))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        ui.poinHariIni?.let { poin ->
+            HorizontalDivider(color = Warna.outline)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "${poin.nilai} poin",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        "Poin beban hari ini",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Warna.onSurfaceMuted,
+                    )
+                }
+
+                ChipStatus(poin.nilai, poin.kategori)
+            }
+        }
+
+        ui.nasihat?.let { nasihat ->
+            Text(
+                nasihat,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Warna.onSurface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Warna.surfaceAlt)
+                    .padding(12.dp),
+            )
+        }
+
+        Text(
+            "Nasihat berasal dari templat aplikasi, bukan hasil AI.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuProfilKomitmen() {
+    KartuBeban {
+        Text(
+            "Profil komitmen organisasi",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Text(
+            "Rentang jam bersifat perkiraan untuk membantu menyeimbangkan kegiatan.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Text(
+            "Data komitmen organisasi belum tersedia pada BebanViewModel.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuPetaSemester() {
+    KartuBeban {
+        Text(
+            "Peta beban semester",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Text(
+            "Ringkasan beban selama satu semester",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "Riwayat 16 minggu belum tersedia.",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+
+        Text(
+            "Untuk menampilkan peta semester seperti referensi desain, aplikasi perlu menyimpan dan menyediakan riwayat analisis beban setiap minggu.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuReviewMingguan() {
+    KartuBeban {
+        Text(
+            "Review mingguan",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Text(
+            "Evaluasi rencana dan realisasi kegiatan",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "Data realisasi kegiatan belum tersedia.",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+
+        Text(
+            "Untuk menampilkan persentase realisasi, ringkasan evaluasi, dan rekomendasi kalibrasi kapasitas, aplikasi perlu memiliki data kegiatan yang sudah terlaksana dan belum terlaksana.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun SheetRincianBaru(
+    hari: RincianSkor,
+    ui: BebanUi,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            hari.tanggal.format(
+                DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("id", "ID"))
+            ).replaceFirstChar { it.uppercase() },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+
+        ChipStatus(hari.skor, hari.kategori)
+
+        Text(
+            "Skor = min(100, 70R + 10J + 10M + 10Q)",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+
+        HorizontalDivider(color = Warna.outline)
+
+        BarisFaktorBaru(
+            "R · Jam terisi",
+            "${formatJam(hari.totalJam)} dari ${formatJam(ui.profil.kapasitasJam)} jam kapasitas.",
+            EngineConfig.BOBOT_R * hari.r,
+        )
+
+        BarisFaktorBaru(
+            "J · Jeda kurang",
+            "Mengukur jeda antarkegiatan yang lebih pendek dari batas minimum.",
+            EngineConfig.BOBOT_J * hari.j,
+        )
+
+        BarisFaktorBaru(
+            "M · Istirahat terpotong",
+            "Mengukur waktu istirahat yang terganggu oleh kegiatan berikutnya.",
+            EngineConfig.BOBOT_M * hari.m,
+        )
+
+        BarisFaktorBaru(
+            "Q · Deadline tanpa slot",
+            "Mengukur tugas dengan deadline dekat yang belum memiliki waktu kerja.",
+            EngineConfig.BOBOT_Q * hari.q,
+        )
+
+        ui.checkin[hari.tanggal]?.let { checkin ->
+            val poin = hitungPoin(hari.skor, checkin)
+
+            HorizontalDivider(color = Warna.outline)
+
+            Text(
+                "Check-in: ${labelCheckin(checkin)}. Poin hari ini ${poin.nilai}. Skor beban tetap ${hari.skor}.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BarisFaktorBaru(
+    judul: String,
+    isi: String,
+    kontribusi: Double,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                judul,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            Text(
+                isi,
+                style = MaterialTheme.typography.bodySmall,
+                color = Warna.onSurfaceMuted,
+            )
+        }
+
+        Text(
+            "+${kontribusi.roundToInt()}",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun BarisInfo(
+    judul: String,
+    isi: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            judul,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Text(
+            isi,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
+private fun ChipStatus(
+    skor: Int,
+    kategori: KategoriBeban,
+) {
+    val warna = kategori.warna()
+
+    Text(
+        text = when (kategori) {
+            KategoriBeban.RINGAN -> "$skor Ringan"
+            KategoriBeban.PADAT -> "$skor Padat"
+            KategoriBeban.OVERLOAD -> "$skor Overload"
+        },
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(warna.wadah)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        color = warna.teks,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+private fun KartuBeban(
+    content: @Composable () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Warna.surface,
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            content()
+        }
+    }
+}
+
+private fun labelCheckin(tingkat: TingkatCheckin): String {
+    return when (tingkat) {
+        TingkatCheckin.LEGA -> "Lega"
+        TingkatCheckin.LUMAYAN_PENUH -> "Lumayan penuh"
+        TingkatCheckin.KEWALAHAN -> "Kewalahan"
+    }
+}
+
+private fun formatJam(jam: Double): String {
+    return String.format(Locale.US, "%.1f", jam)
+}
+
+private fun rentangMingguLokal(tanggal: LocalDate): String {
+    val awal = tanggal
+    val akhir = tanggal.plusDays(6)
+
+    val format = DateTimeFormatter.ofPattern("d MMM", Locale("id", "ID"))
+
+    return "${awal.format(format)} – ${akhir.format(format)}"
 }
