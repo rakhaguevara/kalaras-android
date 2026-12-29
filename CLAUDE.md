@@ -5,6 +5,7 @@ Aplikasi Android native untuk Kalaras (Penjadwal Cerdas Mahasiswa). Acuan di `do
 - `PRD Penjadwal Cerdas Mahasiswa (versi demo).md`: perilaku produk, rumus skor, aturan keputusan.
 - `KALARAS-KONTEKS.md`: keputusan terbaru pemilik proyek.
 - `DESIGN-PWA.md`: token desain (warna, tipografi, bentuk) yang juga dipakai di Android.
+- `DESIGN-ANDROID.md`: arah gaya, karakter, dan larangan AI slop. Baca sebelum mengubah tampilan atau teks layar.
 
 Proyek ini **tidak boleh** dipakai untuk Hacking Day Hackvidia (versi lomba adalah PWA terpisah).
 
@@ -16,6 +17,12 @@ Proyek ini **tidak boleh** dipakai untuk Hacking Day Hackvidia (versi lomba adal
 - Kunci LLM hanya di Supabase secrets. Di klien hanya URL Supabase dan anon key, dibaca dari `local.properties` (`supabase.url`, `supabase.anonKey`) lewat `BuildConfig`.
 - Zona waktu Asia/Jakarta selalu eksplisit; tidak ada jam sistem tersembunyi di engine.
 - Item `[KEPUTUSAN TERBUKA]` di PTD belum diputuskan; ajukan sebagai usulan, jangan dianggap keputusan.
+
+## Skill (di `.claude/skills`)
+- `ponytail`: pakai setiap menulis atau mengubah kode. `ponytail-review`: sebelum commit perubahan besar.
+- `unslop-anything`: sebelum menyebut sebuah layar selesai.
+- `jetpack-compose-performance`, `testing-setup`, `edge-to-edge`: sesuai tugasnya.
+- Bila saran skill berbeda dengan PTD (misalnya Hilt), PTD yang berlaku.
 
 ## Perintah
 JDK: pakai JBR Android Studio (`C:/Program Files/Android/Android Studio/jbr`, Java 25).
