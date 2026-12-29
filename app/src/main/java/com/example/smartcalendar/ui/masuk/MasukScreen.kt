@@ -1,6 +1,7 @@
 package com.example.smartcalendar.ui.masuk
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,25 +30,39 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.warnaInput
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Login, register, and forgot password. Template layout: replace with the final design. */
+/** Email, Google, and phone number sign-in. Template layout: replace with the final design. */
 @Composable
 fun MasukRoute() {
     val vm: MasukViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+    KumpulkanEfek(vm.efek) { efek ->
+        if (activity == null) return@KumpulkanEfek
+        when (efek) {
+            MasukEfek.BukaGoogle -> scope.launch { vm.onEvent(pilihAkunGoogle(activity)) }
+            is MasukEfek.KirimSms -> kirimKodeSms(activity, efek.nomor, vm::onEvent)
+        }
+    }
     MasukScreen(state, vm::onEvent)
 }
 
 @Composable
 internal fun MasukScreen(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
-    BackHandler(enabled = state.mode != ModeMasuk.MASUK) { onEvent(MasukEvent.Buka(ModeMasuk.MASUK)) }
+    BackHandler(enabled = state.mode != ModeMasuk.MASUK) {
+        val sebelumnya = if (state.mode == ModeMasuk.KODE) ModeMasuk.TELEPON else ModeMasuk.MASUK
+        onEvent(MasukEvent.Buka(sebelumnya))
+    }
 
     Column(
         Modifier
@@ -62,6 +78,8 @@ internal fun MasukScreen(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
             ModeMasuk.MASUK -> HalamanMasuk(state, onEvent)
             ModeMasuk.DAFTAR -> HalamanDaftar(state, onEvent)
             ModeMasuk.LUPA -> HalamanLupa(state, onEvent)
+            ModeMasuk.TELEPON -> HalamanTelepon(state, onEvent)
+            ModeMasuk.KODE -> HalamanKode(state, onEvent)
         }
     }
 }
@@ -75,9 +93,21 @@ private fun HalamanMasuk(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
         onEvent(MasukEvent.Kirim)
     })
     Pesan(state)
-    TombolUtama("Masuk", { onEvent(MasukEvent.Kirim) }, Modifier.fillMaxWidth())
+    TombolKirim("Masuk", state, onEvent)
     TombolTeks("Lupa kata sandi?", { onEvent(MasukEvent.Buka(ModeMasuk.LUPA)) })
-    TombolSekunder("Coba demo", { onEvent(MasukEvent.CobaDemo) }, Modifier.fillMaxWidth())
+    TombolSekunder(
+        "Masuk dengan Google",
+        { onEvent(MasukEvent.MasukGoogle) },
+        Modifier.fillMaxWidth(),
+        aktif = !state.memproses,
+    )
+    TombolSekunder(
+        "Masuk dengan nomor HP",
+        { onEvent(MasukEvent.Buka(ModeMasuk.TELEPON)) },
+        Modifier.fillMaxWidth(),
+        aktif = !state.memproses,
+    )
+    TombolTeks("Coba demo", { onEvent(MasukEvent.CobaDemo) })
     TombolTeks("Belum punya akun? Daftar", { onEvent(MasukEvent.Buka(ModeMasuk.DAFTAR)) })
 }
 
@@ -91,7 +121,7 @@ private fun HalamanDaftar(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
         onEvent(MasukEvent.Kirim)
     })
     Pesan(state)
-    TombolUtama("Daftar", { onEvent(MasukEvent.Kirim) }, Modifier.fillMaxWidth())
+    TombolKirim("Daftar", state, onEvent)
     TombolTeks("Sudah punya akun? Masuk", { onEvent(MasukEvent.Buka(ModeMasuk.MASUK)) })
 }
 
@@ -106,8 +136,74 @@ private fun HalamanLupa(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
     )
     KolomEmail(state.email, onEvent)
     Pesan(state)
-    TombolUtama("Kirim tautan", { onEvent(MasukEvent.Kirim) }, Modifier.fillMaxWidth())
+    TombolKirim("Kirim tautan", state, onEvent)
     TombolTeks("Kembali ke halaman masuk", { onEvent(MasukEvent.Buka(ModeMasuk.MASUK)) })
+}
+
+// Halaman nomor HP
+@Composable
+private fun HalamanTelepon(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
+    Judul("Masuk dengan nomor HP")
+    Text(
+        "Kami kirim kode lewat SMS ke nomormu.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = Warna.onSurfaceMuted,
+    )
+    KolomAngka("Nomor HP", state.nomor, { onEvent(MasukEvent.IsiNomor(it)) }, KeyboardType.Phone) {
+        onEvent(MasukEvent.Kirim)
+    }
+    Pesan(state)
+    TombolKirim("Kirim kode", state, onEvent)
+    TombolTeks("Kembali ke halaman masuk", { onEvent(MasukEvent.Buka(ModeMasuk.MASUK)) })
+}
+
+// Halaman kode SMS
+@Composable
+private fun HalamanKode(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
+    Judul("Masukkan kode")
+    Text(
+        "6 angka dikirim ke ${nomorBaku(state.nomor)}.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = Warna.onSurfaceMuted,
+    )
+    KolomAngka("Kode SMS", state.kode, { onEvent(MasukEvent.IsiKode(it)) }, KeyboardType.NumberPassword) {
+        onEvent(MasukEvent.Kirim)
+    }
+    Pesan(state)
+    TombolKirim("Masuk", state, onEvent)
+    TombolTeks("Ganti nomor atau kirim ulang", { onEvent(MasukEvent.Buka(ModeMasuk.TELEPON)) })
+}
+
+@Composable
+private fun KolomAngka(
+    label: String,
+    nilai: String,
+    onUbah: (String) -> Unit,
+    papanKetik: KeyboardType,
+    onSelesai: () -> Unit,
+) {
+    OutlinedTextField(
+        value = nilai,
+        onValueChange = onUbah,
+        label = { Text(label) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = papanKetik, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onSelesai() }),
+        shape = Bentuk.md,
+        colors = warnaInput(),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** Main button of a page; it waits while Firebase answers. */
+@Composable
+private fun TombolKirim(teks: String, state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
+    TombolUtama(
+        if (state.memproses) "Memproses…" else teks,
+        { onEvent(MasukEvent.Kirim) },
+        Modifier.fillMaxWidth(),
+        aktif = !state.memproses,
+    )
 }
 
 @Composable

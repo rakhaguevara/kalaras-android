@@ -22,7 +22,8 @@ interface PreferensiRepository {
 
     suspend fun selesaikanOnboarding()
 
-    // shortcut: only a flag, no account or password is checked; replace with Firebase Auth (PTD section 6).
+    // shortcut: a flag set after an account or demo entry; read FirebaseAuth.currentUser once data is synced,
+    // so a revoked account is signed out too.
     suspend fun masuk()
 
     suspend fun aturPengingat(aktif: Boolean)

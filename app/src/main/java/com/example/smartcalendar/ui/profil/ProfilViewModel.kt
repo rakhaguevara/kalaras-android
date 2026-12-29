@@ -1,6 +1,7 @@
 package com.example.smartcalendar.ui.profil
 
 import androidx.lifecycle.viewModelScope
+import com.example.smartcalendar.data.AkunRepository
 import com.example.smartcalendar.data.KalenderRepository
 import com.example.smartcalendar.data.PreferensiRepository
 import com.example.smartcalendar.engine.ProfilKapasitas
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 internal class ProfilViewModel(
     private val repo: KalenderRepository,
     private val preferensi: PreferensiRepository,
+    private val akun: AkunRepository,
 ) :
     BaseViewModel<ProfilUiState, ProfilEvent, Nothing>(
         repo.keadaan.value.let { ProfilUiState(it.persona, it.profil) },
@@ -39,6 +41,7 @@ internal class ProfilViewModel(
     }
 
     private fun keluar() {
+        akun.keluar()
         viewModelScope.launch { preferensi.keluar() }
     }
 

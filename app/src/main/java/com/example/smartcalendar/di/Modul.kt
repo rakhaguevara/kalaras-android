@@ -1,5 +1,7 @@
 package com.example.smartcalendar.di
 
+import com.example.smartcalendar.data.AkunFirebase
+import com.example.smartcalendar.data.AkunRepository
 import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.JamDemo
 import com.example.smartcalendar.data.KalenderRepository
@@ -18,6 +20,7 @@ import com.example.smartcalendar.ui.tambah.TambahViewModel
 import com.example.smartcalendar.ui.tugas.BacaDokumenViewModel
 import com.example.smartcalendar.ui.tugas.PecahViewModel
 import com.example.smartcalendar.ui.tugas.TugasViewModel
+import com.google.firebase.auth.FirebaseAuth
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -28,6 +31,7 @@ private val dataModule = module {
     single { JamDemo() } bind Jam::class
     single { RepositoriDemo(get()) } bind KalenderRepository::class
     single<PreferensiRepository> { PreferensiDataStore(androidContext()) }
+    single<AkunRepository> { AkunFirebase(FirebaseAuth.getInstance().apply { setLanguageCode("id") }) }
     single<LayananAi> {
         val jam = get<JamDemo>()
         val tersimpan = AiTersimpan(jam.awalMinggu, jam.zona)
@@ -43,8 +47,8 @@ private val viewModelModule = module {
     viewModel { TugasViewModel(get(), get()) }
     viewModel { BacaDokumenViewModel(get(), get(), get()) }
     viewModel { (tugasId: String) -> PecahViewModel(tugasId, get(), get(), get()) }
-    viewModel { ProfilViewModel(get(), get()) }
-    viewModel { MasukViewModel(get()) }
+    viewModel { ProfilViewModel(get(), get(), get()) }
+    viewModel { MasukViewModel(get(), get()) }
 }
 
 val appModules = listOf(dataModule, viewModelModule)

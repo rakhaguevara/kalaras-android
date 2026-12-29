@@ -153,7 +153,7 @@ Alur umum:
 4. Mesin aturan membaca data dari repository dan menghitung bentrok, skor beban, dan keputusan **di perangkat**, sehingga simulasi instan dan tetap jalan tanpa LLM.
 5. Hanya bila pengguna meminta ekstraksi atau penjelasan, aplikasi memanggil Edge Function; fungsi memanggil LLM dengan kunci rahasia dan mengembalikan JSON tervalidasi.
 
-Diagram dan alur di atas adalah **target** rancangan. Keadaan kode per 29 Desember 2026: aplikasi masih berjalan dengan data demo dan respons AI tersimpan; Firebase Auth, supabase-kt, dan Edge Function belum dipasang (dependensinya belum ada di `libs.versions.toml`).
+Diagram dan alur di atas adalah **target** rancangan. Keadaan kode per 29 Desember 2026: aplikasi masih berjalan dengan data demo dan respons AI tersimpan; Firebase Auth untuk email, Google, dan nomor HP (SMS) sudah dipasang; supabase-kt dan Edge Function belum (dependensinya belum ada di `libs.versions.toml`).
 
 ### 4.1 Struktur modul
 
