@@ -46,7 +46,7 @@ internal fun ProfilScreen(state: ProfilUiState, onEvent: (ProfilEvent) -> Unit) 
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 32.dp),
+            .padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Profil", style = MaterialTheme.typography.headlineLarge)

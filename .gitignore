@@ -33,3 +33,12 @@ build/
 # Tab Claude Code, berbeda di tiap laptop
 /.idea/claudeCodeEditorTabs.xml
 /.idea/claudeCodeTabState.xml
+
+# Hasil paket dan kunci tanda tangan, jangan pernah masuk repositori
+*.apk
+*.aab
+*.zip
+*.jks
+*.keystore
+keystore.properties
+.env

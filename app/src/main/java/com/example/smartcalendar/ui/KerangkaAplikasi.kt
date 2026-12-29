@@ -227,7 +227,8 @@ private fun BilahBawah(nav: NavHostController, aktif: Tujuan, onTambah: () -> Un
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 10.dp),
+            // Tabs clip 8 dp above this bar and pad their content 24 dp more: the last item ends 32 dp clear.
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

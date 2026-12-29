@@ -52,7 +52,7 @@ internal fun KalenderScreen(
     onTempelWhatsApp: () -> Unit,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(top = 8.dp, bottom = 112.dp),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
