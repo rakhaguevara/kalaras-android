@@ -1,8 +1,11 @@
 package com.example.smartcalendar.ui.profil
 
 import com.example.smartcalendar.data.Persona
+import com.example.smartcalendar.data.Sesi
 import com.example.smartcalendar.testing.AturanDispatcherUtama
 import com.example.smartcalendar.testing.LingkunganDemo
+import com.example.smartcalendar.testing.PreferensiPalsu
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -15,10 +18,24 @@ class ProfilViewModelTest {
 
     @Test
     fun profilMengubahRepositoryDanBerhentiDiBatas() {
-        val vm = ProfilViewModel(demo.repo)
+        val vm = ProfilViewModel(demo.repo, PreferensiPalsu())
         repeat(30) { vm.onEvent(ProfilEvent.Geser(Pengaturan.KAPASITAS, 1)) }
         assertEquals(16.0, vm.state.value.profil.kapasitasJam, 0.0)
         vm.onEvent(ProfilEvent.PilihPersona(Persona.MABA))
         assertEquals(Persona.MABA, demo.repo.keadaan.value.persona)
+    }
+
+    @Test
+    fun keluarKembaliKeOnboarding() = runTest {
+        val preferensi = PreferensiPalsu()
+        preferensi.selesaikanOnboarding()
+        preferensi.masuk()
+        val vm = ProfilViewModel(demo.repo, preferensi)
+        vm.onEvent(ProfilEvent.AturPengingat(true))
+        assertEquals(true, vm.state.value.pengingatAktif)
+
+        vm.onEvent(ProfilEvent.Keluar)
+
+        assertEquals(Sesi(onboardingSelesai = false, sudahMasuk = false), preferensi.sesi.value)
     }
 }

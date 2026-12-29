@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sama dengan Warna di ui/theme/Color.kt; layar pembuka tampil sebelum Compose jalan. -->
+<resources>
+    <color name="latar">#F6F7F9</color>
+    <color name="primary">#2457D6</color>
+</resources>

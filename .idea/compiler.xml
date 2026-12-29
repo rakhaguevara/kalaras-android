@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CompilerConfiguration">
-    <bytecodeTargetLevel target="11" />
+    <bytecodeTargetLevel target="11">
+      <module name="build-logic" target="25" />
+      <module name="build-logic.main" target="25" />
+      <module name="build-logic.test" target="25" />
+      <module name="SmartCalendar.core.mvvm" target="25" />
+      <module name="SmartCalendar.core.ui" target="25" />
+      <module name="SmartCalendar.feature.beban" target="25" />
+      <module name="SmartCalendar.feature.kalender" target="25" />
+      <module name="SmartCalendar.feature.profil" target="25" />
+      <module name="SmartCalendar.feature.tambah" target="25" />
+      <module name="SmartCalendar.feature.tugas" target="25" />
+    </bytecodeTargetLevel>
   </component>
 </project>

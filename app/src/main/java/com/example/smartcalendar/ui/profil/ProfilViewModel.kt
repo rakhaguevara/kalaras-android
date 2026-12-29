@@ -2,19 +2,27 @@ package com.example.smartcalendar.ui.profil
 
 import androidx.lifecycle.viewModelScope
 import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.PreferensiRepository
 import com.example.smartcalendar.engine.ProfilKapasitas
 import com.example.smartcalendar.mvvm.BaseViewModel
 import java.time.Duration
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
-internal class ProfilViewModel(private val repo: KalenderRepository) :
+internal class ProfilViewModel(
+    private val repo: KalenderRepository,
+    private val preferensi: PreferensiRepository,
+) :
     BaseViewModel<ProfilUiState, ProfilEvent, Nothing>(
         repo.keadaan.value.let { ProfilUiState(it.persona, it.profil) },
     ) {
     init {
         repo.keadaan.onEach { keadaan ->
-            ubah { ProfilUiState(keadaan.persona, keadaan.profil) }
+            ubah { it.copy(persona = keadaan.persona, profil = keadaan.profil) }
+        }.launchIn(viewModelScope)
+        preferensi.sesi.onEach { sesi ->
+            ubah { it.copy(pengingatAktif = sesi.pengingatAktif) }
         }.launchIn(viewModelScope)
     }
 
@@ -22,6 +30,16 @@ internal class ProfilViewModel(private val repo: KalenderRepository) :
         is ProfilEvent.PilihPersona -> repo.pilihPersona(event.persona)
         is ProfilEvent.Geser -> repo.ubahProfil(geser(repo.keadaan.value.profil, event.pengaturan, event.arah))
         ProfilEvent.Ulang -> repo.ulangDemo()
+        is ProfilEvent.AturPengingat -> aturPengingat(event.aktif)
+        ProfilEvent.Keluar -> keluar()
+    }
+
+    private fun aturPengingat(aktif: Boolean) {
+        viewModelScope.launch { preferensi.aturPengingat(aktif) }
+    }
+
+    private fun keluar() {
+        viewModelScope.launch { preferensi.keluar() }
     }
 
     private fun geser(profil: ProfilKapasitas, pengaturan: Pengaturan, arah: Int): ProfilKapasitas = when (pengaturan) {

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo sementara: kotak biru dan ikon kalender seperti di bilah atas. Isinya di dalam lingkaran 72 (batas splash). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:name="logo"
+        android:pivotX="54"
+        android:pivotY="54">
+        <!-- Kotak biru -->
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M42,30H66A12,12 0,0 1,78 42V66A12,12 0,0 1,66 78H42A12,12 0,0 1,30 66V42A12,12 0,0 1,42 30Z" />
+        <!-- Ikon kalender (grid 24 seperti Ikon.Kalender) -->
+        <group
+            android:scaleX="1.25"
+            android:scaleY="1.25"
+            android:translateX="39"
+            android:translateY="39.625">
+            <path
+                android:name="kalender"
+                android:pathData="M6,5H18Q20,5 20,7V18Q20,20 18,20H6Q4,20 4,18V7Q4,5 6,5M4,10H20M8,3V7M16,3V7"
+                android:strokeColor="#FFFFFF"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:strokeWidth="1.8" />
+        </group>
+    </group>
+</vector>

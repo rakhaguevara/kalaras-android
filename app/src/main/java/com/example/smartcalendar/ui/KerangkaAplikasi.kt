@@ -47,6 +47,8 @@ import com.example.smartcalendar.ui.beban.BebanRoute
 import com.example.smartcalendar.ui.kalender.KalenderRoute
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.masuk.MasukRoute
+import com.example.smartcalendar.ui.onboarding.OnboardingScreen
 import com.example.smartcalendar.ui.profil.ProfilRoute
 import com.example.smartcalendar.ui.tambah.TambahRoute
 import com.example.smartcalendar.ui.theme.Warna
@@ -83,6 +85,16 @@ private val TUJUAN = listOf(
 @Composable
 fun KerangkaAplikasi(vm: KerangkaViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    // Onboarding, then login; the tabs are not built until both are done.
+    val sesi = state.sesi ?: return
+    if (!sesi.onboardingSelesai) {
+        OnboardingScreen(onSelesai = { vm.onEvent(KerangkaEvent.SelesaikanOnboarding) })
+        return
+    }
+    if (!sesi.sudahMasuk) {
+        MasukRoute()
+        return
+    }
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.pesan) {

@@ -12,6 +12,8 @@ app/       aplikasinya
     theme/     warna, tipografi, bentuk
   data/      sumber data: repository, AI, jam, data demo
   mvvm/      BaseViewModel, dasar semua layar
+  pengingat/ notifikasi deadline dan pekerja latar (WorkManager)
+  widget/    widget layar utama (Glance)
   di/        Modul.kt, tempat semua objek dirakit
 ```
 

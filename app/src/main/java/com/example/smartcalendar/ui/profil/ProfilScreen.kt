@@ -55,7 +55,11 @@ internal fun ProfilScreen(state: ProfilUiState, onEvent: (ProfilEvent) -> Unit) 
 
         KartuKapasitas(state.profil, onEvent)
 
+        KartuPengingat(state.pengingatAktif, onEvent)
+
         TombolSekunder("Kembalikan data demo dan profil baku", { onEvent(ProfilEvent.Ulang) }, Modifier.fillMaxWidth())
+
+        TombolSekunder("keluar", { onEvent(ProfilEvent.Keluar) }, Modifier.fillMaxWidth())
     }
 }
 

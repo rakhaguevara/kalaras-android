@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".KalarasApp"
@@ -26,6 +27,54 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".widget.KalenderWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_kalender_nama">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kalender_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TanggalWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_tanggal_nama">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tanggal_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BebanWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_beban_nama">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/beban_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DeadlineWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_deadline_nama">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/deadline_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Android 12 ke atas: splash screen sistem dengan logo beranimasi. -->
+    <style name="Theme.SmartCalendar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:windowSplashScreenBackground">@color/latar</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_pembuka_animasi</item>
+        <item name="android:windowSplashScreenAnimationDuration">600</item>
+        <!-- Android 13+: logo tetap tampil walau dibuka dari notifikasi atau widget. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
+    </style>
+</resources>
