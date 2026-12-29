@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,5 +25,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "SmartCalendar"
 include(":app")
-include(":engine")
- 
+include(":engine", ":domain", ":data")
+include(":core:ui", ":core:mvvm", ":core:testing")
+include(":feature:kalender", ":feature:beban", ":feature:tambah", ":feature:tugas", ":feature:profil")

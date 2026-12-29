@@ -1,10 +1,10 @@
 package com.example.smartcalendar.engine
 
+import java.time.DayOfWeek.MONDAY
+import java.time.DayOfWeek.WEDNESDAY
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.DayOfWeek.MONDAY
-import java.time.DayOfWeek.WEDNESDAY
 
 class SimulasiTest {
     private val sekarang = waktu(SENIN, "06:00")

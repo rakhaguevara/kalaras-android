@@ -478,6 +478,31 @@ Pilihan teknologi tidak ditetapkan di PRD. Acuan yang berlaku adalah PTD-PWA unt
 
 Microservices, database vektor, fine-tuning atau model machine learning sendiri, dan server backend buatan sendiri di luar layanan terkelola. Aplikasi Android native dikerjakan terpisah sebagai tugas akhir dan bukan bagian dari demo Hacking Day. Semuanya menambah pekerjaan tanpa mengubah apa yang terlihat di demo.
 
+## Struktur kode (versi Android)
+
+Bagian ini hanya berlaku untuk aplikasi Android (tugas akhir). Rinciannya ada di PTD-Mobile bagian 4; struktur versi PWA diatur di PTD-PWA.
+
+Kode dipecah menjadi modul agar tiap bagian produk bisa dikerjakan, diuji, dan dilacak galatnya sendiri-sendiri. Tiap layar memakai pola MVVM satu arah: layar mengirim aksi pengguna, ViewModel mengolahnya, lalu layar menggambar hasilnya.
+
+| Bagian produk | Modul |
+| --- | --- |
+| Kalender, detail acara, impor jadwal | `feature/kalender` |
+| Skor beban, rincian rumus, check-in | `feature/beban` |
+| Input kegiatan, simulasi, kartu keputusan | `feature/tambah` |
+| Tugas, pemecahan kegiatan, baca poster | `feature/tugas` |
+| Profil kapasitas | `feature/profil` |
+| Perhitungan bentrok, skor, poin, penyusunan jadwal | `engine` |
+| Akses data dan AI (antarmuka, lalu implementasi) | `domain`, `data` |
+| Tema, komponen bersama, dasar MVVM, alat uji | `core/ui`, `core/mvvm`, `core/testing` |
+| Navigasi dan perakitan aplikasi | `app` |
+
+Ketentuan yang menjaga prinsip produk:
+
+- Perhitungan hanya ada di `engine`, terpisah dari tampilan dan dari AI.
+- Modul fitur tidak bergantung pada fitur lain dan hanya mengenal antarmuka data, sehingga data demo bisa diganti layanan nyata tanpa mengubah layar.
+
+Keadaan per 29 Desember 2026: aplikasi Android berjalan dengan data demo dan respons AI tersimpan; login, penyimpanan akun, dan panggilan AI nyata belum dipasang.
+
 ## Kebutuhan non-fungsional, privasi, dan keamanan
 
 Data jadwal adalah data pribadi, jadi prinsip utamanya: kirim ke layanan AI hanya yang perlu, dan semua keluaran AI diperiksa sebelum dipakai.
@@ -569,3 +594,4 @@ Hal berikut belum diputuskan dan perlu dijawab sebelum pengerjaan Tahap 1 pada v
 | --- | --- |
 | 30 November 2026 | Versi final: cakupan dipisah per produk (PWA dan Android), bagian teknologi dipindah ke PTD, label kategori beban menjadi ringan, padat, dan overload, tanggal Hackvidia dan risiko aturan ditambahkan, keputusan yang sudah ditetapkan dipisah dari pertanyaan terbuka. |
 | 6 Desember 2026 | F10 naik ke Must Tahap 1; F16 (baca poster dan guidebook) dan F17 (poin overwhelmed, check-in, nasihat) ditambahkan; aturan penyusunan jadwal dan rumus poin ditambahkan pada Logika inti; model data, risiko, dan metrik disesuaikan; nama produk Kalaras dicatat. |
+| 29 Desember 2026 | Bagian Struktur kode (versi Android) ditambahkan: pembagian modul dan pola MVVM; rincian teknis di PTD-Mobile bagian 4. |

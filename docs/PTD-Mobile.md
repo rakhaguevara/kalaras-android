@@ -5,7 +5,7 @@ Product Tech Document (PTD) untuk aplikasi Android "Penjadwal Cerdas Mahasiswa",
 | Item | Isi |
 |---|---|
 | Dokumen pasangan | PRD: Penjadwal Cerdas Mahasiswa (versi demo); PTD PWA (versi web untuk Hacking Day) |
-| Status | Draf 2, siap dijadikan acuan implementasi (diperbarui 6 Desember 2026: F10, F16, dan F17) |
+| Status | Draf 2, siap dijadikan acuan implementasi (diperbarui 29 Desember 2026: struktur kode multi-modul dan MVVM) |
 | Cakupan | Tahap 1 lebih dulu; cakupan akhir mengikuti kebutuhan tugas akhir (ditetapkan pemilik proyek); Tahap 2 dan 3 diberi catatan agar desain tidak menutup jalan |
 | Catatan aturan lomba | Versi ini tidak diikutsertakan dalam Hackvidia. Kode, migrasi, dan fungsi server dari proyek ini tidak boleh dipakai pada Hacking Day (lihat PTD PWA bagian 2 dan 14) |
 | Bahasa dokumen | Indonesia |
@@ -59,6 +59,8 @@ Di luar lingkup demo: notifikasi push, iOS, web, peran pengurus atau admin organ
 ---
 
 ## 3. Tumpukan teknologi
+
+Tabel di bawah adalah tumpukan yang direncanakan; yang belum dipakai kode belum dimasukkan ke Gradle (lihat bagian 4).
 
 Versi: gunakan versi stabil terbaru saat proyek dibuat, dikunci lewat `libs.versions.toml` (version catalog) dan BOM. Jangan menulis nomor versi dari ingatan.
 
@@ -151,23 +153,80 @@ Alur umum:
 4. Mesin aturan membaca data dari repository dan menghitung bentrok, skor beban, dan keputusan **di perangkat**, sehingga simulasi instan dan tetap jalan tanpa LLM.
 5. Hanya bila pengguna meminta ekstraksi atau penjelasan, aplikasi memanggil Edge Function; fungsi memanggil LLM dengan kunci rahasia dan mengembalikan JSON tervalidasi.
 
-### 4.1 Struktur proyek (usulan)
+Diagram dan alur di atas adalah **target** rancangan. Keadaan kode per 29 Desember 2026: aplikasi masih berjalan dengan data demo dan respons AI tersimpan; Firebase Auth, supabase-kt, dan Edge Function belum dipasang (dependensinya belum ada di `libs.versions.toml`).
+
+### 4.1 Struktur modul
+
+Proyek Gradle multi-modul. Konfigurasi bersama ada di `build-logic` sebagai convention plugin.
 
 ```
-app/                      UI Compose, navigasi, ViewModel, DI
-  ui/ (kalender, simulasi, tugas, organisasi, pengaturan)
-domain/                   Model domain dan antarmuka repository
-engine/                   Rule engine, Kotlin murni, TANPA dependensi Android
-data/                     Implementasi repository (supabase-kt), DTO, pemetaan
-  remote/ (postgrest, functions)
-  demo/   (data contoh, respons AI tersimpan)
-supabase/
-  migrations/             SQL skema dan RLS
-  functions/              Edge Function (TypeScript)
-  seed.sql                Data contoh demo
+app/                  Activity, navigasi, rangka layar (bilah atas/bawah, snackbar), perakitan Koin
+feature/
+  kalender/           F1, detail acara, impor jadwal
+  beban/              Skor beban, rincian rumus, check-in
+  tambah/             Input kegiatan, simulasi, kartu keputusan
+  tugas/              Daftar tugas, pemecahan kegiatan, baca poster
+  profil/             Profil kapasitas
+domain/               Antarmuka KalenderRepository dan LayananAi, Jam, model (Kotlin murni)
+data/                 Implementasi :domain; saat ini data demo dan respons AI tersimpan
+engine/               Mesin aturan, Kotlin murni, TANPA dependensi Android
+core/
+  ui/                 Tema, komponen bersama, format teks
+  mvvm/               BaseViewModel, LogMvvm, KumpulkanEfek
+  testing/            Lingkungan demo dan dispatcher untuk uji ViewModel
+build-logic/          Convention plugin Gradle
+supabase/             Migrasi SQL (Edge Function dan seed menyusul)
 ```
 
-Aturan: modul `engine` tidak boleh mengimpor apa pun dari Android atau supabase-kt agar bisa diuji dengan JUnit di mesin pengembang tanpa emulator.
+| Modul | Plugin | Boleh bergantung pada |
+|---|---|---|
+| `:app` | plugin Android application | semua modul kecuali `:core:testing` |
+| `:feature:*` | `kalaras.android.feature` | `:domain`, `:engine`, `:core:ui`, `:core:mvvm` |
+| `:domain` | `kalaras.jvm.library` | `:engine` |
+| `:data` | `kalaras.jvm.library` | `:domain` |
+| `:engine` | `kalaras.jvm.library` | tidak ada |
+| `:core:ui` | `kalaras.android.library` | `:engine` |
+| `:core:mvvm` | `kalaras.android.library` | tidak ada |
+| `:core:testing` | `kalaras.jvm.library` | `:data` (hanya dipakai lewat `testImplementation`) |
+
+Aturan dependensi:
+
+- `:engine` tidak boleh mengimpor apa pun dari Android, Compose, atau supabase-kt. Semua angka yang bisa dikalibrasi ada di `EngineConfig.kt`.
+- Fitur tidak boleh bergantung pada fitur lain. Perpindahan antar-fitur lewat callback pada `XxxRoute`, disambung di `app/.../navigasi/KerangkaAplikasi.kt`.
+- Fitur tidak boleh bergantung pada `:data` (uji memakai `:core:testing`). Sumber data bisa diganti dari demo ke Supabase tanpa mengubah modul fitur.
+- Yang publik dari sebuah fitur hanya `XxxRoute` dan modul Koin-nya (`xxxModule`); selebihnya `internal`.
+
+### 4.2 Pola MVVM satu arah
+
+```
+View --event--> ViewModel --> KalenderRepository / LayananAi / :engine
+View <--state-- ViewModel <-- keadaan (StateFlow)
+View <--efek--- ViewModel      (sekali saja: tutup layar, buka pemilih berkas)
+```
+
+| Berkas dalam satu fitur | Isi |
+|---|---|
+| `XxxContract.kt` | `XxxUiState` (semua yang digambar), `XxxEvent` (semua aksi pengguna), `XxxEfek` bila ada |
+| `XxxViewModel.kt` | Turunan `BaseViewModel`; semua event masuk lewat `tangani` |
+| `XxxScreen.kt` | `XxxRoute` mengambil ViewModel dari Koin dan menangani efek; `XxxScreen(state, onEvent)` tidak mengenal ViewModel |
+| `XxxModule.kt` | Modul Koin fitur, didaftarkan di `app/.../di/AppModules.kt` |
+
+`KerangkaViewModel` di `:app` mengurus bilah atas dan snackbar. Fitur `tugas` memiliki tiga layar (daftar, pecah, baca dokumen), masing-masing dengan contract dan ViewModel sendiri.
+
+### 4.3 Kaidah penulisan kode
+
+- Composable tidak memanggil repository, layanan AI, atau engine untuk mengubah data.
+- State layar berada di `UiState`; `remember` hanya untuk state bawaan komponen (scroll, date picker, sheet).
+- ViewModel bergantung pada antarmuka (`KalenderRepository`, `LayananAi`, `Jam`), bukan implementasinya.
+- Bagian layar yang besar dipecah menjadi composable kecil, dan berkas sendiri bila perlu.
+- Kode yang tidak dipakai dihapus, tidak disimpan untuk berjaga-jaga; dependensi ditambahkan saat mulai dipakai.
+- Versi dependensi hanya di `gradle/libs.versions.toml`.
+
+### 4.4 Menambah fitur dan melacak galat
+
+Menambah fitur: buat `feature/<nama>/build.gradle.kts` dengan plugin `kalaras.android.feature`, daftarkan di `settings.gradle.kts`, `app/build.gradle.kts`, dan task `periksa`, lalu buat contract, ViewModel, screen, dan modul Koin, serta sambungkan rutenya di `:app`.
+
+Melacak galat: filter Logcat `tag:MVVM` menampilkan tiap event, state hasilnya, dan efek (hanya build debug). Bila state benar tetapi tampilan salah, periksa composable; bila state salah, periksa `tangani` pada ViewModel; bila angka salah, periksa `:engine`. Panduan ringkas ada di `docs/ARSITEKTUR.md`.
 
 ---
 
@@ -516,6 +575,7 @@ Cadangan demo wajib diuji dalam mode pesawat sebelum presentasi.
 | Jenis | Alat | Cakupan |
 |---|---|---|
 | Unit | JUnit (modul `engine`, JVM murni) | Semua aturan bentrok, skor, ambang, aturan lima poin, ekspansi acara berulang, kasus batas |
+| ViewModel | JUnit di tiap `:feature:*`, memakai `:core:testing` | Alur event ke state pada data demo |
 | Kontrak AI | JUnit | Parsing dan validasi JSON `extract-event` dan `explain-result` dengan sampel baik dan rusak |
 | Edge Function | Uji lokal Supabase CLI | Validasi skema, pembatasan laju, jalur cadangan |
 | Keamanan data | Skrip SQL atau uji manual dua akun | Akun A tidak dapat membaca atau menulis baris akun B di semua tabel dan Storage |
@@ -545,7 +605,9 @@ Kriteria selesai fitur: uji unit mesin aturan lulus, alur demo berjalan dalam mo
 
 | Hal | Cara |
 |---|---|
-| IDE | Android Studio versi stabil terbaru |
+| IDE | Android Studio versi stabil terbaru; JDK memakai JBR bawaannya |
+| Uji dan build | `./gradlew periksa` (semua uji dan APK debug); `./gradlew :engine:test` (mesin aturan saja) |
+| Konfigurasi modul | `build-logic` (`kalaras.jvm.library`, `kalaras.android.library`, `kalaras.android.feature`) |
 | Konfigurasi rahasia di klien | `local.properties` (tidak dikomit) untuk URL Supabase dan kunci anon, dibaca lewat `BuildConfig` |
 | `google-services.json` | Dari proyek Firebase; jangan dikomit bila repositori publik |
 | Variabel Edge Function | `supabase secrets set`: `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL_FAST`, `LLM_MODEL_STRONG`, `FIREBASE_PROJECT_ID`, `FIREBASE_ADMIN_CREDENTIALS` |
@@ -598,3 +660,4 @@ Bila langkah 2 atau 3 gagal, hentikan dan perbaiki integrasi Firebase-Supabase s
 | 2026-11-25 | Draf 1: PTD pertama berdasarkan keputusan Android native (asumsi), Supabase, Firebase Auth, dan LLM via Edge Function |
 | 2026-11-25 | Dibingkai ulang sebagai PTD Mobile untuk tugas akhir; versi lomba dipindah ke PTD PWA. Berkas diganti nama menjadi PTD-Mobile.md |
 | 2026-12-06 | Draf 2: F10 naik ke Tahap 1; F16 dan F17 ditambahkan; fungsi `read-document` dan `breakdown-activity`; tabel `dokumen` dan `checkin`; penyusun jadwal dan poin pada mesin aturan; notasi kapasitas `W` diperbaiki menjadi `K` |
+| 2026-12-29 | Bagian 4 diperbarui sesuai kode: struktur multi-modul (4.1), pola MVVM satu arah (4.2), kaidah penulisan kode (4.3), cara menambah fitur dan melacak galat (4.4); bagian 3, 11, dan 13 disesuaikan |

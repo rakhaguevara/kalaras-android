@@ -1,0 +1,66 @@
+package com.example.smartcalendar.data
+
+import com.example.smartcalendar.data.demo.DataDemo
+import com.example.smartcalendar.domain.KalenderRepository
+import com.example.smartcalendar.domain.Keadaan
+import com.example.smartcalendar.domain.Persona
+import com.example.smartcalendar.engine.Acara
+import com.example.smartcalendar.engine.ProfilKapasitas
+import com.example.smartcalendar.engine.StatusTugas
+import com.example.smartcalendar.engine.TingkatCheckin
+import com.example.smartcalendar.engine.Tugas
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/** In-memory [KalenderRepository] for demo mode. */
+class RepositoriDemo(private val jam: JamDemo) : KalenderRepository {
+    private val _keadaan = MutableStateFlow(muat(Persona.AKTIVIS, ProfilKapasitas(zona = jam.zona)))
+    override val keadaan: StateFlow<Keadaan> = _keadaan.asStateFlow()
+
+    private var nomor = 0
+
+    override fun idBaru(awalan: String): String = "$awalan-${++nomor}"
+
+    private fun muat(persona: Persona, profil: ProfilKapasitas): Keadaan {
+        val s = DataDemo.skenario(persona, jam.awalMinggu, jam.zona)
+        return Keadaan(persona, s.kalender, profil, s.checkin, s.contohKalimat)
+    }
+
+    override fun pilihPersona(persona: Persona) = _keadaan.update { muat(persona, it.profil) }
+
+    override fun ulangDemo() = _keadaan.update { muat(it.persona, ProfilKapasitas(zona = jam.zona)) }
+
+    override fun simpanAcara(acara: List<Acara>) = _keadaan.update { k ->
+        val ids = acara.map { it.id }.toSet()
+        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.id !in ids } + acara))
+    }
+
+    override fun hapusAcara(id: String) = _keadaan.update { k ->
+        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.id != id }))
+    }
+
+    override fun simpanTugas(tugas: List<Tugas>) = _keadaan.update { k ->
+        val ids = tugas.map { it.id }.toSet()
+        k.copy(kalender = k.kalender.copy(tugas = k.kalender.tugas.filter { it.id !in ids } + tugas))
+    }
+
+    override fun gantiBlokTugas(tugasId: String, blok: List<Acara>) = _keadaan.update { k ->
+        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.tugasId != tugasId } + blok))
+    }
+
+    override fun tandaiSelesai(tugasId: String) = _keadaan.update { k ->
+        k.copy(
+            kalender = k.kalender.copy(
+                tugas = k.kalender.tugas.map { if (it.id == tugasId) it.copy(status = StatusTugas.SELESAI) else it },
+            ),
+        )
+    }
+
+    override fun ubahProfil(profil: ProfilKapasitas) = _keadaan.update { it.copy(profil = profil) }
+
+    override fun checkin(tanggal: LocalDate, tingkat: TingkatCheckin) =
+        _keadaan.update { it.copy(checkin = it.checkin + (tanggal to tingkat)) }
+}

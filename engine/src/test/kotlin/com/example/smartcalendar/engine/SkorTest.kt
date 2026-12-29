@@ -1,10 +1,10 @@
 package com.example.smartcalendar.engine
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class SkorTest {
     private fun minggu(vararg a: Acara, tugas: List<Tugas> = emptyList(), profil: ProfilKapasitas = PROFIL) =

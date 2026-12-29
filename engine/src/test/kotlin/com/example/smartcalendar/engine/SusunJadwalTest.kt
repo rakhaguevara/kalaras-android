@@ -1,13 +1,13 @@
 package com.example.smartcalendar.engine
 
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalTime
 
 class SusunJadwalTest {
     private val pagiSenin = waktu(SENIN, "08:00")

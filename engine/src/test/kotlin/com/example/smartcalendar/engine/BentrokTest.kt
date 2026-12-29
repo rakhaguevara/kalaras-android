@@ -1,9 +1,9 @@
 package com.example.smartcalendar.engine
 
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Duration
 
 class BentrokTest {
     private fun deteksi(vararg a: Acara) = deteksiBentrok(a.toList(), PROFIL)
