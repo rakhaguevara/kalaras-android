@@ -1,4 +1,4 @@
-package com.example.smartcalendar.domain.ai
+package com.example.smartcalendar.data.ai
 
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.Penjelasan

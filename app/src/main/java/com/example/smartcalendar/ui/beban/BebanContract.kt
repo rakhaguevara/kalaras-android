@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import com.example.smartcalendar.engine.AnalisisMinggu
 import com.example.smartcalendar.engine.KategoriBeban
@@ -33,6 +33,7 @@ internal data class BebanUiState(
 internal sealed interface BebanEvent {
     data class PilihTab(val tab: TabBeban) : BebanEvent
     data class PilihHari(val tanggal: LocalDate) : BebanEvent
+
     /** -1 previous week, +1 next week. */
     data class GeserMinggu(val arah: Int) : BebanEvent
     data class BukaRincian(val tanggal: LocalDate) : BebanEvent

@@ -1,18 +1,21 @@
-package com.example.smartcalendar.feature.profil
+package com.example.smartcalendar.ui.profil
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.KalenderRepository
+import com.example.smartcalendar.data.KalenderRepository
 import com.example.smartcalendar.engine.ProfilKapasitas
+import com.example.smartcalendar.mvvm.BaseViewModel
 import java.time.Duration
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-internal class ProfilViewModel(private val repo: KalenderRepository) : BaseViewModel<ProfilUiState, ProfilEvent, Nothing>(
-    repo.keadaan.value.let { ProfilUiState(it.persona, it.profil) },
-) {
+internal class ProfilViewModel(private val repo: KalenderRepository) :
+    BaseViewModel<ProfilUiState, ProfilEvent, Nothing>(
+        repo.keadaan.value.let { ProfilUiState(it.persona, it.profil) },
+    ) {
     init {
-        repo.keadaan.onEach { k -> ubah { ProfilUiState(k.persona, k.profil) } }.launchIn(viewModelScope)
+        repo.keadaan.onEach { keadaan ->
+            ubah { ProfilUiState(keadaan.persona, keadaan.profil) }
+        }.launchIn(viewModelScope)
     }
 
     override fun tangani(event: ProfilEvent) = when (event) {
@@ -21,11 +24,20 @@ internal class ProfilViewModel(private val repo: KalenderRepository) : BaseViewM
         ProfilEvent.Ulang -> repo.ulangDemo()
     }
 
-    private fun geser(p: ProfilKapasitas, pengaturan: Pengaturan, arah: Int): ProfilKapasitas = when (pengaturan) {
-        Pengaturan.KAPASITAS -> p.copy(kapasitasJam = (p.kapasitasJam + arah * 0.5).coerceIn(2.0, 16.0))
-        Pengaturan.TIDUR -> p.copy(tidurMin = p.tidurMin.geser(arah, 30).coerceIn(Duration.ofHours(4), Duration.ofHours(10)))
-        Pengaturan.JEDA -> p.copy(jedaMin = p.jedaMin.geser(arah, 5).coerceIn(Duration.ZERO, Duration.ofMinutes(120)))
-        Pengaturan.TRANSIT -> p.copy(transit = p.transit.geser(arah, 5).coerceIn(Duration.ZERO, Duration.ofMinutes(120)))
+    private fun geser(profil: ProfilKapasitas, pengaturan: Pengaturan, arah: Int): ProfilKapasitas = when (pengaturan) {
+        Pengaturan.KAPASITAS -> profil.copy(kapasitasJam = (profil.kapasitasJam + arah * 0.5).coerceIn(2.0, 16.0))
+
+        Pengaturan.TIDUR -> profil.copy(
+            tidurMin = profil.tidurMin.geser(arah, 30).coerceIn(Duration.ofHours(4), Duration.ofHours(10)),
+        )
+
+        Pengaturan.JEDA -> profil.copy(
+            jedaMin = profil.jedaMin.geser(arah, 5).coerceIn(Duration.ZERO, Duration.ofMinutes(120)),
+        )
+
+        Pengaturan.TRANSIT -> profil.copy(
+            transit = profil.transit.geser(arah, 5).coerceIn(Duration.ZERO, Duration.ofMinutes(120)),
+        )
     }
 
     private fun Duration.geser(arah: Int, menit: Long): Duration = plusMinutes(arah * menit)

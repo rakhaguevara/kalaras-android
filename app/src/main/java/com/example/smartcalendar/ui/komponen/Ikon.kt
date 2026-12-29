@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.ui.komponen
+package com.example.smartcalendar.ui.komponen
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -14,12 +14,30 @@ import androidx.compose.ui.unit.dp
  * Color comes from Icon's tint, so the stroke color here does not matter.
  */
 object Ikon {
-    val Tambah = ikon("tambah") { garis(12f, 5f, 12f, 19f); garis(5f, 12f, 19f, 12f) }
+    val Tambah = ikon("tambah") {
+        garis(12f, 5f, 12f, 19f)
+        garis(5f, 12f, 19f, 12f)
+    }
     val Kurang = ikon("kurang") { garis(5f, 12f, 19f, 12f) }
-    val Tutup = ikon("tutup") { garis(6f, 6f, 18f, 18f); garis(18f, 6f, 6f, 18f) }
-    val Kiri = ikon("kiri") { moveTo(15f, 6f); lineTo(9f, 12f); lineTo(15f, 18f) }
-    val Kanan = ikon("kanan") { moveTo(9f, 6f); lineTo(15f, 12f); lineTo(9f, 18f) }
-    val Centang = ikon("centang") { moveTo(5f, 12.5f); lineTo(10f, 17.5f); lineTo(19f, 7f) }
+    val Tutup = ikon("tutup") {
+        garis(6f, 6f, 18f, 18f)
+        garis(18f, 6f, 6f, 18f)
+    }
+    val Kiri = ikon("kiri") {
+        moveTo(15f, 6f)
+        lineTo(9f, 12f)
+        lineTo(15f, 18f)
+    }
+    val Kanan = ikon("kanan") {
+        moveTo(9f, 6f)
+        lineTo(15f, 12f)
+        lineTo(9f, 18f)
+    }
+    val Centang = ikon("centang") {
+        moveTo(5f, 12.5f)
+        lineTo(10f, 17.5f)
+        lineTo(19f, 7f)
+    }
 
     val Kalender = ikon("kalender") {
         kotak(4f, 5f, 20f, 20f)
@@ -34,9 +52,15 @@ object Ikon {
         garis(3f, 20f, 21f, 20f)
     }
     val Tugas = ikon("tugas") {
-        moveTo(4f, 6.5f); lineTo(5.5f, 8f); lineTo(8f, 5f)
-        moveTo(4f, 12.5f); lineTo(5.5f, 14f); lineTo(8f, 11f)
-        moveTo(4f, 18.5f); lineTo(5.5f, 20f); lineTo(8f, 17f)
+        moveTo(4f, 6.5f)
+        lineTo(5.5f, 8f)
+        lineTo(8f, 5f)
+        moveTo(4f, 12.5f)
+        lineTo(5.5f, 14f)
+        lineTo(8f, 11f)
+        moveTo(4f, 18.5f)
+        lineTo(5.5f, 20f)
+        lineTo(8f, 17f)
         garis(11f, 6.5f, 20f, 6.5f)
         garis(11f, 12.5f, 20f, 12.5f)
         garis(11f, 18.5f, 20f, 18.5f)
@@ -49,11 +73,19 @@ object Ikon {
     }
 
     /** Safe status: check in a circle. */
-    val Aman = ikon("aman") { lingkaran(12f, 12f, 9f); moveTo(8f, 12.5f); lineTo(11f, 15.5f); lineTo(16f, 9f) }
+    val Aman = ikon("aman") {
+        lingkaran(12f, 12f, 9f)
+        moveTo(8f, 12.5f)
+        lineTo(11f, 15.5f)
+        lineTo(16f, 9f)
+    }
 
     /** Caution status: triangle with a mark. */
     val Segitiga = ikon("segitiga") {
-        moveTo(12f, 3.5f); lineTo(21f, 19.5f); lineTo(3f, 19.5f); close()
+        moveTo(12f, 3.5f)
+        lineTo(21f, 19.5f)
+        lineTo(3f, 19.5f)
+        close()
         garis(12f, 9.5f, 12f, 13.5f)
         garis(12f, 16.5f, 12f, 16.6f)
     }
@@ -65,7 +97,12 @@ object Ikon {
         garis(12f, 16.4f, 12f, 16.5f)
     }
 
-    val Jam = ikon("jam") { lingkaran(12f, 12f, 8.5f); moveTo(12f, 7.5f); lineTo(12f, 12f); lineTo(15f, 14f) }
+    val Jam = ikon("jam") {
+        lingkaran(12f, 12f, 8.5f)
+        moveTo(12f, 7.5f)
+        lineTo(12f, 12f)
+        lineTo(15f, 14f)
+    }
     val Lokasi = ikon("lokasi") {
         moveTo(12f, 21f)
         curveTo(8f, 16.5f, 5.5f, 13f, 5.5f, 10f)
@@ -77,8 +114,14 @@ object Ikon {
     }
     val Hapus = ikon("hapus") {
         garis(4f, 7f, 20f, 7f)
-        moveTo(9f, 7f); lineTo(9.5f, 4f); lineTo(14.5f, 4f); lineTo(15f, 7f)
-        moveTo(6f, 7f); lineTo(7f, 20f); lineTo(17f, 20f); lineTo(18f, 7f)
+        moveTo(9f, 7f)
+        lineTo(9.5f, 4f)
+        lineTo(14.5f, 4f)
+        lineTo(15f, 7f)
+        moveTo(6f, 7f)
+        lineTo(7f, 20f)
+        lineTo(17f, 20f)
+        lineTo(18f, 7f)
     }
 
     /** AI marker: a four-point spark. Used only next to AI content. */
@@ -91,8 +134,15 @@ object Ikon {
         close()
     }
     val Dokumen = ikon("dokumen") {
-        moveTo(6f, 3f); lineTo(14f, 3f); lineTo(19f, 8f); lineTo(19f, 21f); lineTo(6f, 21f); close()
-        moveTo(14f, 3f); lineTo(14f, 8f); lineTo(19f, 8f)
+        moveTo(6f, 3f)
+        lineTo(14f, 3f)
+        lineTo(19f, 8f)
+        lineTo(19f, 21f)
+        lineTo(6f, 21f)
+        close()
+        moveTo(14f, 3f)
+        lineTo(14f, 8f)
+        lineTo(19f, 8f)
         garis(9f, 13f, 16f, 13f)
         garis(9f, 17f, 14f, 17f)
     }

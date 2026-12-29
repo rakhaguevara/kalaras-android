@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,18 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.teks
-import com.example.smartcalendar.core.ui.komponen.warnaInput
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.teks
+import com.example.smartcalendar.ui.komponen.warnaInput
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
 
 @Composable
 internal fun ColumnScope.TahapPeriksa(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
-
     Text(
         text = "Tulis rencana dalam satu kalimat",
         style = MaterialTheme.typography.titleMedium,
@@ -71,7 +70,6 @@ internal fun ColumnScope.TahapPeriksa(ui: TambahUiState, onEvent: (TambahEvent) 
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -135,8 +133,8 @@ private fun CatatanPrivasi() {
 
             Text(
                 text = "Hanya teks kalimat yang dikirim untuk " +
-                        "diekstrak menjadi draf. Hasil tidak masuk " +
-                        "kalender sebelum kamu menyetujuinya.",
+                    "diekstrak menjadi draf. Hasil tidak masuk " +
+                    "kalender sebelum kamu menyetujuinya.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Warna.onSurfaceMuted,
             )
@@ -171,7 +169,7 @@ private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(
-                                Warna.tintPeach.first
+                                Warna.tintPeach.first,
                             )
                             .padding(
                                 horizontal = 10.dp,
@@ -190,7 +188,7 @@ private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
                 form.jamSelesai != null
             ) {
                 "${form.jamMulai.teks()}–" +
-                        form.jamSelesai.teks()
+                    form.jamSelesai.teks()
             } else {
                 "Jam belum lengkap"
             }

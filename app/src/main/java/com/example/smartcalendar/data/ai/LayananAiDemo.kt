@@ -1,8 +1,6 @@
 package com.example.smartcalendar.data.ai
 
 import com.example.smartcalendar.data.demo.AiTersimpan
-import com.example.smartcalendar.domain.ai.LayananAi
-import com.example.smartcalendar.domain.ai.PecahanKegiatan
 import com.example.smartcalendar.engine.HasilSimulasi
 import java.time.ZoneId
 import kotlinx.coroutines.delay

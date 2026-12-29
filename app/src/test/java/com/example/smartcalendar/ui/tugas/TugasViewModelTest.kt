@@ -1,8 +1,8 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
-import com.example.smartcalendar.core.testing.AturanDispatcherUtama
-import com.example.smartcalendar.core.testing.LingkunganDemo
 import com.example.smartcalendar.engine.StatusTugas
+import com.example.smartcalendar.testing.AturanDispatcherUtama
+import com.example.smartcalendar.testing.LingkunganDemo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -26,6 +26,11 @@ class TugasViewModelTest {
         vm.onEvent(TugasEvent.Simpan)
         assertNull(vm.state.value.form)
         assertEquals(sebelum + 1, vm.state.value.belum.size)
-        assertEquals(StatusTugas.BELUM, vm.state.value.belum.single { it.tugas.judul == "Tugas uji ViewModel" }.tugas.status)
+        assertEquals(
+            StatusTugas.BELUM,
+            vm.state.value.belum.single {
+                it.tugas.judul == "Tugas uji ViewModel"
+            }.tugas.status,
+        )
     }
 }

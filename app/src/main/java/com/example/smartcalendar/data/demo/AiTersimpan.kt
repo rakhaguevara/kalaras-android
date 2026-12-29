@@ -27,18 +27,21 @@ class AiTersimpan(private val awal: LocalDate, private val zona: ZoneId) {
               "catatan":"Lokasi tidak disebut."}],
              "perlu_konfirmasi":["lokasi"]}
         """
+
         normal(DataDemo.KALIMAT_FUTSAL) -> """
             {"acara":[{"judul":"Latihan futsal","kategori":"pribadi",
               "mulai":"${waktu(4, "16:00")}","selesai":"${waktu(4, "18:00")}",
               "aturan_ulang":null,"lokasi":null,"keyakinan":0.9}],
              "perlu_konfirmasi":[]}
         """
+
         normal(DataDemo.KALIMAT_SHIFT) -> """
             {"acara":[{"judul":"Shift tambahan kafe","kategori":"kerja",
               "mulai":"${waktu(1, "16:00")}","selesai":"${waktu(1, "22:00")}",
               "aturan_ulang":"FREQ=WEEKLY;BYDAY=TU,WE","lokasi":"Kafe dekat kampus","keyakinan":0.88}],
              "perlu_konfirmasi":[]}
         """
+
         normal(DataDemo.KALIMAT_KELOMPOK) -> """
             {"acara":[{"judul":"Kerja kelompok","kategori":"kuliah",
               "mulai":"${waktu(3, "19:00")}","selesai":"${waktu(3, "20:00")}",
@@ -46,26 +49,30 @@ class AiTersimpan(private val awal: LocalDate, private val zona: ZoneId) {
               "catatan":"Kategori ditebak dari kata kerja kelompok."}],
              "perlu_konfirmasi":["kategori"]}
         """
+
         normal(DataDemo.KALIMAT_FOTOGRAFI) -> """
             {"acara":[{"judul":"Kumpul UKM fotografi","kategori":"organisasi",
               "mulai":"${waktu(5, "09:00")}","selesai":"${waktu(5, "11:00")}",
               "aturan_ulang":null,"lokasi":null,"keyakinan":0.91}],
              "perlu_konfirmasi":[]}
         """
+
         normal(DataDemo.KALIMAT_MENTORING) -> """
             {"acara":[{"judul":"Mentoring angkatan","kategori":"organisasi",
               "mulai":"${waktu(2, "16:00")}","selesai":"${waktu(2, "18:00")}",
               "aturan_ulang":null,"lokasi":null,"keyakinan":0.89}],
              "perlu_konfirmasi":[]}
         """
+
         else -> null
     }
 
     /** breakdown-activity, matched by a keyword in the activity title. Unknown titles use the fallback steps. */
     fun pecahKegiatan(judul: String): String? {
-        val j = judul.lowercase()
+        val judulKecil = judul.lowercase()
         return when {
-            "esai" in j -> """
+            "esai" in judulKecil ->
+                """
                 {"langkah":[
                   {"urutan":1,"judul":"Baca referensi dan catat poin","estimasi_jam_min":1.5,"estimasi_jam_maks":2.5},
                   {"urutan":2,"judul":"Susun kerangka esai","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5},
@@ -73,7 +80,9 @@ class AiTersimpan(private val awal: LocalDate, private val zona: ZoneId) {
                   {"urutan":4,"judul":"Revisi dan rapikan sitasi","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5}],
                  "catatan":"Estimasi untuk esai sekitar 1.500 kata."}
             """
-            "karya" in j -> """
+
+            "karya" in judulKecil ->
+                """
                 {"langkah":[
                   {"urutan":1,"judul":"Pahami brief dan kriteria penilaian","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5},
                   {"urutan":2,"judul":"Riset masalah dan referensi","estimasi_jam_min":2.0,"estimasi_jam_maks":3.0},
@@ -82,18 +91,23 @@ class AiTersimpan(private val awal: LocalDate, private val zona: ZoneId) {
                   {"urutan":5,"judul":"Finalisasi dan unggah berkas","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5}],
                  "catatan":null}
             """
-            "laporan keuangan" in j -> """
+
+            "laporan keuangan" in judulKecil ->
+                """
                 {"langkah":[
                   {"urutan":1,"judul":"Rekap transaksi bulan ini","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5},
                   {"urutan":2,"judul":"Susun laporan dan grafik","estimasi_jam_min":1.5,"estimasi_jam_maks":2.0},
                   {"urutan":3,"judul":"Cek ulang dan kirim ke klien","estimasi_jam_min":0.5,"estimasi_jam_maks":1.0}]}
             """
-            "laporan praktikum" in j -> """
+
+            "laporan praktikum" in judulKecil ->
+                """
                 {"langkah":[
                   {"urutan":1,"judul":"Rapikan hasil percobaan","estimasi_jam_min":0.75,"estimasi_jam_maks":1.0},
                   {"urutan":2,"judul":"Tulis pembahasan","estimasi_jam_min":1.0,"estimasi_jam_maks":1.5},
                   {"urutan":3,"judul":"Kesimpulan dan format","estimasi_jam_min":0.5,"estimasi_jam_maks":0.75}]}
             """
+
             else -> null
         }
     }
@@ -117,5 +131,5 @@ class AiTersimpan(private val awal: LocalDate, private val zona: ZoneId) {
          "perlu_konfirmasi":["Tahun pengumuman finalis tidak tertulis di poster."]}
     """
 
-    private fun normal(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ").trimEnd('.')
+    private fun normal(teks: String) = teks.trim().lowercase().replace(Regex("\\s+"), " ").trimEnd('.')
 }

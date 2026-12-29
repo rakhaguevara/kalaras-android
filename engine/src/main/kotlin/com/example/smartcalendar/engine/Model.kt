@@ -47,10 +47,7 @@ data class Tugas(
 )
 
 /** Everything the engine reads. Drafts in [acara] are ignored by every calculation. */
-data class Kalender(
-    val acara: List<Acara> = emptyList(),
-    val tugas: List<Tugas> = emptyList(),
-) {
+data class Kalender(val acara: List<Acara> = emptyList(), val tugas: List<Tugas> = emptyList()) {
     val acaraAktif: List<Acara> get() = acara.filter { it.status == StatusAcara.AKTIF }
 }
 

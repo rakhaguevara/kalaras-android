@@ -1,9 +1,6 @@
 package com.example.smartcalendar.data
 
 import com.example.smartcalendar.data.demo.DataDemo
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.Keadaan
-import com.example.smartcalendar.domain.Persona
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.ProfilKapasitas
 import com.example.smartcalendar.engine.StatusTugas
@@ -25,36 +22,49 @@ class RepositoriDemo(private val jam: JamDemo) : KalenderRepository {
     override fun idBaru(awalan: String): String = "$awalan-${++nomor}"
 
     private fun muat(persona: Persona, profil: ProfilKapasitas): Keadaan {
-        val s = DataDemo.skenario(persona, jam.awalMinggu, jam.zona)
-        return Keadaan(persona, s.kalender, profil, s.checkin, s.contohKalimat)
+        val skenario = DataDemo.skenario(persona, jam.awalMinggu, jam.zona)
+        return Keadaan(persona, skenario.kalender, profil, skenario.checkin, skenario.contohKalimat)
     }
 
     override fun pilihPersona(persona: Persona) = _keadaan.update { muat(persona, it.profil) }
 
     override fun ulangDemo() = _keadaan.update { muat(it.persona, ProfilKapasitas(zona = jam.zona)) }
 
-    override fun simpanAcara(acara: List<Acara>) = _keadaan.update { k ->
+    override fun simpanAcara(acara: List<Acara>) = _keadaan.update { keadaan ->
         val ids = acara.map { it.id }.toSet()
-        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.id !in ids } + acara))
+        keadaan.copy(kalender = keadaan.kalender.copy(acara = keadaan.kalender.acara.filter { it.id !in ids } + acara))
     }
 
-    override fun hapusAcara(id: String) = _keadaan.update { k ->
-        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.id != id }))
+    override fun hapusAcara(id: String) = _keadaan.update { keadaan ->
+        keadaan.copy(kalender = keadaan.kalender.copy(acara = keadaan.kalender.acara.filter { it.id != id }))
     }
 
-    override fun simpanTugas(tugas: List<Tugas>) = _keadaan.update { k ->
+    override fun simpanTugas(tugas: List<Tugas>) = _keadaan.update { keadaan ->
         val ids = tugas.map { it.id }.toSet()
-        k.copy(kalender = k.kalender.copy(tugas = k.kalender.tugas.filter { it.id !in ids } + tugas))
+        keadaan.copy(kalender = keadaan.kalender.copy(tugas = keadaan.kalender.tugas.filter { it.id !in ids } + tugas))
     }
 
-    override fun gantiBlokTugas(tugasId: String, blok: List<Acara>) = _keadaan.update { k ->
-        k.copy(kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.tugasId != tugasId } + blok))
+    override fun gantiBlokTugas(tugasId: String, blok: List<Acara>) = _keadaan.update { keadaan ->
+        keadaan.copy(
+            kalender = keadaan.kalender.copy(
+                acara =
+                    keadaan.kalender.acara.filter { it.tugasId != tugasId } + blok,
+            ),
+        )
     }
 
-    override fun tandaiSelesai(tugasId: String) = _keadaan.update { k ->
-        k.copy(
-            kalender = k.kalender.copy(
-                tugas = k.kalender.tugas.map { if (it.id == tugasId) it.copy(status = StatusTugas.SELESAI) else it },
+    override fun tandaiSelesai(tugasId: String) = _keadaan.update { keadaan ->
+        keadaan.copy(
+            kalender = keadaan.kalender.copy(
+                tugas = keadaan.kalender.tugas.map {
+                    if (it.id ==
+                        tugasId
+                    ) {
+                        it.copy(status = StatusTugas.SELESAI)
+                    } else {
+                        it
+                    }
+                },
             ),
         )
     }

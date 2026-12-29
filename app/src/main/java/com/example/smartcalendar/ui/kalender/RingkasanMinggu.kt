@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,18 +23,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.ChipBeban
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.angkaJam
-import com.example.smartcalendar.core.ui.theme.Warna
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.ChipBeban
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.theme.Warna
 
 @Composable
-internal fun HeaderKalender(
-    minggu: String,
-    ringkasan: String,
-) {
+internal fun HeaderKalender(minggu: String, ringkasan: String) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -58,10 +55,7 @@ internal fun HeaderKalender(
 }
 
 @Composable
-internal fun RingkasanMinggu(
-    ui: KalenderUiState,
-    onAnalisis: () -> Unit,
-) {
+internal fun RingkasanMinggu(ui: KalenderUiState, onAnalisis: () -> Unit) {
     KartuPermukaan(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,12 +79,7 @@ internal fun RingkasanMinggu(
 }
 
 @Composable
-internal fun MetrikKalender(
-    judul: String,
-    nilai: String,
-    unit: String,
-    modifier: Modifier = Modifier,
-) {
+internal fun MetrikKalender(judul: String, nilai: String, unit: String, modifier: Modifier = Modifier) {
     KartuPermukaan(
         modifier = modifier,
         padding = 12.dp,

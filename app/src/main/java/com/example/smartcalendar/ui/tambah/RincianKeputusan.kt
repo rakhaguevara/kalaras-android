@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,24 +17,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.ChipBeban
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.arsir
-import com.example.smartcalendar.core.ui.komponen.hariSingkat
-import com.example.smartcalendar.core.ui.komponen.ikon
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.tanggal
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
 import com.example.smartcalendar.engine.Alasan
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.KategoriBeban
+import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kalimat
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.ChipBeban
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.arsir
+import com.example.smartcalendar.ui.komponen.hariSingkat
+import com.example.smartcalendar.ui.komponen.ikon
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.tanggal
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 import java.time.ZoneId
 
 /** Weekly score before and after the draft, and every day that changes. */
@@ -77,55 +79,7 @@ internal fun KartuPerbandingan(hasil: HasilSimulasi) {
                 val overload =
                     sesudah.kategori == KategoriBeban.OVERLOAD
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(Bentuk.md)
-                        .background(
-                            if (overload) Warna.alertContainer
-                            else Warna.surfaceAlt,
-                        )
-                        .then(
-                            if (overload) {
-                                Modifier.arsir(
-                                    Warna.alert.copy(alpha = 0.22f),
-                                )
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .padding(
-                            horizontal = 12.dp,
-                            vertical = 10.dp,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        sesudah.tanggal.hariSingkat(),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Warna.ink,
-                    )
-
-                    Text(
-                        "${sebelumnya.skor} (${kategori(sebelumnya.skor).label})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Warna.onSurfaceMuted,
-                    )
-
-                    Text(
-                        "→",
-                        color = Warna.onSurfaceMuted,
-                    )
-
-                    Text(
-                        "${sesudah.skor} (${kategori(sesudah.skor).label})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Warna.ink,
-                    )
-                }
+                BarisPerubahanHari(sebelumnya, sesudah)
             }
         }
     }
@@ -167,12 +121,7 @@ internal fun KartuAlasan(hasil: HasilSimulasi, zona: ZoneId) {
 }
 
 @Composable
-private fun RingkasanSkor(
-    judul: String,
-    skor: Int,
-    skorSebelum: Int? = null,
-    modifier: Modifier = Modifier,
-) {
+private fun RingkasanSkor(judul: String, skor: Int, skorSebelum: Int? = null, modifier: Modifier = Modifier) {
     KartuPermukaan(
         modifier = modifier,
         padding = 18.dp,
@@ -206,11 +155,7 @@ private fun RingkasanSkor(
 }
 
 @Composable
-private fun BarisAlasan(
-    ikon: ImageVector,
-    warna: androidx.compose.ui.graphics.Color,
-    teks: String,
-) {
+private fun BarisAlasan(ikon: ImageVector, warna: Color, teks: String) {
     Row {
         Icon(
             ikon,
@@ -228,12 +173,68 @@ private fun BarisAlasan(
     }
 }
 
-private fun ikonAlasan(
-    a: Alasan,
-): Pair<ImageVector, androidx.compose.ui.graphics.Color> = when (a) {
+private fun ikonAlasan(a: Alasan): Pair<ImageVector, Color> = when (a) {
     is Alasan.BentrokKeras,
     is Alasan.HariBaruOverload,
-    is Alasan.MingguMenjadiRawan -> Ikon.Seru to Warna.alert
+    is Alasan.MingguMenjadiRawan,
+    -> Ikon.Seru to Warna.alert
 
     else -> Ikon.Segitiga to Warna.caution
+}
+
+@Composable
+private fun BarisPerubahanHari(sebelumnya: RincianSkor, sesudah: RincianSkor) {
+    val overload = sesudah.kategori == KategoriBeban.OVERLOAD
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Bentuk.md)
+            .background(
+                if (overload) {
+                    Warna.alertContainer
+                } else {
+                    Warna.surfaceAlt
+                },
+            )
+            .then(
+                if (overload) {
+                    Modifier.arsir(
+                        Warna.alert.copy(alpha = 0.22f),
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .padding(
+                horizontal = 12.dp,
+                vertical = 10.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            sesudah.tanggal.hariSingkat(),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.ink,
+        )
+
+        Text(
+            "${sebelumnya.skor} (${kategori(sebelumnya.skor).label})",
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+
+        Text(
+            "→",
+            color = Warna.onSurfaceMuted,
+        )
+
+        Text(
+            "${sesudah.skor} (${kategori(sesudah.skor).label})",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = Warna.ink,
+        )
+    }
 }

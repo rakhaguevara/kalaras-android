@@ -1,6 +1,6 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
-import com.example.smartcalendar.domain.ai.DrafEkstraksi
+import com.example.smartcalendar.data.ai.DrafEkstraksi
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.AturanUlang
 import com.example.smartcalendar.engine.SlotAlternatif
@@ -15,18 +15,18 @@ import java.time.ZoneId
 internal fun tanggalBerikut(dari: LocalDate, hari: DayOfWeek): LocalDate =
     (0L..6L).map { dari.plusDays(it) }.first { it.dayOfWeek == hari }
 
-internal fun keForm(d: DrafEkstraksi, id: String, z: ZoneId): FormDraf {
-    val mulai = d.mulai?.atZone(z)
-    val hari = d.aturanUlang?.hari ?: setOfNotNull(mulai?.dayOfWeek)
+internal fun keForm(ekstraksi: DrafEkstraksi, id: String, zona: ZoneId): FormDraf {
+    val mulai = ekstraksi.mulai?.atZone(zona)
+    val hari = ekstraksi.aturanUlang?.hari ?: setOfNotNull(mulai?.dayOfWeek)
     return FormDraf(
         id = id,
-        judul = d.judul.orEmpty(),
-        kategori = d.kategori,
+        judul = ekstraksi.judul.orEmpty(),
+        kategori = ekstraksi.kategori,
         hari = hari,
-        ulang = d.aturanUlang != null,
+        ulang = ekstraksi.aturanUlang != null,
         jamMulai = mulai?.toLocalTime(),
-        jamSelesai = d.selesai?.atZone(z)?.toLocalTime(),
-        lokasi = d.lokasi.orEmpty(),
+        jamSelesai = ekstraksi.selesai?.atZone(zona)?.toLocalTime(),
+        lokasi = ekstraksi.lokasi.orEmpty(),
     )
 }
 
@@ -35,18 +35,41 @@ internal fun keForm(d: DrafEkstraksi, id: String, z: ZoneId): FormDraf {
  * the earliest of those dates; otherwise every day becomes its own one-off acara. Always drafts.
  * [f] must be complete ([FormDraf.lengkap]).
  */
-internal fun keAcara(f: FormDraf, hariIni: LocalDate, z: ZoneId): List<Acara> {
-    val tanggal = f.hari.associateWith { tanggalBerikut(hariIni, it) }
-    fun buat(id: String, tgl: LocalDate, ulang: AturanUlang?): Acara {
-        val mulai = tgl.atTime(f.jamMulai!!).atZone(z).toInstant()
-        var selesai = tgl.atTime(f.jamSelesai!!).atZone(z).toInstant()
+internal fun keAcara(form: FormDraf, hariIni: LocalDate, zona: ZoneId): List<Acara> {
+    val tanggal = form.hari.associateWith { tanggalBerikut(hariIni, it) }
+    fun buat(id: String, pada: LocalDate, ulang: AturanUlang?): Acara {
+        val mulai = pada.atTime(form.jamMulai!!).atZone(zona).toInstant()
+        var selesai = pada.atTime(form.jamSelesai!!).atZone(zona).toInstant()
         if (!selesai.isAfter(mulai)) selesai = selesai.plus(Duration.ofDays(1))
-        return Acara(id, f.judul.trim(), f.kategori!!, mulai, selesai, f.lokasi.trim().ifEmpty { null }, StatusAcara.DRAF, ulang)
+        return Acara(
+            id,
+            form.judul.trim(),
+            form.kategori!!,
+            mulai,
+            selesai,
+            form.lokasi.trim().ifEmpty {
+                null
+            },
+            StatusAcara.DRAF,
+            ulang,
+        )
     }
-    return if (f.ulang) {
-        listOf(buat(f.id, tanggal.values.min(), AturanUlang(f.hari)))
+    return if (form.ulang) {
+        listOf(buat(form.id, tanggal.values.min(), AturanUlang(form.hari)))
     } else {
-        tanggal.entries.sortedBy { it.value }.mapIndexed { i, (_, tgl) -> buat(if (i == 0) f.id else "${f.id}-$i", tgl, null) }
+        tanggal.entries.sortedBy { it.value }.mapIndexed { i, (_, pada) ->
+            buat(
+                if (i ==
+                    0
+                ) {
+                    form.id
+                } else {
+                    "${form.id}-$i"
+                },
+                pada,
+                null,
+            )
+        }
     }
 }
 

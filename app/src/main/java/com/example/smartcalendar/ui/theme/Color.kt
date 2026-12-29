@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.ui.theme
+package com.example.smartcalendar.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import com.example.smartcalendar.engine.KategoriAcara

@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,16 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.theme.Warna
 import com.example.smartcalendar.engine.TingkatCheckin
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.Warna
 
 @Composable
-internal fun KartuCheckinBaru(
-    ui: BebanUiState,
-    onCheckin: (TingkatCheckin) -> Unit,
-) {
+internal fun KartuCheckin(ui: BebanUiState, onCheckin: (TingkatCheckin) -> Unit) {
     KartuBeban {
         Text(
             "Check-in hari ini",

@@ -25,7 +25,7 @@ fun hitungPoin(skorHarian: Int, checkin: TingkatCheckin?): Poin {
 
 /** True when the most recent [EngineConfig.HARI_KEWALAHAN_BERTURUT] check-ins are all "kewalahan". */
 fun perluSaranDukungan(riwayatTerbaruDulu: List<TingkatCheckin?>): Boolean {
-    val n = EngineConfig.HARI_KEWALAHAN_BERTURUT
-    return riwayatTerbaruDulu.size >= n &&
-        riwayatTerbaruDulu.take(n).all { it == TingkatCheckin.KEWALAHAN }
+    val jumlahHari = EngineConfig.HARI_KEWALAHAN_BERTURUT
+    return riwayatTerbaruDulu.size >= jumlahHari &&
+        riwayatTerbaruDulu.take(jumlahHari).all { it == TingkatCheckin.KEWALAHAN }
 }

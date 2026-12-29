@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,37 +31,32 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KakiStatus
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.NadaLembut
-import com.example.smartcalendar.core.ui.komponen.Pegangan
-import com.example.smartcalendar.core.ui.komponen.TombolLembut
-import com.example.smartcalendar.core.ui.komponen.TombolTeks
-import com.example.smartcalendar.core.ui.komponen.angkaJam
-import com.example.smartcalendar.core.ui.komponen.ikon
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.rentangJam
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.StatusBentrok
-import com.example.smartcalendar.core.ui.theme.StatusPadat
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.StatusAcara
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KakiStatus
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.NadaLembut
+import com.example.smartcalendar.ui.komponen.Pegangan
+import com.example.smartcalendar.ui.komponen.TombolLembut
+import com.example.smartcalendar.ui.komponen.TombolTeks
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.komponen.ikon
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.rentangJam
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.StatusBentrok
+import com.example.smartcalendar.ui.theme.StatusPadat
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SheetDetail(
-    detail: DetailAcara,
-    bentrok: List<Bentrok>,
-    zona: ZoneId,
-    onEvent: (KalenderEvent) -> Unit,
-) {
+internal fun SheetDetail(detail: DetailAcara, bentrok: List<Bentrok>, zona: ZoneId, onEvent: (KalenderEvent) -> Unit) {
     val kejadian = detail.kejadian
     val draf = kejadian.status == StatusAcara.DRAF
     val berulang = detail.induk?.aturanUlang != null
@@ -72,10 +67,7 @@ internal fun SheetDetail(
             skipPartiallyExpanded = true,
         ),
         containerColor = Warna.surface,
-        shape = Bentuk.xl.copy(
-            bottomStart = androidx.compose.foundation.shape.CornerSize(0),
-            bottomEnd = androidx.compose.foundation.shape.CornerSize(0),
-        ),
+        shape = Bentuk.lembar,
         dragHandle = {
             Pegangan()
         },
@@ -92,18 +84,18 @@ internal fun SheetDetail(
             HorizontalDivider(color = Warna.outline)
 
             // Informasi tanggal dan waktu
-            BarisInfo(
+            BarisIkonTeks(
                 Ikon.Kalender,
                 "${kejadian.mulai.atZone(zona).toLocalDate().panjang()} · " +
-                        rentangJam(
-                            kejadian.mulai,
-                            kejadian.selesai,
-                            zona,
-                        ),
+                    rentangJam(
+                        kejadian.mulai,
+                        kejadian.selesai,
+                        zona,
+                    ),
             )
 
             kejadian.lokasi?.let { lokasi ->
-                BarisInfo(
+                BarisIkonTeks(
                     Ikon.Lokasi,
                     labelLokasi(lokasi),
                 )
@@ -141,10 +133,7 @@ internal fun SheetDetail(
 }
 
 @Composable
-internal fun BarisInfo(
-    ikon: ImageVector,
-    teks: String,
-) {
+internal fun BarisIkonTeks(ikon: ImageVector, teks: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -164,11 +153,7 @@ internal fun BarisInfo(
     }
 }
 
-internal fun teksBentrok(
-    bentrok: Bentrok,
-    id: String,
-    zona: ZoneId,
-): String = when (bentrok) {
+internal fun teksBentrok(bentrok: Bentrok, id: String, zona: ZoneId): String = when (bentrok) {
     is Bentrok.Keras -> {
         val lain = if (bentrok.a.id == id) {
             bentrok.b
@@ -177,7 +162,7 @@ internal fun teksBentrok(
         }
 
         "Bertabrakan dengan ${lain.judul} " +
-                "(${rentangJam(lain.mulai, lain.selesai, zona)})."
+            "(${rentangJam(lain.mulai, lain.selesai, zona)})."
     }
 
     is Bentrok.JedaKurang -> {
@@ -188,13 +173,13 @@ internal fun teksBentrok(
         }
 
         "Jeda dengan ${lain.judul} hanya ${bentrok.jeda.toMinutes()} menit, " +
-                "kurang dari ${bentrok.minimum.toMinutes()} menit."
+            "kurang dari ${bentrok.minimum.toMinutes()} menit."
     }
 
     is Bentrok.IstirahatTerpotong -> {
         "Waktu istirahat hanya " +
-                "${angkaJam(bentrok.jarak.toMinutes() / 60.0)} jam, " +
-                "kurang dari ${angkaJam(bentrok.minimum.toMinutes() / 60.0)} jam."
+            "${angkaJam(bentrok.jarak.toMinutes() / 60.0)} jam, " +
+            "kurang dari ${angkaJam(bentrok.minimum.toMinutes() / 60.0)} jam."
     }
 }
 
@@ -349,7 +334,7 @@ private fun DialogHapus(judul: String, draf: Boolean, berulang: Boolean, onEvent
                     "Hapus draf $judul?"
                 } else {
                     "Hapus $judul?"
-                }
+                },
             )
         },
         text = {
@@ -366,7 +351,7 @@ private fun DialogHapus(judul: String, draf: Boolean, berulang: Boolean, onEvent
                     else -> {
                         "Kegiatan ini akan dihapus dari kalender."
                     }
-                }
+                },
             )
         },
         confirmButton = {

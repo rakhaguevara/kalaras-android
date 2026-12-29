@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.ui.komponen
+package com.example.smartcalendar.ui.komponen
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -47,15 +47,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.StatusAman
-import com.example.smartcalendar.core.ui.theme.StatusBentrok
-import com.example.smartcalendar.core.ui.theme.StatusPadat
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.WarnaStatus
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.Keputusan
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.StatusAman
+import com.example.smartcalendar.ui.theme.StatusBentrok
+import com.example.smartcalendar.ui.theme.StatusPadat
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.WarnaStatus
+import com.example.smartcalendar.ui.theme.warna
 
 // Buttons
 
@@ -74,7 +74,13 @@ fun TombolUtama(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier
 enum class NadaLembut { MINT, SKY }
 
 @Composable
-fun TombolLembut(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, nada: NadaLembut = NadaLembut.SKY, aktif: Boolean = true) {
+fun TombolLembut(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    nada: NadaLembut = NadaLembut.SKY,
+    aktif: Boolean = true,
+) {
     val (isi, teksWarna) = when (nada) {
         NadaLembut.MINT -> Warna.mint to Warna.onMint
         NadaLembut.SKY -> Warna.sky to Warna.onSky
@@ -90,7 +96,13 @@ fun TombolLembut(teks: String, onClick: () -> Unit, modifier: Modifier = Modifie
 }
 
 @Composable
-fun TombolSekunder(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: ImageVector? = null, aktif: Boolean = true) {
+fun TombolSekunder(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    ikon: ImageVector? = null,
+    aktif: Boolean = true,
+) {
     OutlinedButton(
         onClick = onClick,
         enabled = aktif,
@@ -157,24 +169,30 @@ fun Keputusan.ikon(): ImageVector = when (this) {
 /** Load chip: icon, score, and the band word; never a bare number (load-*). */
 @Composable
 fun ChipBeban(skor: Int, kategori: KategoriBeban, modifier: Modifier = Modifier, tampilkanKata: Boolean = true) {
-    val w = kategori.warna()
+    val warna = kategori.warna()
     Row(
-        modifier.clip(Bentuk.pil).background(w.wadah).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier.clip(Bentuk.pil).background(warna.wadah).padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(kategori.ikon(), contentDescription = null, tint = w.aksen, modifier = Modifier.size(14.dp))
+        Icon(kategori.ikon(), contentDescription = null, tint = warna.aksen, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
         Text(
             if (tampilkanKata) "$skor ${kategori.label}" else "$skor",
             style = MaterialTheme.typography.labelSmall,
-            color = w.teks,
+            color = warna.teks,
         )
     }
 }
 
 /** Status footer under a card (status-footer-*): icon, word, optional action on the right. */
 @Composable
-fun KakiStatus(status: WarnaStatus, ikon: ImageVector, teks: String, modifier: Modifier = Modifier, aksi: Pair<String, () -> Unit>? = null) {
+fun KakiStatus(
+    status: WarnaStatus,
+    ikon: ImageVector,
+    teks: String,
+    modifier: Modifier = Modifier,
+    aksi: Pair<String, () -> Unit>? = null,
+) {
     Row(
         modifier.fillMaxWidth().clip(Bentuk.md).background(status.wadah).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -248,10 +266,10 @@ fun KerangkaAi(teks: String = "AI sedang menyusun…", baris: Int = 3) {
     BlokAi(teks) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LinearProgressIndicator(Modifier.fillMaxWidth(), color = Warna.ai)
-            repeat(baris) { i ->
+            repeat(baris) { indeks ->
                 Box(
                     Modifier
-                        .fillMaxWidth(if (i == baris - 1) 0.6f else 1f)
+                        .fillMaxWidth(if (indeks == baris - 1) 0.6f else 1f)
                         .height(12.dp)
                         .clip(Bentuk.sm)
                         .background(Warna.surface.copy(alpha = denyut)),
@@ -267,10 +285,10 @@ fun KerangkaAi(teks: String = "AI sedang menyusun…", baris: Int = 3) {
 
 /** Dashed rounded border for drafts. */
 fun Modifier.garisPutus(warna: Color, radius: Dp = 12.dp): Modifier = drawBehind {
-    val r = radius.toPx()
+    val radiusPx = radius.toPx()
     drawRoundRect(
         color = warna,
-        cornerRadius = CornerRadius(r, r),
+        cornerRadius = CornerRadius(radiusPx, radiusPx),
         style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))),
     )
 }
@@ -289,7 +307,12 @@ fun Modifier.arsir(warna: Color): Modifier = drawBehind {
 
 /** Segmented control (segmented-control): surface-alt track, white active pill. */
 @Composable
-fun <T> KontrolSegmen(pilihan: List<Pair<T, String>>, terpilih: T, onPilih: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> KontrolSegmen(
+    pilihan: List<Pair<T, String>>,
+    terpilih: T,
+    onPilih: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier.clip(Bentuk.pil).background(Warna.surfaceAlt).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -317,7 +340,13 @@ fun <T> KontrolSegmen(pilihan: List<Pair<T, String>>, terpilih: T, onPilih: (T) 
 
 /** Selectable pill chip used for categories, days, and time slots (chip-slot). */
 @Composable
-fun ChipPilih(teks: String, terpilih: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, ikon: ImageVector? = null) {
+fun ChipPilih(
+    teks: String,
+    terpilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    ikon: ImageVector? = null,
+) {
     Row(
         modifier
             .heightIn(min = 40.dp)
@@ -329,13 +358,27 @@ fun ChipPilih(teks: String, terpilih: Boolean, onClick: () -> Unit, modifier: Mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (ikon != null) {
-            Icon(ikon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (terpilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted)
+            Icon(
+                ikon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = if (terpilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted,
+            )
             Spacer(Modifier.width(6.dp))
         } else if (terpilih) {
-            Icon(Ikon.Centang, contentDescription = null, modifier = Modifier.size(16.dp), tint = Warna.onPrimaryContainer)
+            Icon(
+                Ikon.Centang,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = Warna.onPrimaryContainer,
+            )
             Spacer(Modifier.width(6.dp))
         }
-        Text(teks, style = MaterialTheme.typography.labelLarge, color = if (terpilih) Warna.onPrimaryContainer else Warna.onSurface)
+        Text(
+            teks,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (terpilih) Warna.onPrimaryContainer else Warna.onSurface,
+        )
     }
 }
 

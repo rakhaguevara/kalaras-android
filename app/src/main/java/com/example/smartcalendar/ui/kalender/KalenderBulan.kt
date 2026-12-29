@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,10 +26,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.bulanTahun
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.bulanTahun
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
 
 private val namaHari = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
@@ -45,15 +45,15 @@ internal fun KalenderBulan(
     val bulan = tanggal.withDayOfMonth(1)
 
     val awalGrid = bulan.minusDays(
-        (bulan.dayOfWeek.value - 1).toLong()
+        (bulan.dayOfWeek.value - 1).toLong(),
     )
 
     val hariTerakhir = bulan.withDayOfMonth(
-        bulan.lengthOfMonth()
+        bulan.lengthOfMonth(),
     )
 
     val akhirGrid = hariTerakhir.plusDays(
-        (7 - hariTerakhir.dayOfWeek.value).toLong()
+        (7 - hariTerakhir.dayOfWeek.value).toLong(),
     )
 
     val semuaTanggal = generateSequence(awalGrid) { hari ->
@@ -67,7 +67,7 @@ internal fun KalenderBulan(
         padding = 16.dp,
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             KepalaBulan(bulan.bulanTahun())
 
@@ -82,7 +82,7 @@ internal fun KalenderBulan(
                     pekan.forEach { hari ->
                         val bulanIni =
                             hari.month == bulan.month &&
-                                    hari.year == bulan.year
+                                hari.year == bulan.year
 
                         val dipilih = hari == tanggal
                         val hariIniAktif = hari == hariIni
@@ -162,64 +162,82 @@ private fun RowScope.SelTanggal(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .size(
-                    width = 40.dp,
-                    height = 42.dp,
-                )
-                .clip(Bentuk.md)
-                .background(
-                    when {
-                        dipilih -> Warna.primary
-                        barisPertama -> Warna.surface
-                        else -> Color.Transparent
-                    }
-                )
-                .then(
-                    if (hariIniAktif && !dipilih) {
-                        Modifier.border(
-                            1.dp,
-                            Warna.primary,
-                            Bentuk.md,
-                        )
-                    } else {
-                        Modifier
-                    }
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                "${hari.dayOfMonth}",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (dipilih) {
-                    FontWeight.SemiBold
-                } else {
-                    FontWeight.Normal
-                },
-                color = when {
-                    dipilih -> Warna.onPrimary
-                    bulanIni -> Warna.onSurface
-                    else -> Warna.onSurfaceMuted.copy(
-                        alpha = 0.5f
-                    )
+        AngkaTanggal(hari, bulanIni, dipilih, hariIniAktif, barisPertama)
+
+        TitikAcara(adaAcara && bulanIni)
+    }
+}
+
+@Composable
+private fun AngkaTanggal(
+    hari: LocalDate,
+    bulanIni: Boolean,
+    dipilih: Boolean,
+    hariIniAktif: Boolean,
+    barisPertama: Boolean,
+) {
+    Box(
+        modifier = Modifier
+            .padding(top = 2.dp)
+            .size(
+                width = 40.dp,
+                height = 42.dp,
+            )
+            .clip(Bentuk.md)
+            .background(
+                when {
+                    dipilih -> Warna.primary
+                    barisPertama -> Warna.surface
+                    else -> Color.Transparent
                 },
             )
-        }
+            .then(
+                if (hariIniAktif && !dipilih) {
+                    Modifier.border(
+                        1.dp,
+                        Warna.primary,
+                        Bentuk.md,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "${hari.dayOfMonth}",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (dipilih) {
+                FontWeight.SemiBold
+            } else {
+                FontWeight.Normal
+            },
+            color = when {
+                dipilih -> Warna.onPrimary
 
-        Box(
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .size(5.dp)
-                .clip(CircleShape)
-                .background(
-                    if (adaAcara && bulanIni) {
-                        Warna.primary
-                    } else {
-                        Color.Transparent
-                    }
+                bulanIni -> Warna.onSurface
+
+                else -> Warna.onSurfaceMuted.copy(
+                    alpha = 0.5f,
                 )
+            },
         )
     }
+}
+
+@Composable
+private fun TitikAcara(tampil: Boolean) {
+    Box(
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .size(5.dp)
+            .clip(CircleShape)
+            .background(
+                if (tampil) {
+                    Warna.primary
+                } else {
+                    Color.Transparent
+                },
+            ),
+    )
 }

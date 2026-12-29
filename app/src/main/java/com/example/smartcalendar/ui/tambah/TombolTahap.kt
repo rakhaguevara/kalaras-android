@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,10 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.TombolSekunder
-import com.example.smartcalendar.core.ui.komponen.TombolUtama
-import com.example.smartcalendar.core.ui.komponen.teks
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.ui.komponen.TombolSekunder
+import com.example.smartcalendar.ui.komponen.TombolUtama
+import com.example.smartcalendar.ui.komponen.teks
+import com.example.smartcalendar.ui.theme.Warna
 
 @Composable
 internal fun TombolTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
@@ -30,7 +30,6 @@ internal fun TombolTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         when (ui.tahap) {
-
             // Tombol tahap menulis
             Tahap.TULIS -> TombolTulis(ui, onEvent)
 
@@ -53,7 +52,8 @@ internal fun TombolTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
             }
 
             Tahap.MEMBACA,
-            Tahap.MENGHITUNG -> Unit
+            Tahap.MENGHITUNG,
+            -> Unit
         }
     }
 }
@@ -62,16 +62,13 @@ internal fun TombolTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
 @Composable
 private fun TombolTulis(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
     if (ui.tab == TabInput.TEMPEL_WA) {
-
         TombolUtama(
             teks = "Ekstrak pesan jadi draf",
             onClick = { onEvent(TambahEvent.Ekstrak) },
             modifier = Modifier.fillMaxWidth(),
-            aktif = ui.teks.isNotBlank()
+            aktif = ui.teks.isNotBlank(),
         )
-
     } else {
-
         TombolUtama(
             "Cek dampak di jadwal",
             { onEvent(TambahEvent.Ekstrak) },

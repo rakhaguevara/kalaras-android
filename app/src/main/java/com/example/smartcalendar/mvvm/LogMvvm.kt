@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.mvvm
+package com.example.smartcalendar.mvvm
 
 /**
  * One switch for tracing every screen. The app sets [tulis] in debug builds; it stays null in

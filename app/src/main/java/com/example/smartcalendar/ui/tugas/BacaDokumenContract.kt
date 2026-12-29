@@ -1,6 +1,6 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
-import com.example.smartcalendar.domain.ai.HasilBacaDokumen
+import com.example.smartcalendar.data.ai.HasilBacaDokumen
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -21,8 +21,9 @@ internal data class BacaUiState(
     /** True once the deadlines are saved, so a second tap does nothing. */
     val tersimpan: Boolean = false,
 ) {
-    fun tanggalAkhir(i: Int): LocalDate? = tanggalIsian[i] ?: hasil?.tanggal?.getOrNull(i)?.let { it.selesai ?: it.mulai }
-    fun bisaDipilih(i: Int): Boolean = tanggalAkhir(i) != null
+    fun tanggalAkhir(indeks: Int): LocalDate? =
+        tanggalIsian[indeks] ?: hasil?.tanggal?.getOrNull(indeks)?.let { it.selesai ?: it.mulai }
+    fun bisaDipilih(indeks: Int): Boolean = tanggalAkhir(indeks) != null
 }
 
 internal sealed interface BacaEvent {

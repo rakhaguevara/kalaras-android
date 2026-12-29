@@ -1,11 +1,11 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
-import com.example.smartcalendar.core.ui.komponen.tanggal
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.AnalisisMinggu
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.StatusAcara
+import com.example.smartcalendar.ui.komponen.tanggal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -53,10 +53,13 @@ internal data class KalenderUiState(
         .filter {
             when (pilihan.filter) {
                 Filter.SEMUA -> true
+
                 Filter.BENTROK -> bentrokPer.containsKey(it.id)
+
                 Filter.PADAT ->
                     analisis.hari(it.mulai.tanggal(zona))
                         ?.kategori != KategoriBeban.RINGAN
+
                 Filter.DRAF -> it.status == StatusAcara.DRAF
             }
         }
@@ -76,6 +79,7 @@ internal data class KalenderUiState(
 
 internal sealed interface KalenderEvent {
     data class PilihTanggal(val tanggal: LocalDate) : KalenderEvent
+
     /** -1 previous, +1 next. */
     data class GeserMinggu(val arah: Int) : KalenderEvent
     data class GeserBulan(val arah: Int) : KalenderEvent
@@ -87,6 +91,7 @@ internal sealed interface KalenderEvent {
     data object TutupDetail : KalenderEvent
     data object MintaHapus : KalenderEvent
     data object BatalHapus : KalenderEvent
+
     /** The acara of the open sheet. */
     data object Hapus : KalenderEvent
     data object AktifkanDraf : KalenderEvent

@@ -35,7 +35,10 @@ class SimulasiTest {
         assertTrue(h.slotAlternatif.isNotEmpty())
 
         val p = penjelasanTemplat(h, ZONA)
-        assertEquals("Bisa, dengan satu penyesuaian: jeda hari Kamis hanya 10 menit, kurang dari 30 menit.", p.ringkasan)
+        assertEquals(
+            "Bisa, dengan satu penyesuaian: jeda hari Kamis hanya 10 menit, kurang dari 30 menit.",
+            p.ringkasan,
+        )
         assertTrue(p.langkahSaran.first().startsWith("Coba geser ke "))
     }
 

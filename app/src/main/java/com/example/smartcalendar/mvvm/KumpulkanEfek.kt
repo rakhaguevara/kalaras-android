@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.mvvm
+package com.example.smartcalendar.mvvm
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

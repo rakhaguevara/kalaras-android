@@ -12,27 +12,43 @@ import org.junit.Test
 class SusunJadwalTest {
     private val pagiSenin = waktu(SENIN, "08:00")
 
-    private fun langkah(vararg jam: Double) = jam.mapIndexed { i, j -> Langkah("L${i + 1}", i + 1, "Langkah ${i + 1}", j) }
+    private fun langkah(vararg jam: Double) = jam.mapIndexed { i, j ->
+        Langkah("L${i + 1}", i + 1, "Langkah ${i + 1}", j)
+    }
 
-    private fun rencana(h: HasilPenyusunan): List<BlokKerja> =
-        (h as? HasilPenyusunan.Rencana)?.blok ?: run { fail("Harusnya muat, dapat $h"); emptyList() }
+    private fun rencana(h: HasilPenyusunan): List<BlokKerja> = (h as? HasilPenyusunan.Rencana)?.blok ?: run {
+        fail("Harusnya muat, dapat $h")
+        emptyList()
+    }
 
     /** Invariants every successful (or partial) placement must hold. */
-    private fun periksa(kalender: Kalender, blok: List<BlokKerja>, langkah: List<Langkah>, tenggat: Instant, sekarang: Instant) {
+    private fun periksa(
+        kalender: Kalender,
+        blok: List<BlokKerja>,
+        langkah: List<Langkah>,
+        tenggat: Instant,
+        sekarang: Instant,
+    ) {
         val batas = tenggat.tanggal(ZONA).minusDays(EngineConfig.PENYANGGA_HARI).plusDays(1).awal(ZONA)
         for (b in blok) {
             assertTrue("mulai di masa lalu: $b", !b.mulai.isBefore(sekarang))
             assertTrue("melewati penyangga: $b", !b.selesai.isAfter(batas))
             val m = b.mulai.atZone(ZONA).toLocalTime()
             val s = b.selesai.atZone(ZONA).toLocalTime()
-            assertTrue("di luar jendela: $b", !m.isBefore(EngineConfig.JAM_SLOT_MULAI) && !s.isAfter(EngineConfig.JAM_SLOT_AKHIR) && s != LocalTime.MIDNIGHT)
+            assertTrue(
+                "di luar jendela: $b",
+                !m.isBefore(EngineConfig.JAM_SLOT_MULAI) && !s.isAfter(EngineConfig.JAM_SLOT_AKHIR) &&
+                    s != LocalTime.MIDNIGHT,
+            )
             val d = Duration.between(b.mulai, b.selesai)
             assertTrue("ukuran blok: $b", d >= EngineConfig.BLOK_MIN && d <= EngineConfig.BLOK_MAKS)
         }
         val urutan = langkah.associate { it.id to it.urutan }
-        for (a in blok) for (b in blok) {
-            if (urutan.getValue(a.langkahId) < urutan.getValue(b.langkahId)) {
-                assertTrue("urutan langkah terbalik: $a sesudah $b", !a.selesai.isAfter(b.mulai))
+        for (a in blok) {
+            for (b in blok) {
+                if (urutan.getValue(a.langkahId) < urutan.getValue(b.langkahId)) {
+                    assertTrue("urutan langkah terbalik: $a sesudah $b", !a.selesai.isAfter(b.mulai))
+                }
             }
         }
         val draf = blok.mapIndexed { i, b -> b.keAcaraDraf("blok$i", null).copy(status = StatusAcara.AKTIF) }
@@ -41,7 +57,12 @@ class SusunJadwalTest {
         val minggu = blok.map { awalMinggu(it.mulai.tanggal(ZONA)) }.distinct()
         for (w in minggu) {
             val a = analisisMinggu(gabungan, w, PROFIL)
-            assertTrue("blok menimbulkan bentrok: ${a.bentrok}", a.bentrok.none { b -> b.acara.any { it.id in idDraf } })
+            assertTrue(
+                "blok menimbulkan bentrok: ${a.bentrok}",
+                a.bentrok.none { b ->
+                    b.acara.any { it.id in idDraf }
+                },
+            )
             for (tgl in blok.map { it.mulai.tanggal(ZONA) }.filter { awalMinggu(it) == w }) {
                 val h = a.hari(tgl)!!
                 assertTrue("melampaui kapasitas: $h", h.totalJam <= PROFIL.kapasitasJam + 1e-9)
@@ -81,7 +102,13 @@ class SusunJadwalTest {
         val blok = rencana(susunJadwal(kalender, l, tenggat, PROFIL, pagiSenin))
         periksa(kalender, blok, l, tenggat, pagiSenin)
         for (x in l) {
-            assertEquals(x.durasiJam, blok.filter { it.langkahId == x.id }.sumOf { Duration.between(it.mulai, it.selesai).jam() }, 1e-9)
+            assertEquals(
+                x.durasiJam,
+                blok.filter {
+                    it.langkahId == x.id
+                }.sumOf { Duration.between(it.mulai, it.selesai).jam() },
+                1e-9,
+            )
         }
     }
 
@@ -125,7 +152,8 @@ class SusunJadwalTest {
 
     @Test
     fun hampirMuatMemakaiSeluruhSisaKapasitas() {
-        val kalender = Kalender(listOf(acara("k1", SENIN, "08:00", "10:00"), acara("k2", SENIN.plusDays(1), "08:00", "10:00")))
+        val kalender =
+            Kalender(listOf(acara("k1", SENIN, "08:00", "10:00"), acara("k2", SENIN.plusDays(1), "08:00", "10:00")))
         val l = langkah(3.0, 3.0, 3.0, 3.0)
         val tenggat = waktu(SENIN.plusDays(2), "23:59")
         val blok = rencana(susunJadwal(kalender, l, tenggat, PROFIL, pagiSenin))
@@ -163,7 +191,8 @@ class SusunJadwalTest {
         assertEquals(SENIN.plusDays(3), blok1.single().mulai.tanggal(ZONA)) // tie at 0 -> later day (Thu)
 
         val kamisBerat = acara("berat2", SENIN.plusDays(3), "08:00", "14:00")
-        val blok2 = rencana(susunJadwal(Kalender(listOf(rabuBerat, kamisBerat)), langkah(2.0), tenggat, PROFIL, pagiSenin))
+        val blok2 =
+            rencana(susunJadwal(Kalender(listOf(rabuBerat, kamisBerat)), langkah(2.0), tenggat, PROFIL, pagiSenin))
         assertEquals(SENIN.plusDays(1), blok2.single().mulai.tanggal(ZONA))
     }
 

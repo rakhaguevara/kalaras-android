@@ -1,5 +1,6 @@
-package com.example.smartcalendar.core.ui.theme
+package com.example.smartcalendar.ui.theme
 
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -46,6 +47,9 @@ object Bentuk {
     val lg = RoundedCornerShape(20.dp)
     val xl = RoundedCornerShape(28.dp)
     val pil = RoundedCornerShape(percent = 50)
+
+    /** Bottom sheet: rounded on top only. */
+    val lembar = xl.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0))
 }
 
 @Composable

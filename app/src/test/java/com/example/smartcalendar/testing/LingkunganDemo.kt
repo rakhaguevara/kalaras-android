@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.testing
+package com.example.smartcalendar.testing
 
 import com.example.smartcalendar.data.JamDemo
 import com.example.smartcalendar.data.RepositoriDemo

@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,12 +21,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.hariSingkat
-import com.example.smartcalendar.core.ui.komponen.pendek
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.KategoriBeban
+import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.hariSingkat
+import com.example.smartcalendar.ui.komponen.pendek
+import com.example.smartcalendar.ui.komponen.rentangMingguTanpaTahun
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.LocalDate
 
 @Composable
@@ -99,71 +101,17 @@ internal fun KartuPetaMingguan(
             fontWeight = FontWeight.SemiBold,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            TextButton(onClick = onMingguSebelumnya) {
-                Text("‹ Sebelumnya")
-            }
-
-            Text(
-                text = rentangMingguLokal(ui.minggu),
-                style = MaterialTheme.typography.labelMedium,
-                textAlign = TextAlign.Center,
-            )
-
-            TextButton(onClick = onMingguBerikutnya) {
-                Text("Berikutnya ›")
-            }
-        }
+        NavigasiPeta(ui.minggu, onMingguSebelumnya, onMingguBerikutnya)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             ui.analisis.harian.forEach { hari ->
-                val aktif = tanggalDipilih == hari.tanggal
-                val warna = hari.kategori.warna()
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (aktif) warna.wadah else warna.wadah.copy(alpha = 0.65f)
-                        )
-                        .clickable {
-                            onPilihHari(hari.tanggal)
-                        }
-                        .padding(vertical = 9.dp, horizontal = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Text(
-                        hari.tanggal.hariSingkat(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = warna.teks,
-                    )
-
-                    Text(
-                        "${hari.skor}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = warna.teks,
-                    )
-
-                    Text(
-                        when (hari.kategori) {
-                            KategoriBeban.RINGAN -> "Ringan"
-                            KategoriBeban.PADAT -> "Padat"
-                            KategoriBeban.OVERLOAD -> "Over"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = warna.teks,
-                    )
-                }
+                SelHari(hari, aktif = tanggalDipilih == hari.tanggal, onClick = {
+                    onPilihHari(hari.tanggal)
+                }, modifier = Modifier.weight(1f))
             }
         }
 
@@ -175,4 +123,64 @@ internal fun KartuPetaMingguan(
     }
 }
 
-internal fun rentangMingguLokal(awal: LocalDate): String = "${awal.pendek()} – ${awal.plusDays(6).pendek()}"
+@Composable
+private fun NavigasiPeta(minggu: LocalDate, onMingguSebelumnya: () -> Unit, onMingguBerikutnya: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        TextButton(onClick = onMingguSebelumnya) {
+            Text("‹ Sebelumnya")
+        }
+
+        Text(
+            text = rentangMingguTanpaTahun(minggu),
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+        )
+
+        TextButton(onClick = onMingguBerikutnya) {
+            Text("Berikutnya ›")
+        }
+    }
+}
+
+@Composable
+private fun SelHari(hari: RincianSkor, aktif: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val warna = hari.kategori.warna()
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                if (aktif) warna.wadah else warna.wadah.copy(alpha = 0.65f),
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 9.dp, horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            hari.tanggal.hariSingkat(),
+            style = MaterialTheme.typography.labelSmall,
+            color = warna.teks,
+        )
+
+        Text(
+            "${hari.skor}",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = warna.teks,
+        )
+
+        Text(
+            when (hari.kategori) {
+                KategoriBeban.RINGAN -> "Ringan"
+                KategoriBeban.PADAT -> "Padat"
+                KategoriBeban.OVERLOAD -> "Over"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = warna.teks,
+        )
+    }
+}

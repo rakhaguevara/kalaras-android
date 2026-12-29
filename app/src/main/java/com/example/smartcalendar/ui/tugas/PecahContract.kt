@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import com.example.smartcalendar.engine.HasilPenyusunan
 import com.example.smartcalendar.engine.Langkah
@@ -28,6 +28,7 @@ internal sealed interface PecahEvent {
     data class UbahDurasi(val id: String, val selisihJam: Double) : PecahEvent
     data class Hapus(val id: String) : PecahEvent
     data object Susun : PecahEvent
+
     /** Back from the plan to the step list. */
     data object UbahLangkah : PecahEvent
     data object Masukkan : PecahEvent

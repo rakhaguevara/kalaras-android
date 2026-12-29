@@ -42,7 +42,7 @@ Tulisan:
 Kode:
 
 - Warna, ukuran teks, dan radius ditulis langsung di layar; pakai `Warna`, `MaterialTheme.typography`, `Bentuk`.
-- Komponen baru padahal sudah ada di `:core:ui`.
+- Komponen baru padahal sudah ada di `ui/komponen`.
 
 ## Sebelum menyebut layar selesai
 

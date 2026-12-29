@@ -63,7 +63,12 @@ class BentrokTest {
 
     @Test
     fun istirahatTepatDelapanJamAman() {
-        assertTrue(deteksi(acara("malam", SENIN, "21:00", "23:00"), acara("pagi", SENIN.plusDays(1), "07:00", "08:00")).isEmpty())
+        assertTrue(
+            deteksi(
+                acara("malam", SENIN, "21:00", "23:00"),
+                acara("pagi", SENIN.plusDays(1), "07:00", "08:00"),
+            ).isEmpty(),
+        )
     }
 
     @Test

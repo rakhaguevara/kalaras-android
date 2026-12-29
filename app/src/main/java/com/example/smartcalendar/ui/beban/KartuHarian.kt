@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,49 +18,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.panjangLengkap
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.EngineConfig
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.hitungPoin
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.jamSatuDesimal
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.panjangLengkap
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
-internal fun KartuRincianHari(
-    hari: RincianSkor,
-    ui: BebanUiState,
-    onBukaRincian: () -> Unit,
-) {
+internal fun KartuRincianHari(hari: RincianSkor, ui: BebanUiState, onBukaRincian: () -> Unit) {
     val warna = hari.kategori.warna()
 
     KartuBeban {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    hari.tanggal.panjang(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                Text(
-                    "Rincian beban harian",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Warna.onSurfaceMuted,
-                )
-            }
-
-            ChipStatus(hari.skor, hari.kategori)
-        }
+        KepalaRincian(hari)
 
         Spacer(Modifier.height(8.dp))
 
@@ -73,49 +52,20 @@ internal fun KartuRincianHari(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "${formatJam(hari.totalJam)} / ${formatJam(ui.profil.kapasitasJam)} jam",
+                "${jamSatuDesimal(hari.totalJam)} / ${jamSatuDesimal(ui.profil.kapasitasJam)} jam",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
         }
 
-        LinearProgressIndicator(
-            progress = {
-                (hari.totalJam / ui.profil.kapasitasJam.coerceAtLeast(1.0))
-                    .toFloat()
-                    .coerceIn(0f, 1f)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(7.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            color = warna.aksen,
-            trackColor = Warna.surfaceAlt,
-        )
+        BilahJam(hari.totalJam, ui.profil.kapasitasJam, warna.aksen)
 
         HorizontalDivider(color = Warna.outline)
 
-        BarisInfo("Jam kegiatan", formatJam(hari.jamTerikat))
-        BarisInfo("Jam kerja tugas", formatJam(hari.jamTugas))
-        BarisInfo("Jam transit", formatJam(hari.jamTransit))
-
+        JamPerJenis(hari)
         HorizontalDivider(color = Warna.outline)
 
-        BarisInfo(
-            "Jeda antar-acara",
-            if (hari.j > 0) "Perlu perhatian" else "Cukup",
-        )
-
-        BarisInfo(
-            "Waktu istirahat",
-            if (hari.m > 0) "Terpotong" else "Terjaga",
-        )
-
-        BarisInfo(
-            "Tugas jatuh tempo",
-            if (hari.q > 0) "Ada tugas tanpa slot" else "Tidak ada masalah",
-        )
-
+        FaktorHari(hari)
         TextButton(
             onClick = onBukaRincian,
             modifier = Modifier.fillMaxWidth(),
@@ -126,10 +76,7 @@ internal fun KartuRincianHari(
 }
 
 @Composable
-internal fun KartuHariPerhatian(
-    hari: List<RincianSkor>,
-    onPilih: (LocalDate) -> Unit,
-) {
+internal fun KartuHariPerhatian(hari: List<RincianSkor>, onPilih: (LocalDate) -> Unit) {
     KartuBeban {
         Text(
             "Hari perlu perhatian",
@@ -167,10 +114,7 @@ internal fun KartuHariPerhatian(
 }
 
 @Composable
-internal fun SheetRincianBaru(
-    hari: RincianSkor,
-    ui: BebanUiState,
-) {
+internal fun SheetRincian(hari: RincianSkor, ui: BebanUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,25 +138,25 @@ internal fun SheetRincianBaru(
 
         HorizontalDivider(color = Warna.outline)
 
-        BarisFaktorBaru(
+        BarisFaktor(
             "R · Jam terisi",
-            "${formatJam(hari.totalJam)} dari ${formatJam(ui.profil.kapasitasJam)} jam kapasitas.",
+            "${jamSatuDesimal(hari.totalJam)} dari ${jamSatuDesimal(ui.profil.kapasitasJam)} jam kapasitas.",
             EngineConfig.BOBOT_R * hari.r,
         )
 
-        BarisFaktorBaru(
+        BarisFaktor(
             "J · Jeda kurang",
             "Mengukur jeda antarkegiatan yang lebih pendek dari batas minimum.",
             EngineConfig.BOBOT_J * hari.j,
         )
 
-        BarisFaktorBaru(
+        BarisFaktor(
             "M · Istirahat terpotong",
             "Mengukur waktu istirahat yang terganggu oleh kegiatan berikutnya.",
             EngineConfig.BOBOT_M * hari.m,
         )
 
-        BarisFaktorBaru(
+        BarisFaktor(
             "Q · Deadline tanpa slot",
             "Mengukur tugas dengan deadline dekat yang belum memiliki waktu kerja.",
             EngineConfig.BOBOT_Q * hari.q,
@@ -232,11 +176,7 @@ internal fun SheetRincianBaru(
 }
 
 @Composable
-internal fun BarisFaktorBaru(
-    judul: String,
-    isi: String,
-    kontribusi: Double,
-) {
+internal fun BarisFaktor(judul: String, isi: String, kontribusi: Double) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
@@ -261,4 +201,71 @@ internal fun BarisFaktorBaru(
             fontWeight = FontWeight.Bold,
         )
     }
+}
+
+@Composable
+private fun KepalaRincian(hari: RincianSkor) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                hari.tanggal.panjang(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+
+            Text(
+                "Rincian beban harian",
+                style = MaterialTheme.typography.bodySmall,
+                color = Warna.onSurfaceMuted,
+            )
+        }
+
+        ChipStatus(hari.skor, hari.kategori)
+    }
+}
+
+@Composable
+private fun BilahJam(terpakai: Double, kapasitas: Double, warna: Color) {
+    LinearProgressIndicator(
+        progress = {
+            (terpakai / kapasitas.coerceAtLeast(1.0))
+                .toFloat()
+                .coerceIn(0f, 1f)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(7.dp)
+            .clip(RoundedCornerShape(20.dp)),
+        color = warna,
+        trackColor = Warna.surfaceAlt,
+    )
+}
+
+@Composable
+private fun JamPerJenis(hari: RincianSkor) {
+    BarisLabelNilai("Jam kegiatan", jamSatuDesimal(hari.jamTerikat))
+    BarisLabelNilai("Jam kerja tugas", jamSatuDesimal(hari.jamTugas))
+    BarisLabelNilai("Jam transit", jamSatuDesimal(hari.jamTransit))
+}
+
+/** The score factors other than hours, in words. */
+@Composable
+private fun FaktorHari(hari: RincianSkor) {
+    BarisLabelNilai(
+        "Jeda antar-acara",
+        if (hari.j > 0) "Perlu perhatian" else "Cukup",
+    )
+
+    BarisLabelNilai(
+        "Waktu istirahat",
+        if (hari.m > 0) "Terpotong" else "Terjaga",
+    )
+
+    BarisLabelNilai(
+        "Tugas jatuh tempo",
+        if (hari.q > 0) "Ada tugas tanpa slot" else "Tidak ada masalah",
+    )
 }

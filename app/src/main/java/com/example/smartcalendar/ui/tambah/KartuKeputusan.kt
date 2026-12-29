@@ -1,5 +1,5 @@
 
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.ikon
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.status
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.SlotAlternatif
+import com.example.smartcalendar.ui.komponen.ikon
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.status
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 
 @Composable
 internal fun KartuKeputusan(
@@ -35,7 +35,6 @@ internal fun KartuKeputusan(
 ) {
     val zona = ui.zona
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-
         // Label simulasi
         Text(
             "Simulasi draf · kalender asli belum berubah",

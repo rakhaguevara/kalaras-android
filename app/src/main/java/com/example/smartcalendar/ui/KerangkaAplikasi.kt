@@ -1,4 +1,4 @@
-package com.example.smartcalendar.navigasi
+package com.example.smartcalendar.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,28 +43,32 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.angkaJam
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.feature.beban.BebanRoute
-import com.example.smartcalendar.feature.kalender.KalenderRoute
-import com.example.smartcalendar.feature.profil.ProfilRoute
-import com.example.smartcalendar.feature.tambah.TambahRoute
-import com.example.smartcalendar.feature.tugas.BacaDokumenRoute
-import com.example.smartcalendar.feature.tugas.PecahRoute
-import com.example.smartcalendar.feature.tugas.TugasRoute
-import com.example.smartcalendar.kerangka.KerangkaEvent
-import com.example.smartcalendar.kerangka.KerangkaViewModel
+import com.example.smartcalendar.ui.beban.BebanRoute
+import com.example.smartcalendar.ui.kalender.KalenderRoute
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.profil.ProfilRoute
+import com.example.smartcalendar.ui.tambah.TambahRoute
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.tugas.BacaDokumenRoute
+import com.example.smartcalendar.ui.tugas.PecahRoute
+import com.example.smartcalendar.ui.tugas.TugasRoute
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable object RuteKalender
+
 @Serializable object RuteBeban
+
 @Serializable object RuteTugas
+
 @Serializable object RuteProfil
+
 @Serializable object RuteTambah
+
 @Serializable data class RutePecah(val tugasId: String)
+
 @Serializable object RuteBacaDokumen
 
 private data class Tujuan(val rute: Any, val kelas: KClass<*>, val label: String, val ikon: ImageVector)
@@ -81,16 +86,19 @@ fun KerangkaAplikasi(vm: KerangkaViewModel = koinViewModel()) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.pesan) {
-        state.pesan?.let { snackbar.showSnackbar(it); vm.onEvent(KerangkaEvent.PesanDitampilkan) }
+        state.pesan?.let {
+            snackbar.showSnackbar(it)
+            vm.onEvent(KerangkaEvent.PesanDitampilkan)
+        }
     }
     // Only pop a flow screen: a double tap must not pop the tab underneath and leave a blank screen.
-    val selesai: (String?) -> Unit = { p ->
+    val selesai: (String?) -> Unit = { pesan ->
         if (TUJUAN.none { nav.currentDestination?.hasRoute(it.kelas) == true }) nav.popBackStack()
-        if (p != null) vm.onEvent(KerangkaEvent.TampilkanPesan(p))
+        if (pesan != null) vm.onEvent(KerangkaEvent.TampilkanPesan(pesan))
     }
 
     val entri by nav.currentBackStackEntryAsState()
-    val tujuanAktif = TUJUAN.firstOrNull { t -> entri?.destination?.hasRoute(t.kelas) == true }
+    val tujuanAktif = TUJUAN.firstOrNull { tujuan -> entri?.destination?.hasRoute(tujuan.kelas) == true }
 
     Scaffold(
         containerColor = Warna.background,
@@ -114,11 +122,9 @@ fun KerangkaAplikasi(vm: KerangkaViewModel = koinViewModel()) {
         ) {
             composable<RuteKalender> {
                 val pemilihDokumen = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.OpenDocument()
-                ) { uri ->
-                    if (uri != null) {
-                        // File berhasil dipilih.
-                    }
+                    contract = ActivityResultContracts.OpenDocument(),
+                ) {
+                    // Demo: the chosen file is ignored.
                 }
                 KalenderRoute(
                     onAnalisis = {
@@ -141,7 +147,9 @@ fun KerangkaAplikasi(vm: KerangkaViewModel = koinViewModel()) {
             }
             composable<RuteProfil> { ProfilRoute() }
             composable<RuteTambah> { TambahRoute(onSelesai = selesai) }
-            composable<RutePecah> { e -> PecahRoute(tugasId = e.toRoute<RutePecah>().tugasId, onSelesai = selesai) }
+            composable<RutePecah> { entriRute ->
+                PecahRoute(tugasId = entriRute.toRoute<RutePecah>().tugasId, onSelesai = selesai)
+            }
             composable<RuteBacaDokumen> { BacaDokumenRoute(onSelesai = selesai) }
         }
     }
@@ -166,7 +174,7 @@ private fun BilahAtas(kapasitasJam: Double) {
         Box(
             Modifier
                 .size(42.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(Warna.primary),
             contentAlignment = Alignment.Center,
         ) {
@@ -201,13 +209,8 @@ private fun BilahAtas(kapasitasJam: Double) {
     }
 }
 
-
 @Composable
-private fun BilahBawah(
-    nav: NavHostController,
-    aktif: Tujuan,
-    onTambah: () -> Unit,
-) {
+private fun BilahBawah(nav: NavHostController, aktif: Tujuan, onTambah: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -229,59 +232,72 @@ private fun BilahBawah(
             TUJUAN.forEach { tujuan ->
                 val dipilih = tujuan == aktif
 
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(
-                            if (dipilih) Warna.primaryContainer
-                            else Color.Transparent,
-                        )
-                        .clickable { nav.bukaTab(tujuan.rute) }
-                        .padding(
-                            horizontal = if (dipilih) 16.dp else 13.dp,
-                            vertical = 12.dp,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = tujuan.ikon,
-                        contentDescription = tujuan.label,
-                        modifier = Modifier.size(22.dp),
-                        tint = if (dipilih) {
-                            Warna.onPrimaryContainer
-                        } else {
-                            Warna.onSurfaceMuted
-                        },
-                    )
-
-                    if (dipilih) {
-                        Text(
-                            text = tujuan.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Warna.onPrimaryContainer,
-                        )
-                    }
-                }
+                ItemTab(tujuan, dipilih = tujuan == aktif, onClick = { nav.bukaTab(tujuan.rute) })
             }
         }
 
         Spacer(Modifier.width(12.dp))
 
-        Box(
-            modifier = Modifier
-                .size(62.dp)
-                .clip(CircleShape)
-                .background(Warna.primary)
-                .clickable(onClick = onTambah),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Ikon.Tambah,
-                contentDescription = "Tambah atau cek kegiatan",
-                tint = Warna.onPrimary,
-                modifier = Modifier.size(28.dp),
+        TombolTambahBulat(onTambah)
+    }
+}
+
+@Composable
+private fun ItemTab(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(
+                if (dipilih) {
+                    Warna.primaryContainer
+                } else {
+                    Color.Transparent
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(
+                horizontal = if (dipilih) 16.dp else 13.dp,
+                vertical = 12.dp,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = tujuan.ikon,
+            contentDescription = tujuan.label,
+            modifier = Modifier.size(22.dp),
+            tint = if (dipilih) {
+                Warna.onPrimaryContainer
+            } else {
+                Warna.onSurfaceMuted
+            },
+        )
+
+        if (dipilih) {
+            Text(
+                text = tujuan.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = Warna.onPrimaryContainer,
             )
         }
+    }
+}
+
+@Composable
+private fun TombolTambahBulat(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(62.dp)
+            .clip(CircleShape)
+            .background(Warna.primary)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Ikon.Tambah,
+            contentDescription = "Tambah atau cek kegiatan",
+            tint = Warna.onPrimary,
+            modifier = Modifier.size(28.dp),
+        )
     }
 }

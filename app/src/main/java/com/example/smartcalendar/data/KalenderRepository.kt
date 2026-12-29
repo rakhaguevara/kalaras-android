@@ -1,4 +1,4 @@
-package com.example.smartcalendar.domain
+package com.example.smartcalendar.data
 
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Kalender

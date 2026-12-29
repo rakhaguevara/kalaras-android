@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.testing
+package com.example.smartcalendar.testing
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

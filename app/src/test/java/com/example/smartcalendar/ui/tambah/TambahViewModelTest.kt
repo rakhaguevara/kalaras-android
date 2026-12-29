@@ -1,7 +1,7 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
-import com.example.smartcalendar.core.testing.AturanDispatcherUtama
-import com.example.smartcalendar.core.testing.LingkunganDemo
+import com.example.smartcalendar.testing.AturanDispatcherUtama
+import com.example.smartcalendar.testing.LingkunganDemo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertNotNull

@@ -1,5 +1,6 @@
 package com.example.smartcalendar.data.demo
 
+import com.example.smartcalendar.data.Persona
 import com.example.smartcalendar.data.ai.BreakdownResponse
 import com.example.smartcalendar.data.ai.ExtractEventResponse
 import com.example.smartcalendar.data.ai.HasilValidasi
@@ -9,7 +10,6 @@ import com.example.smartcalendar.data.ai.keAcara
 import com.example.smartcalendar.data.ai.validasiBreakdown
 import com.example.smartcalendar.data.ai.validasiExtractEvent
 import com.example.smartcalendar.data.ai.validasiReadDocument
-import com.example.smartcalendar.domain.Persona
 import com.example.smartcalendar.engine.HasilPenyusunan
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.Keputusan
@@ -74,7 +74,8 @@ class DataDemoTest {
     fun pecahEsaiMuatSebelumTenggat() {
         val s = DataDemo.skenario(Persona.AKTIVIS, senin, zona)
         val esai = s.kalender.tugas.single { it.id == "a-esai" }
-        val r = validasiBreakdown(JsonAi.decodeFromString(BreakdownResponse.serializer(), ai.pecahKegiatan(esai.judul)!!))
+        val r =
+            validasiBreakdown(JsonAi.decodeFromString(BreakdownResponse.serializer(), ai.pecahKegiatan(esai.judul)!!))
         val langkah = (r as HasilValidasi.Sah).nilai.mapIndexed { i, l -> l.keLangkah("l$i") }
         val hasil = susunJadwal(s.kalender, langkah, esai.deadline, profil, sekarang, esai.id)
         assertTrue(hasil is HasilPenyusunan.Rencana)

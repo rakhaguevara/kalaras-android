@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -65,39 +65,7 @@ internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
         )
 
         when (ui.tab) {
-            TabBeban.MINGGU -> {
-                KartuSkorPekan(ui)
-
-                KartuPetaMingguan(
-                    ui = ui,
-                    tanggalDipilih = ui.tanggalDipilih,
-                    onPilihHari = { onEvent(BebanEvent.PilihHari(it)) },
-                    onMingguSebelumnya = { onEvent(BebanEvent.GeserMinggu(-1)) },
-                    onMingguBerikutnya = { onEvent(BebanEvent.GeserMinggu(1)) },
-                )
-
-                ui.hariDipilih?.let { hari ->
-                    KartuRincianHari(
-                        hari = hari,
-                        ui = ui,
-                        onBukaRincian = { onEvent(BebanEvent.BukaRincian(hari.tanggal)) },
-                    )
-                }
-
-                if (ui.hariPerhatian.isNotEmpty()) {
-                    KartuHariPerhatian(
-                        hari = ui.hariPerhatian,
-                        onPilih = { onEvent(BebanEvent.PilihHari(it)) },
-                    )
-                }
-
-                KartuCheckinBaru(
-                    ui = ui,
-                    onCheckin = { onEvent(BebanEvent.Checkin(it)) },
-                )
-
-                KartuProfilKomitmen()
-            }
+            TabBeban.MINGGU -> IsiMinggu(ui, onEvent)
 
             TabBeban.SEMESTER -> {
                 KartuPetaSemester()
@@ -109,27 +77,11 @@ internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
         }
     }
 
-    ui.hariRincian?.let { hari ->
-        ModalBottomSheet(
-            onDismissRequest = { onEvent(BebanEvent.TutupRincian) },
-            sheetState = rememberModalBottomSheetState(
-                skipPartiallyExpanded = true
-            ),
-            containerColor = Warna.surface,
-        ) {
-            SheetRincianBaru(
-                hari = hari,
-                ui = ui,
-            )
-        }
-    }
+    LembarRincian(ui, onEvent)
 }
 
 @Composable
-internal fun TabBebanSelector(
-    tab: TabBeban,
-    onPilih: (TabBeban) -> Unit,
-) {
+internal fun TabBebanSelector(tab: TabBeban, onPilih: (TabBeban) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,7 +103,7 @@ internal fun TabBebanSelector(
                     .weight(1f)
                     .clip(RoundedCornerShape(24.dp))
                     .background(
-                        if (aktif) Warna.surface else Color.Transparent
+                        if (aktif) Warna.surface else Color.Transparent,
                     )
                     .clickable { onPilih(item) }
                     .padding(vertical = 11.dp),
@@ -166,4 +118,58 @@ internal fun TabBebanSelector(
             )
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LembarRincian(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
+    ui.hariRincian?.let { hari ->
+        ModalBottomSheet(
+            onDismissRequest = { onEvent(BebanEvent.TutupRincian) },
+            sheetState = rememberModalBottomSheetState(
+                skipPartiallyExpanded = true,
+            ),
+            containerColor = Warna.surface,
+        ) {
+            SheetRincian(
+                hari = hari,
+                ui = ui,
+            )
+        }
+    }
+}
+
+@Composable
+private fun IsiMinggu(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
+    KartuSkorPekan(ui)
+
+    KartuPetaMingguan(
+        ui = ui,
+        tanggalDipilih = ui.tanggalDipilih,
+        onPilihHari = { onEvent(BebanEvent.PilihHari(it)) },
+        onMingguSebelumnya = { onEvent(BebanEvent.GeserMinggu(-1)) },
+        onMingguBerikutnya = { onEvent(BebanEvent.GeserMinggu(1)) },
+    )
+
+    ui.hariDipilih?.let { hari ->
+        KartuRincianHari(
+            hari = hari,
+            ui = ui,
+            onBukaRincian = { onEvent(BebanEvent.BukaRincian(hari.tanggal)) },
+        )
+    }
+
+    if (ui.hariPerhatian.isNotEmpty()) {
+        KartuHariPerhatian(
+            hari = ui.hariPerhatian,
+            onPilih = { onEvent(BebanEvent.PilihHari(it)) },
+        )
+    }
+
+    KartuCheckin(
+        ui = ui,
+        onCheckin = { onEvent(BebanEvent.Checkin(it)) },
+    )
+
+    KartuProfilKomitmen()
 }

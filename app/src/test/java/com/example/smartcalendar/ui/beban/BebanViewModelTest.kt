@@ -1,7 +1,7 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
-import com.example.smartcalendar.core.testing.AturanDispatcherUtama
-import com.example.smartcalendar.core.testing.LingkunganDemo
+import com.example.smartcalendar.testing.AturanDispatcherUtama
+import com.example.smartcalendar.testing.LingkunganDemo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

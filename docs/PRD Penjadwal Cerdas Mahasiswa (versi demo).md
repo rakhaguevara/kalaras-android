@@ -482,24 +482,22 @@ Microservices, database vektor, fine-tuning atau model machine learning sendiri,
 
 Bagian ini hanya berlaku untuk aplikasi Android (tugas akhir). Rinciannya ada di PTD-Mobile bagian 4; struktur versi PWA diatur di PTD-PWA.
 
-Kode dipecah menjadi modul agar tiap bagian produk bisa dikerjakan, diuji, dan dilacak galatnya sendiri-sendiri. Tiap layar memakai pola MVVM satu arah: layar mengirim aksi pengguna, ViewModel mengolahnya, lalu layar menggambar hasilnya.
+Kode sengaja dibuat ringkas agar mudah dibaca: dua modul, dengan pola MVVM satu arah. Layar mengirim aksi pengguna, ViewModel mengolahnya, lalu layar menggambar hasilnya.
 
-| Bagian produk | Modul |
+| Bagian produk | Lokasi |
 | --- | --- |
-| Kalender, detail acara, impor jadwal | `feature/kalender` |
-| Skor beban, rincian rumus, check-in | `feature/beban` |
-| Input kegiatan, simulasi, kartu keputusan | `feature/tambah` |
-| Tugas, pemecahan kegiatan, baca poster | `feature/tugas` |
-| Profil kapasitas | `feature/profil` |
-| Perhitungan bentrok, skor, poin, penyusunan jadwal | `engine` |
-| Akses data dan AI (antarmuka, lalu implementasi) | `domain`, `data` |
-| Tema, komponen bersama, dasar MVVM, alat uji | `core/ui`, `core/mvvm`, `core/testing` |
-| Navigasi dan perakitan aplikasi | `app` |
+| Perhitungan bentrok, skor, poin, penyusunan jadwal | modul `engine` |
+| Kalender, detail acara, impor jadwal | `app`, `ui/kalender` |
+| Skor beban, rincian rumus, check-in | `app`, `ui/beban` |
+| Input kegiatan, simulasi, kartu keputusan | `app`, `ui/tambah` |
+| Tugas, pemecahan kegiatan, baca poster | `app`, `ui/tugas` |
+| Profil kapasitas | `app`, `ui/profil` |
+| Akses data dan AI (antarmuka dan implementasi) | `app`, `data` |
 
 Ketentuan yang menjaga prinsip produk:
 
-- Perhitungan hanya ada di `engine`, terpisah dari tampilan dan dari AI.
-- Modul fitur tidak bergantung pada fitur lain dan hanya mengenal antarmuka data, sehingga data demo bisa diganti layanan nyata tanpa mengubah layar.
+- Perhitungan hanya ada di modul `engine`, terpisah dari tampilan dan dari AI.
+- Layar hanya mengenal antarmuka data, sehingga data demo bisa diganti layanan nyata tanpa mengubah layar.
 
 Keadaan per 29 Desember 2026: aplikasi Android berjalan dengan data demo dan respons AI tersimpan; login, penyimpanan akun, dan panggilan AI nyata belum dipasang.
 
@@ -595,3 +593,4 @@ Hal berikut belum diputuskan dan perlu dijawab sebelum pengerjaan Tahap 1 pada v
 | 30 November 2026 | Versi final: cakupan dipisah per produk (PWA dan Android), bagian teknologi dipindah ke PTD, label kategori beban menjadi ringan, padat, dan overload, tanggal Hackvidia dan risiko aturan ditambahkan, keputusan yang sudah ditetapkan dipisah dari pertanyaan terbuka. |
 | 6 Desember 2026 | F10 naik ke Must Tahap 1; F16 (baca poster dan guidebook) dan F17 (poin overwhelmed, check-in, nasihat) ditambahkan; aturan penyusunan jadwal dan rumus poin ditambahkan pada Logika inti; model data, risiko, dan metrik disesuaikan; nama produk Kalaras dicatat. |
 | 29 Desember 2026 | Bagian Struktur kode (versi Android) ditambahkan: pembagian modul dan pola MVVM; rincian teknis di PTD-Mobile bagian 4. |
+| 29 Desember 2026 | Struktur kode Android diringkas dari sebelas modul menjadi dua (`app` dan `engine`); pola MVVM tetap. |

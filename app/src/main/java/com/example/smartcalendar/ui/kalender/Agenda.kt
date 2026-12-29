@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,20 +27,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.ChipBeban
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.angkaJam
-import com.example.smartcalendar.core.ui.komponen.jamTeks
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.ChipBeban
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.komponen.jamTeks
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -50,7 +51,7 @@ internal fun AgendaHari(
     rincian: RincianSkor?,
     acara: List<Acara>,
     zona: ZoneId,
-    sekarang: java.time.Instant,
+    sekarang: Instant,
     hariIni: Boolean,
     bentrokPer: Map<String, List<Bentrok>>,
     filter: Filter,
@@ -79,8 +80,8 @@ internal fun AgendaHari(
 
                 Text(
                     "Terisi ${angkaJam(rincian.totalJam)} jam · " +
-                            "sisa ${angkaJam(kapasitasSisa)} jam dari " +
-                            "${angkaJam(kapasitasJam)} jam",
+                        "sisa ${angkaJam(kapasitasSisa)} jam dari " +
+                        "${angkaJam(kapasitasJam)} jam",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Warna.onSurfaceMuted,
                 )
@@ -114,7 +115,7 @@ internal fun AgendaHari(
 internal fun DaftarTimeline(
     acara: List<Acara>,
     zona: ZoneId,
-    sekarang: java.time.Instant,
+    sekarang: Instant,
     hariIni: Boolean,
     bentrokPer: Map<String, List<Bentrok>>,
     tampilkanJeda: Boolean,
@@ -147,8 +148,8 @@ internal fun DaftarTimeline(
             if (jedaMenit > 0) {
                 val kurang = bentrokPer[kegiatan.id].orEmpty().any {
                     it is Bentrok.JedaKurang &&
-                            it.sebelum.id == kegiatan.id &&
-                            it.sesudah.id == berikutnya.id
+                        it.sebelum.id == kegiatan.id &&
+                        it.sesudah.id == berikutnya.id
                 }
 
                 TeksJeda(jedaMenit, kurang)
@@ -158,12 +159,7 @@ internal fun DaftarTimeline(
 }
 
 @Composable
-internal fun BarisTimeline(
-    acara: Acara,
-    zona: ZoneId,
-    bentrok: Boolean,
-    onClick: () -> Unit,
-) {
+internal fun BarisTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onClick: () -> Unit) {
     val warnaKategori = acara.kategori.warna()
 
     Row(
@@ -171,95 +167,14 @@ internal fun BarisTimeline(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(
-            Modifier.width(58.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Text(
-                acara.mulai.jamTeks(zona),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
-            )
+        KolomJam(acara, zona)
 
-            Spacer(Modifier.height(32.dp))
-
-            Text(
-                acara.selesai.jamTeks(zona),
-                style = MaterialTheme.typography.bodySmall,
-                color = Warna.onSurfaceMuted,
-            )
-        }
-
-        KartuPermukaan(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (bentrok) {
-                        Modifier.border(
-                            1.5.dp,
-                            Warna.alert,
-                            Bentuk.lg,
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
-                .clickable(onClick = onClick),
-            padding = 14.dp,
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Text(
-                        acara.judul,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-
-                    Text(
-                        acara.kategori.label,
-                        modifier = Modifier
-                            .clip(Bentuk.pil)
-                            .background(warnaKategori.isi)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = warnaKategori.garis,
-                    )
-                }
-
-                acara.lokasi?.let { lokasi ->
-                    Text(
-                        "⌖  ${labelLokasi(lokasi)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Warna.onSurfaceMuted,
-                    )
-                }
-
-                if (bentrok) {
-                    Text(
-                        "⚠  Ada bentrok atau jeda yang perlu diperiksa",
-                        modifier = Modifier
-                            .clip(Bentuk.md)
-                            .background(Warna.cautionContainer)
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Warna.onCautionContainer,
-                    )
-                }
-            }
-        }
+        KartuAcaraTimeline(acara, bentrok, onClick, Modifier.weight(1f))
     }
 }
 
 @Composable
-internal fun TeksJeda(
-    menit: Long,
-    kurang: Boolean,
-) {
+internal fun TeksJeda(menit: Long, kurang: Boolean) {
     val nilai = if (kurang) "kurang" else "cukup"
 
     val teks = if (menit >= 60) {
@@ -297,9 +212,7 @@ internal fun TeksJeda(
 }
 
 @Composable
-internal fun GarisSekarang(
-    jam: String,
-) {
+internal fun GarisSekarang(jam: String) {
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -324,10 +237,7 @@ internal fun GarisSekarang(
 }
 
 @Composable
-internal fun TeksKosong(
-    filter: Filter,
-    tidakAdaAcaraMingguIni: Boolean,
-) {
+internal fun TeksKosong(filter: Filter, tidakAdaAcaraMingguIni: Boolean) {
     val teks = when (filter) {
         Filter.SEMUA -> {
             if (tidakAdaAcaraMingguIni) {
@@ -338,7 +248,9 @@ internal fun TeksKosong(
         }
 
         Filter.BENTROK -> "Tidak ada bentrok di hari ini."
+
         Filter.PADAT -> "Tidak ada acara pada hari yang padat."
+
         Filter.DRAF -> "Tidak ada draf di hari ini."
     }
 
@@ -350,12 +262,7 @@ internal fun TeksKosong(
 }
 
 @Composable
-internal fun KartuAcaraMinggu(
-    acara: Acara,
-    zona: ZoneId,
-    bentrok: Boolean,
-    onClick: () -> Unit,
-) {
+internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onClick: () -> Unit) {
     val warnaKategori = acara.kategori.warna()
 
     Row(
@@ -419,12 +326,16 @@ internal fun KartuAcaraMinggu(
             tint = Warna.onSurfaceMuted,
             modifier = Modifier.size(28.dp),
         )
-
     }
 }
 
 @Composable
-internal fun KartuAgendaMinggu(ui: KalenderUiState, tanggal: LocalDate, acaraHari: List<Acara>, onEvent: (KalenderEvent) -> Unit) {
+internal fun KartuAgendaMinggu(
+    ui: KalenderUiState,
+    tanggal: LocalDate,
+    acaraHari: List<Acara>,
+    onEvent: (KalenderEvent) -> Unit,
+) {
     KartuPermukaan(
         modifier = Modifier
             .fillMaxWidth()
@@ -439,7 +350,7 @@ internal fun KartuAgendaMinggu(ui: KalenderUiState, tanggal: LocalDate, acaraHar
             ) {
                 Text(
                     tanggal.panjang() +
-                            if (tanggal == ui.hariIni) " · Hari ini" else "",
+                        if (tanggal == ui.hariIni) " · Hari ini" else "",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -465,6 +376,94 @@ internal fun KartuAgendaMinggu(ui: KalenderUiState, tanggal: LocalDate, acaraHar
                         onClick = { onEvent(KalenderEvent.BukaDetail(acara)) },
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KolomJam(acara: Acara, zona: ZoneId) {
+    Column(
+        Modifier.width(58.dp),
+        horizontalAlignment = Alignment.End,
+    ) {
+        Text(
+            acara.mulai.jamTeks(zona),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+        )
+
+        Spacer(Modifier.height(32.dp))
+
+        Text(
+            acara.selesai.jamTeks(zona),
+            style = MaterialTheme.typography.bodySmall,
+            color = Warna.onSurfaceMuted,
+        )
+    }
+}
+
+@Composable
+private fun KartuAcaraTimeline(acara: Acara, bentrok: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val warnaKategori = acara.kategori.warna()
+    KartuPermukaan(
+        modifier = modifier
+            .then(
+                if (bentrok) {
+                    Modifier.border(
+                        1.5.dp,
+                        Warna.alert,
+                        Bentuk.lg,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(onClick = onClick),
+        padding = 14.dp,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    acara.judul,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+
+                Text(
+                    acara.kategori.label,
+                    modifier = Modifier
+                        .clip(Bentuk.pil)
+                        .background(warnaKategori.isi)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = warnaKategori.garis,
+                )
+            }
+
+            acara.lokasi?.let { lokasi ->
+                Text(
+                    "⌖  ${labelLokasi(lokasi)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Warna.onSurfaceMuted,
+                )
+            }
+
+            if (bentrok) {
+                Text(
+                    "⚠  Ada bentrok atau jeda yang perlu diperiksa",
+                    modifier = Modifier
+                        .clip(Bentuk.md)
+                        .background(Warna.cautionContainer)
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warna.onCautionContainer,
+                )
             }
         }
     }

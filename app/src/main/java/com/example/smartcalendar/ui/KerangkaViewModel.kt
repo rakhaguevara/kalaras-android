@@ -1,8 +1,8 @@
-package com.example.smartcalendar.kerangka
+package com.example.smartcalendar.ui
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.KalenderRepository
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.mvvm.BaseViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -15,11 +15,14 @@ sealed interface KerangkaEvent {
     data object PesanDitampilkan : KerangkaEvent
 }
 
-class KerangkaViewModel(repo: KalenderRepository) : BaseViewModel<KerangkaUiState, KerangkaEvent, Nothing>(
-    KerangkaUiState(repo.keadaan.value.profil.kapasitasJam),
-) {
+class KerangkaViewModel(repo: KalenderRepository) :
+    BaseViewModel<KerangkaUiState, KerangkaEvent, Nothing>(
+        KerangkaUiState(repo.keadaan.value.profil.kapasitasJam),
+    ) {
     init {
-        repo.keadaan.onEach { k -> ubah { it.copy(kapasitasJam = k.profil.kapasitasJam) } }.launchIn(viewModelScope)
+        repo.keadaan.onEach { keadaan ->
+            ubah { it.copy(kapasitasJam = keadaan.profil.kapasitasJam) }
+        }.launchIn(viewModelScope)
     }
 
     override fun tangani(event: KerangkaEvent) = when (event) {

@@ -15,12 +15,7 @@ sealed interface Bentrok {
     fun melibatkan(id: String): Boolean = acara.any { it.id == id }
 
     /** Two acara overlap in time. */
-    data class Keras(
-        val a: Acara,
-        val b: Acara,
-        override val tanggal: LocalDate,
-        val irisan: Duration,
-    ) : Bentrok {
+    data class Keras(val a: Acara, val b: Acara, override val tanggal: LocalDate, val irisan: Duration) : Bentrok {
         override val acara get() = listOf(a, b)
     }
 
@@ -63,9 +58,9 @@ internal fun pasanganBerurutan(acara: List<Acara>, profil: ProfilKapasitas): Lis
         val hasil = mutableListOf<Pair<Acara, Acara>>()
         var prev: Acara? = null
         for (b in urut) {
-            val p = prev
-            if (p != null && !b.mulai.isBefore(p.selesai)) hasil += p to b
-            if (p == null || b.selesai.isAfter(p.selesai)) prev = b
+            val sebelumnya = prev
+            if (sebelumnya != null && !b.mulai.isBefore(sebelumnya.selesai)) hasil += sebelumnya to b
+            if (sebelumnya == null || b.selesai.isAfter(sebelumnya.selesai)) prev = b
         }
         hasil
     }

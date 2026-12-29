@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,18 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.core.mvvm.KumpulkanEfek
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KerangkaAi
-import com.example.smartcalendar.core.ui.komponen.Memuat
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KerangkaAi
+import com.example.smartcalendar.ui.komponen.Memuat
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun TambahRoute(
-    onSelesai: (String?) -> Unit,
-) {
+fun TambahRoute(onSelesai: (String?) -> Unit) {
     val vm: TambahViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
     KumpulkanEfek(vm.efek) { efek ->
@@ -83,12 +82,11 @@ internal fun TambahScreen(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
                         RoundedCornerShape(
                             topStart = 28.dp,
                             topEnd = 28.dp,
-                        )
+                        ),
                     )
                     .background(Warna.surface)
                     .imePadding(),
             ) {
-
                 PeganganDialog(Modifier.align(Alignment.CenterHorizontally))
 
                 KepalaTambah(kembali)
@@ -112,43 +110,7 @@ internal fun TambahScreen(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
                         ),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    when (ui.tahap) {
-
-                        // Tahap menulis
-                        Tahap.TULIS -> TahapTulis(ui, onEvent)
-
-                        // Tahap membaca kalimat oleh AI
-                        Tahap.MEMBACA -> {
-                            Text(
-                                text = "Sedang membaca kalimat…",
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-
-                            KerangkaAi()
-                        }
-
-                        // Tahap pemeriksaan draf
-                        Tahap.PERIKSA -> TahapPeriksa(ui, onEvent)
-
-                        // Tahap menghitung dampak
-                        Tahap.MENGHITUNG -> {
-                            Memuat(
-                                "Menghitung bentrok dan skor beban…"
-                            )
-                        }
-
-                        // Tahap menampilkan keputusan
-                        Tahap.KEPUTUSAN -> {
-                            ui.hasil?.let { hasil ->
-                                KartuKeputusan(
-                                    ui,
-                                    hasil,
-                                    { onEvent(TambahEvent.PakaiSlot(it)) },
-                                    { onEvent(TambahEvent.BeriKoreksi(it)) },
-                                )
-                            }
-                        }
-                    }
+                    IsiTahap(ui, onEvent)
                 }
 
                 TombolTahap(ui, onEvent)
@@ -168,7 +130,7 @@ private fun PeganganDialog(modifier: Modifier = Modifier) {
             )
             .clip(CircleShape)
             .background(
-                Warna.outlineStrong.copy(alpha = 0.35f)
+                Warna.outlineStrong.copy(alpha = 0.35f),
             ),
     )
 }
@@ -229,7 +191,7 @@ private fun TabPilihanInput(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
                             Warna.surface
                         } else {
                             Color.Transparent
-                        }
+                        },
                     )
                     .clickable { onEvent(TambahEvent.PilihTab(tab)) }
                     .padding(
@@ -244,6 +206,46 @@ private fun TabPilihanInput(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
                     Warna.onSurfaceMuted
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.IsiTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
+    when (ui.tahap) {
+        // Tahap menulis
+        Tahap.TULIS -> TahapTulis(ui, onEvent)
+
+        // Tahap membaca kalimat oleh AI
+        Tahap.MEMBACA -> {
+            Text(
+                text = "Sedang membaca kalimat…",
+                style = MaterialTheme.typography.titleMedium,
+            )
+
+            KerangkaAi()
+        }
+
+        // Tahap pemeriksaan draf
+        Tahap.PERIKSA -> TahapPeriksa(ui, onEvent)
+
+        // Tahap menghitung dampak
+        Tahap.MENGHITUNG -> {
+            Memuat(
+                "Menghitung bentrok dan skor beban…",
+            )
+        }
+
+        // Tahap menampilkan keputusan
+        Tahap.KEPUTUSAN -> {
+            ui.hasil?.let { hasil ->
+                KartuKeputusan(
+                    ui,
+                    hasil,
+                    { onEvent(TambahEvent.PakaiSlot(it)) },
+                    { onEvent(TambahEvent.BeriKoreksi(it)) },
+                )
+            }
         }
     }
 }

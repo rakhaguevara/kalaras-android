@@ -10,7 +10,8 @@ Aplikasi Android native untuk Kalaras (Penjadwal Cerdas Mahasiswa). Acuan di `do
 Proyek ini **tidak boleh** dipakai untuk Hacking Day Hackvidia (versi lomba adalah PWA terpisah).
 
 ## Aturan
-- Struktur modul dan arah dependensi ada di `docs/ARSITEKTUR.md`: fitur tidak boleh bergantung pada fitur lain atau pada `:data`.
+- Hanya dua modul: `:app` dan `:engine`; jangan menambah modul tanpa diminta. Susunan paket dan pola MVVM ada di `docs/ARSITEKTUR.md`.
+- Gaya kode: `.editorconfig` (ktlint, baris maksimal 120). Nama bermakna (bukan satu huruf, kecuali notasi rumus PRD seperti R, J, M, Q); satu composable satu tugas.
 - `:engine` adalah Kotlin murni: tidak boleh mengimpor Android, Compose, atau supabase-kt. Semua angka yang bisa dikalibrasi ada di `EngineConfig.kt`.
 - Mesin aturan menghitung (bentrok, skor, poin, penempatan jadwal); LLM hanya mengekstrak dan menjelaskan. Hasil AI berstatus draf sampai dikonfirmasi pengguna.
 - Versi dependensi hanya di `gradle/libs.versions.toml`; cek repositori Maven, jangan menulis versi dari ingatan.

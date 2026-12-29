@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.HasilSimulasi
@@ -51,9 +51,9 @@ internal data class TambahUiState(
 
     /** Each form on the next date of each chosen weekday, for the preview cards. */
     val sesiPratinjau: List<Pair<FormDraf, LocalDate>>
-        get() = form.flatMap { f ->
-            val tanggal = f.hari.sortedBy { it.value }.map { tanggalBerikut(hariIni, it) }
-            (tanggal.ifEmpty { listOf(hariIni) }).map { f to it }
+        get() = form.flatMap { draf ->
+            val tanggal = draf.hari.sortedBy { it.value }.map { tanggalBerikut(hariIni, it) }
+            (tanggal.ifEmpty { listOf(hariIni) }).map { draf to it }
         }
 }
 
@@ -64,6 +64,7 @@ internal sealed interface TambahEvent {
     data object Ekstrak : TambahEvent
     data object IsiManual : TambahEvent
     data object KembaliKeTulis : TambahEvent
+
     /** System back, close button, or tap outside: one step back, or close. */
     data object Kembali : TambahEvent
     data object Batal : TambahEvent

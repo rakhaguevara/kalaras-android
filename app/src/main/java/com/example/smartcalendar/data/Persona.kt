@@ -1,4 +1,4 @@
-package com.example.smartcalendar.domain
+package com.example.smartcalendar.data
 
 /** The three demo personas from PTD-Mobile 7.2. Names are fictional. */
 enum class Persona(val label: String, val nama: String, val deskripsi: String) {

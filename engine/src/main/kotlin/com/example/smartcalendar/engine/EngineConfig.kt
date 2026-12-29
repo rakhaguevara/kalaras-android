@@ -16,6 +16,7 @@ object EngineConfig {
     const val KAPASITAS_JAM_BAKU = 8.0
     val JEDA_MIN_BAKU: Duration = Duration.ofMinutes(30)
     val TRANSIT_BAKU: Duration = Duration.ofMinutes(30)
+
     /** Asumsi: PRD leaves sleep to the user without a default. */
     val TIDUR_MIN_BAKU: Duration = Duration.ofHours(7)
     val PERSIAPAN_PAGI: Duration = Duration.ofHours(1)
@@ -38,9 +39,11 @@ object EngineConfig {
     val BLOK_MIN: Duration = Duration.ofMinutes(45)
     val BLOK_MAKS: Duration = Duration.ofHours(3)
     const val PENYANGGA_HARI = 1L
+
     /** Asumsi: window in which work blocks and alternative slots may be placed. */
     val JAM_SLOT_MULAI: LocalTime = LocalTime.of(7, 0)
     val JAM_SLOT_AKHIR: LocalTime = LocalTime.of(22, 0)
+
     /** Asumsi: placed blocks and slot suggestions start on this grid. */
     const val GRID_MENIT = 15L
 

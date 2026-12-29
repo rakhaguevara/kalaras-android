@@ -26,7 +26,14 @@ class AturanUlangTest {
 
     @Test
     fun ekspansiMingguanMengikutiHariDanBatas() {
-        val rapat = acara("rapat", SENIN.plusDays(1), "19:00", "21:00", ulang = AturanUlang(setOf(TUESDAY, THURSDAY), SENIN.plusDays(8)))
+        val rapat =
+            acara(
+                "rapat",
+                SENIN.plusDays(1),
+                "19:00",
+                "21:00",
+                ulang = AturanUlang(setOf(TUESDAY, THURSDAY), SENIN.plusDays(8)),
+            )
         val hasil = ekspansi(listOf(rapat), SENIN, SENIN.plusDays(13), ZONA)
         // Tue 15, Thu 17, Tue 22; Thu 24 is after UNTIL.
         assertEquals(listOf("rapat@2026-12-15", "rapat@2026-12-17", "rapat@2026-12-22"), hasil.map { it.id })

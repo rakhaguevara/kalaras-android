@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,19 +33,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.core.mvvm.KumpulkanEfek
-import com.example.smartcalendar.core.ui.komponen.BlokAi
-import com.example.smartcalendar.core.ui.komponen.ChipPilih
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KerangkaAi
-import com.example.smartcalendar.core.ui.komponen.TombolSekunder
-import com.example.smartcalendar.core.ui.komponen.TombolUtama
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.teks
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.domain.ai.JenisTanggal
-import com.example.smartcalendar.domain.ai.TanggalPenting
+import com.example.smartcalendar.data.ai.JenisTanggal
+import com.example.smartcalendar.data.ai.TanggalPenting
+import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.komponen.BlokAi
+import com.example.smartcalendar.ui.komponen.ChipPilih
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KerangkaAi
+import com.example.smartcalendar.ui.komponen.TombolSekunder
+import com.example.smartcalendar.ui.komponen.TombolUtama
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.teks
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import org.koin.compose.viewmodel.koinViewModel
@@ -66,21 +66,30 @@ fun BacaDokumenRoute(onSelesai: (String?) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit, onKembali: () -> Unit) {
-
     Scaffold(
         containerColor = Warna.background,
         topBar = {
             TopAppBar(
                 title = { Text("Baca poster", style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = { IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") } },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Warna.background),
             )
         },
         bottomBar = {
             if (state.tahap == TahapBaca.TINJAU) {
-                Column(Modifier.background(Warna.surface).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Column(
+                    Modifier.background(
+                        Warna.surface,
+                    ).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
                     TombolUtama(
-                        if (state.dipilih.isEmpty()) "Pilih tanggal dulu" else "Masukkan ${state.dipilih.size} tanggal sebagai tenggat",
+                        if (state.dipilih.isEmpty()) {
+                            "Pilih tanggal dulu"
+                        } else {
+                            "Masukkan ${state.dipilih.size} tanggal sebagai tenggat"
+                        },
                         { onEvent(BacaEvent.Masukkan) },
                         Modifier.fillMaxWidth(),
                         aktif = state.dipilih.isNotEmpty(),
@@ -99,17 +108,21 @@ internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit,
         ) {
             when (state.tahap) {
                 TahapBaca.AWAL, TahapBaca.GAGAL -> Awal(state, { onEvent(BacaEvent.BacaContoh) })
+
                 TahapBaca.MEMBACA -> KerangkaAi("AI sedang membaca poster…", baris = 5)
-                TahapBaca.TINJAU -> Tinjau(state, { onEvent(BacaEvent.Pilih(it)) }, onIsiTanggal = { onEvent(BacaEvent.BukaPilihTanggal(it)) })
+
+                TahapBaca.TINJAU -> Tinjau(state, {
+                    onEvent(BacaEvent.Pilih(it))
+                }, onIsiTanggal = { onEvent(BacaEvent.BukaPilihTanggal(it)) })
             }
         }
     }
 
-    state.mengisiTanggal?.let { i ->
+    state.mengisiTanggal?.let { indeks ->
         DialogTanggal(
-            awal = state.tanggalAkhir(i) ?: state.hariIni,
+            awal = state.tanggalAkhir(indeks) ?: state.hariIni,
             onTutup = { onEvent(BacaEvent.TutupPilihTanggal) },
-            onPilih = { onEvent(BacaEvent.IsiTanggal(i, it)) },
+            onPilih = { onEvent(BacaEvent.IsiTanggal(indeks, it)) },
         )
     }
 }
@@ -118,7 +131,8 @@ internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit,
 private fun Awal(ui: BacaUiState, onContoh: () -> Unit) {
     Text("Dari poster ke tanggal penting", style = MaterialTheme.typography.headlineMedium)
     Text(
-        "AI membaca nama acara dan tanggal penting (pendaftaran, pengumpulan, final) beserta sumber dan tingkat keyakinannya. " +
+        "AI membaca nama acara dan tanggal penting (pendaftaran, pengumpulan, final) " +
+            "beserta sumber dan tingkat keyakinannya. " +
             "Kamu meninjau dan memilih; tidak ada yang masuk kalender sebelum dipilih.",
         style = MaterialTheme.typography.bodyMedium,
         color = Warna.onSurfaceMuted,
@@ -151,8 +165,14 @@ private fun Tinjau(ui: BacaUiState, onPilih: (Int) -> Unit, onIsiTanggal: (Int) 
     hasil.penyelenggara?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted) }
     BlokAi("Draf dari AI") {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Periksa dulu sebelum disimpan. Pilih tanggal yang mau dijadikan tenggat.", style = MaterialTheme.typography.bodyMedium, color = Warna.onAiContainer)
-            hasil.perluKonfirmasi.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = Warna.onAiContainer) }
+            Text(
+                "Periksa dulu sebelum disimpan. Pilih tanggal yang mau dijadikan tenggat.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Warna.onAiContainer,
+            )
+            hasil.perluKonfirmasi.forEach {
+                Text("• $it", style = MaterialTheme.typography.bodySmall, color = Warna.onAiContainer)
+            }
             if (hasil.dibuang > 0) {
                 Text(
                     "${hasil.dibuang} tanggal dibuang karena tidak valid (misalnya rentang terbalik).",
@@ -162,21 +182,21 @@ private fun Tinjau(ui: BacaUiState, onPilih: (Int) -> Unit, onIsiTanggal: (Int) 
             }
         }
     }
-    hasil.tanggal.forEachIndexed { i, t ->
+    hasil.tanggal.forEachIndexed { indeks, penting ->
         BarisTanggal(
-            t = t,
-            tanggalIsian = ui.tanggalIsian[i],
-            dipilih = i in ui.dipilih,
-            bisaDipilih = ui.bisaDipilih(i),
-            onPilih = { onPilih(i) },
-            onIsiTanggal = { onIsiTanggal(i) },
+            penting = penting,
+            tanggalIsian = ui.tanggalIsian[indeks],
+            dipilih = indeks in ui.dipilih,
+            bisaDipilih = ui.bisaDipilih(indeks),
+            onPilih = { onPilih(indeks) },
+            onIsiTanggal = { onIsiTanggal(indeks) },
         )
     }
 }
 
 @Composable
 private fun BarisTanggal(
-    t: TanggalPenting,
+    penting: TanggalPenting,
     tanggalIsian: LocalDate?,
     dipilih: Boolean,
     bisaDipilih: Boolean,
@@ -200,10 +220,14 @@ private fun BarisTanggal(
         )
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(t.jenis.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Warna.onSurfaceMuted)
-            Text(t.judul, style = MaterialTheme.typography.titleMedium)
-            val mulai = t.mulai
-            val selesai = t.selesai
+            Text(
+                penting.jenis.label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = Warna.onSurfaceMuted,
+            )
+            Text(penting.judul, style = MaterialTheme.typography.titleMedium)
+            val mulai = penting.mulai
+            val selesai = penting.selesai
             val tanggal = when {
                 tanggalIsian != null -> "${tanggalIsian.panjang()} (diisi sendiri)"
                 mulai == null -> null
@@ -211,22 +235,45 @@ private fun BarisTanggal(
                 else -> mulai.panjang()
             }
             if (tanggal != null) {
-                Text(tanggal + (t.jam?.let { ", ${it.teks()}" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    tanggal + (
+                        penting.jam?.let {
+                            ", ${it.teks()}"
+                        } ?: ""
+                        ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Ikon.Segitiga, contentDescription = null, tint = Warna.caution, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Ikon.Segitiga,
+                        contentDescription = null,
+                        tint = Warna.caution,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(4.dp))
                     Text("Tanggal belum terbaca", style = MaterialTheme.typography.bodyMedium, color = Warna.caution)
                 }
             }
-            if (t.mulai == null || t.perluKonfirmasi) {
-                ChipPilih(if (tanggalIsian == null) "Isi tanggal" else "Ubah tanggal", false, onIsiTanggal, ikon = Ikon.Kalender)
+            if (penting.mulai == null || penting.perluKonfirmasi) {
+                ChipPilih(
+                    if (tanggalIsian ==
+                        null
+                    ) {
+                        "Isi tanggal"
+                    } else {
+                        "Ubah tanggal"
+                    },
+                    false,
+                    onIsiTanggal,
+                    ikon = Ikon.Kalender,
+                )
             }
-            val yakin = (t.keyakinan * 100).roundToInt()
+            val yakin = (penting.keyakinan * 100).roundToInt()
             Text(
-                "Keyakinan $yakin% · ${t.sumber}",
+                "Keyakinan $yakin% · ${penting.sumber}",
                 style = MaterialTheme.typography.bodySmall,
-                color = if (t.keyakinan < AMBANG_RAGU) Warna.caution else Warna.ai,
+                color = if (penting.keyakinan < AMBANG_RAGU) Warna.caution else Warna.ai,
             )
         }
     }

@@ -1,7 +1,7 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
-import com.example.smartcalendar.core.testing.AturanDispatcherUtama
-import com.example.smartcalendar.core.testing.LingkunganDemo
+import com.example.smartcalendar.testing.AturanDispatcherUtama
+import com.example.smartcalendar.testing.LingkunganDemo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

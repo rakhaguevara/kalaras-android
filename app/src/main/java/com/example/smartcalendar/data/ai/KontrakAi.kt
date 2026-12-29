@@ -62,18 +62,12 @@ data class LangkahDto(
 )
 
 @Serializable
-data class BreakdownResponse(
-    val langkah: List<LangkahDto> = emptyList(),
-    val catatan: String? = null,
-)
+data class BreakdownResponse(val langkah: List<LangkahDto> = emptyList(), val catatan: String? = null)
 
 // read-document (8.6)
 
 @Serializable
-data class AcaraDokumenDto(
-    val nama: String? = null,
-    val penyelenggara: String? = null,
-)
+data class AcaraDokumenDto(val nama: String? = null, val penyelenggara: String? = null)
 
 @Serializable
 data class TanggalPentingDto(

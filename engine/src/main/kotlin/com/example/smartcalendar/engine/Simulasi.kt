@@ -24,19 +24,11 @@ sealed interface Alasan {
         override val kode get() = "BENTROK_KERAS"
     }
 
-    data class JedaKurang(
-        val tanggal: LocalDate,
-        val jedaMenit: Long,
-        val minimumMenit: Long,
-    ) : Alasan {
+    data class JedaKurang(val tanggal: LocalDate, val jedaMenit: Long, val minimumMenit: Long) : Alasan {
         override val kode get() = "BENTROK_LUNAK"
     }
 
-    data class IstirahatTerpotong(
-        val tanggal: LocalDate,
-        val jarakMenit: Long,
-        val minimumMenit: Long,
-    ) : Alasan {
+    data class IstirahatTerpotong(val tanggal: LocalDate, val jarakMenit: Long, val minimumMenit: Long) : Alasan {
         override val kode get() = "ISTIRAHAT_TERPOTONG"
     }
 
@@ -113,20 +105,20 @@ fun simulasi(
     val sebelum = analisisDariEkspansi(awal, aktifEksp, dasar.tugas, berslotSebelum, profil)
     val sesudah = analisisDariEkspansi(awal, aktifEksp + drafEksp, dasar.tugas, berslotSesudah, profil)
 
-    val bentrokDraf = sesudah.bentrok.filter { b -> b.acara.any { it.id in idKejadianDraf } }
+    val bentrokDraf = sesudah.bentrok.filter { baru -> baru.acara.any { it.id in idKejadianDraf } }
     val keras = bentrokDraf.filterIsInstance<Bentrok.Keras>()
     val lunak = bentrokDraf.filter { it !is Bentrok.Keras }
 
     val hariBaruOverload = sesudah.harian.zip(sebelum.harian)
-        .filter { (s, b) -> s.kategori == KategoriBeban.OVERLOAD && b.kategori != KategoriBeban.OVERLOAD }
-        .map { (s, b) -> Alasan.HariBaruOverload(s.tanggal, b.skor, s.skor) }
+        .filter { (lama, baru) -> lama.kategori == KategoriBeban.OVERLOAD && baru.kategori != KategoriBeban.OVERLOAD }
+        .map { (lama, baru) -> Alasan.HariBaruOverload(lama.tanggal, baru.skor, lama.skor) }
     val menjadiRawan = sesudah.rawan && !sebelum.rawan
     val naikMingguan = sesudah.skor - sebelum.skor > EngineConfig.BATAS_KENAIKAN_MINGGUAN
 
     val bermasalah = keras.flatMap { it.acara } + lunak.flatMap { it.acara }
     val kejadianBermasalah = bermasalah.firstOrNull { it.id in idKejadianDraf }
-        ?: drafEksp.sortedBy { it.mulai }.firstOrNull { k ->
-            hariBaruOverload.any { it.tanggal == k.mulai.tanggal(zona) }
+        ?: drafEksp.sortedBy { it.mulai }.firstOrNull { kejadian ->
+            hariBaruOverload.any { it.tanggal == kejadian.mulai.tanggal(zona) }
         }
     val slot = kejadianBermasalah?.let { target ->
         cariSlotAlternatif(
@@ -143,23 +135,29 @@ fun simulasi(
     val keputusan = when {
         (keras.isNotEmpty() && slot.isEmpty()) || menjadiRawan || hariBaruOverload.size >= 2 ->
             Keputusan.PERTIMBANGKAN_ULANG
+
         keras.isNotEmpty() || lunak.isNotEmpty() || hariBaruOverload.size == 1 || naikMingguan ->
             Keputusan.BISA_DENGAN_SYARAT
+
         else -> Keputusan.AMAN
     }
 
     val alasan = buildList {
-        keras.forEach { b ->
-            val (d, lain) = if (b.a.id in idKejadianDraf) b.a to b.b else b.b to b.a
-            add(Alasan.BentrokKeras(b.tanggal, d.judul, lain.judul, lain.mulai, lain.selesai))
+        keras.forEach { baru ->
+            val (d, lain) = if (baru.a.id in idKejadianDraf) baru.a to baru.b else baru.b to baru.a
+            add(Alasan.BentrokKeras(baru.tanggal, d.judul, lain.judul, lain.mulai, lain.selesai))
         }
         if (menjadiRawan) add(Alasan.MingguMenjadiRawan(sebelum.skor, sesudah.skor))
         addAll(hariBaruOverload)
-        lunak.forEach { b ->
-            when (b) {
-                is Bentrok.JedaKurang -> add(Alasan.JedaKurang(b.tanggal, b.jeda.toMinutes(), b.minimum.toMinutes()))
+        lunak.forEach { baru ->
+            when (baru) {
+                is Bentrok.JedaKurang -> add(
+                    Alasan.JedaKurang(baru.tanggal, baru.jeda.toMinutes(), baru.minimum.toMinutes()),
+                )
+
                 is Bentrok.IstirahatTerpotong ->
-                    add(Alasan.IstirahatTerpotong(b.tanggal, b.jarak.toMinutes(), b.minimum.toMinutes()))
+                    add(Alasan.IstirahatTerpotong(baru.tanggal, baru.jarak.toMinutes(), baru.minimum.toMinutes()))
+
                 is Bentrok.Keras -> Unit
             }
         }
@@ -168,8 +166,8 @@ fun simulasi(
         val hariDraf = drafEksp.map { it.mulai.tanggal(zona) }.toSet()
         val sudahDisebut = hariBaruOverload.map { it.tanggal }.toSet()
         sesudah.harian.zip(sebelum.harian)
-            .filter { (s, _) -> s.tanggal in hariDraf && s.tanggal !in sudahDisebut }
-            .forEach { (s, b) -> add(Alasan.SkorHari(s.tanggal, b.skor, s.skor)) }
+            .filter { (lama, _) -> lama.tanggal in hariDraf && lama.tanggal !in sudahDisebut }
+            .forEach { (lama, baru) -> add(Alasan.SkorHari(lama.tanggal, baru.skor, lama.skor)) }
         if (!naikMingguan) add(Alasan.SkorMingguan(sebelum.skor, sesudah.skor))
     }
 

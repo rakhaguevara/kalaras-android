@@ -27,8 +27,12 @@ data class AturanUlang(
 
     companion object {
         private val KODE_HARI = mapOf(
-            DayOfWeek.MONDAY to "MO", DayOfWeek.TUESDAY to "TU", DayOfWeek.WEDNESDAY to "WE",
-            DayOfWeek.THURSDAY to "TH", DayOfWeek.FRIDAY to "FR", DayOfWeek.SATURDAY to "SA",
+            DayOfWeek.MONDAY to "MO",
+            DayOfWeek.TUESDAY to "TU",
+            DayOfWeek.WEDNESDAY to "WE",
+            DayOfWeek.THURSDAY to "TH",
+            DayOfWeek.FRIDAY to "FR",
+            DayOfWeek.SATURDAY to "SA",
             DayOfWeek.SUNDAY to "SU",
         )
         private val HARI_DARI_KODE = KODE_HARI.entries.associate { (k, v) -> v to k }
@@ -36,10 +40,17 @@ data class AturanUlang(
         /** Returns null when the rule is outside the supported subset. */
         fun parse(rrule: String): AturanUlang? {
             val bagian = rrule.removePrefix("RRULE:").split(';')
-                .mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].uppercase() to it[1] } }
+                .mapNotNull { potongan ->
+                    potongan.split('=', limit = 2).takeIf { it.size == 2 }?.let {
+                        it[0].uppercase() to
+                            it[1]
+                    }
+                }
                 .toMap()
             if (bagian["FREQ"]?.uppercase() != "WEEKLY") return null
-            val hari = bagian["BYDAY"]?.split(',')?.map { HARI_DARI_KODE[it.trim().uppercase()] ?: return null }?.toSet()
+            val hari = bagian["BYDAY"]?.split(',')?.map {
+                HARI_DARI_KODE[it.trim().uppercase()] ?: return null
+            }?.toSet()
             if (hari.isNullOrEmpty()) return null
             val sampai = bagian["UNTIL"]?.let {
                 runCatching { LocalDate.parse(it.take(8), DateTimeFormatter.BASIC_ISO_DATE) }.getOrNull() ?: return null
@@ -56,25 +67,30 @@ data class AturanUlang(
 fun ekspansi(acara: List<Acara>, dari: LocalDate, sampai: LocalDate, zona: ZoneId): List<Acara> {
     val awalRentang = dari.awal(zona)
     val akhirRentang = sampai.plusDays(1).awal(zona)
-    return acara.flatMap { a ->
-        val aturan = a.aturanUlang
+    return acara.flatMap { induk ->
+        val aturan = induk.aturanUlang
         if (aturan == null) {
-            if (a.mulai.isBefore(akhirRentang) && a.selesai.isAfter(awalRentang)) listOf(a) else emptyList()
+            if (induk.mulai.isBefore(akhirRentang) && induk.selesai.isAfter(awalRentang)) listOf(induk) else emptyList()
         } else {
-            val mulaiLokal = a.mulai.atZone(zona)
-            val durasi = a.durasi
+            val mulaiLokal = induk.mulai.atZone(zona)
+            val durasi = induk.durasi
             // An occurrence starting the day before the range can still spill into it after midnight.
             val hariPertama = maxOf(dari.minusDays(1), mulaiLokal.toLocalDate())
             val hariTerakhir = aturan.sampai?.let { if (it.isBefore(sampai)) it else sampai } ?: sampai
             hariDalam(hariPertama, hariTerakhir)
                 .filter { it.dayOfWeek in aturan.hari }
                 .map { tgl ->
-                    val m = ZonedDateTime.of(tgl, mulaiLokal.toLocalTime(), zona).toInstant()
-                    a.copy(id = "${a.id}${Acara.PEMISAH_KEJADIAN}$tgl", mulai = m, selesai = m.plus(durasi), aturanUlang = null)
+                    val mulaiBaru = ZonedDateTime.of(tgl, mulaiLokal.toLocalTime(), zona).toInstant()
+                    induk.copy(
+                        id = "${induk.id}${Acara.PEMISAH_KEJADIAN}$tgl",
+                        mulai = mulaiBaru,
+                        selesai = mulaiBaru.plus(durasi),
+                        aturanUlang = null,
+                    )
                 }
                 .filter { it.mulai.isBefore(akhirRentang) && it.selesai.isAfter(awalRentang) }
         }
     }
 }
 
-private fun maxOf(a: LocalDate, b: LocalDate): LocalDate = if (a.isAfter(b)) a else b
+private fun maxOf(induk: LocalDate, b: LocalDate): LocalDate = if (induk.isAfter(b)) induk else b

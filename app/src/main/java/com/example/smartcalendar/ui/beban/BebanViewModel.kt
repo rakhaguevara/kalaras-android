@@ -1,14 +1,14 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.Jam
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.Keadaan
+import com.example.smartcalendar.data.Jam
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.analisisMinggu
 import com.example.smartcalendar.engine.hitungPoin
 import com.example.smartcalendar.engine.nasihat
 import com.example.smartcalendar.engine.perluSaranDukungan
+import com.example.smartcalendar.mvvm.BaseViewModel
 import java.time.LocalDate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -30,8 +30,8 @@ internal class BebanViewModel(private val repo: KalenderRepository, private val 
     }
 
     /** Recomputes the data for [minggu] and keeps the user's tab and selection. */
-    private fun muat(k: Keadaan, minggu: LocalDate) {
-        val baru = hitung(k, jam.hariIni(), minggu)
+    private fun muat(keadaan: Keadaan, minggu: LocalDate) {
+        val baru = hitung(keadaan, jam.hariIni(), minggu)
         ubah {
             baru.copy(
                 tab = it.tab,
@@ -43,19 +43,23 @@ internal class BebanViewModel(private val repo: KalenderRepository, private val 
     }
 
     private companion object {
-        fun hitung(k: Keadaan, hariIni: LocalDate, minggu: LocalDate): BebanUiState {
-            val analisis = analisisMinggu(k.kalender, minggu, k.profil)
+        fun hitung(keadaan: Keadaan, hariIni: LocalDate, minggu: LocalDate): BebanUiState {
+            val analisis = analisisMinggu(keadaan.kalender, minggu, keadaan.profil)
             // Today's points need today's score even when another week is on screen.
-            val skorHariIni = (analisis.hari(hariIni) ?: analisisMinggu(k.kalender, hariIni, k.profil).hari(hariIni))?.skor
-            val poin = skorHariIni?.let { hitungPoin(it, k.checkin[hariIni]) }
-            val riwayat = (0L until 7L).map { k.checkin[hariIni.minusDays(it)] }
+            val skorHariIni = (
+                analisis.hari(
+                    hariIni,
+                ) ?: analisisMinggu(keadaan.kalender, hariIni, keadaan.profil).hari(hariIni)
+                )?.skor
+            val poin = skorHariIni?.let { hitungPoin(it, keadaan.checkin[hariIni]) }
+            val riwayat = (0L until 7L).map { keadaan.checkin[hariIni.minusDays(it)] }
             val dukungan = perluSaranDukungan(riwayat)
             return BebanUiState(
                 hariIni = hariIni,
                 minggu = analisis.awal,
                 analisis = analisis,
-                profil = k.profil,
-                checkin = k.checkin,
+                profil = keadaan.profil,
+                checkin = keadaan.checkin,
                 poinHariIni = poin,
                 nasihat = poin?.let { nasihat(it.kategori, dukungan) },
                 tanggalDipilih = if (analisis.hari(hariIni) != null) hariIni else analisis.awal,

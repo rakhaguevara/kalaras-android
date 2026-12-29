@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import com.example.smartcalendar.engine.Tugas
 import java.time.LocalDate

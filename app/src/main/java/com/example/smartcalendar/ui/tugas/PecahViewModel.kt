@@ -1,14 +1,14 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.Jam
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.ai.LayananAi
+import com.example.smartcalendar.data.Jam
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.ai.LayananAi
 import com.example.smartcalendar.engine.HasilPenyusunan
 import com.example.smartcalendar.engine.StatusAcara
 import com.example.smartcalendar.engine.langkahGenerik
 import com.example.smartcalendar.engine.susunJadwal
+import com.example.smartcalendar.mvvm.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,8 +39,11 @@ internal class PecahViewModel(
         ubah { it.copy(memuat = true, hasil = null) }
         val pecahan = ai.pecahKegiatan(tugas.judul)
         // Ids are drawn before the state update, which may run more than once.
-        val baris = pecahan?.langkah?.map { l -> BarisLangkah(l.keLangkah(repo.idBaru("langkah")), l.estimasiJamMin, l.estimasiJamMaks) }
-            ?: langkahGenerik().map { BarisLangkah(it.copy(id = repo.idBaru("langkah")), null, null) }
+        val baris =
+            pecahan?.langkah?.map { langkah ->
+                BarisLangkah(langkah.keLangkah(repo.idBaru("langkah")), langkah.estimasiJamMin, langkah.estimasiJamMaks)
+            }
+                ?: langkahGenerik().map { BarisLangkah(it.copy(id = repo.idBaru("langkah")), null, null) }
         ubah {
             it.copy(
                 memuat = false,
@@ -51,31 +54,57 @@ internal class PecahViewModel(
         }
     }
 
-    private fun ubahDurasi(id: String, selisih: Double) = ubah { u ->
-        u.copy(
+    private fun ubahDurasi(id: String, selisih: Double) = ubah { ui ->
+        ui.copy(
             hasil = null,
-            langkah = u.langkah.map { b ->
-                if (b.langkah.id != id) b
-                else b.copy(langkah = b.langkah.copy(durasiJam = (b.langkah.durasiJam + selisih).coerceIn(MIN_JAM, MAKS_JAM)))
+            langkah = ui.langkah.map { baris ->
+                if (baris.langkah.id != id) {
+                    baris
+                } else {
+                    baris.copy(
+                        langkah = baris.langkah.copy(
+                            durasiJam = (baris.langkah.durasiJam + selisih).coerceIn(MIN_JAM, MAKS_JAM),
+                        ),
+                    )
+                }
             },
         )
     }
 
-    private fun hapus(id: String) = ubah { u ->
-        u.copy(hasil = null, langkah = u.langkah.filter { it.langkah.id != id }.mapIndexed { i, b -> b.copy(langkah = b.langkah.copy(urutan = i + 1)) })
+    private fun hapus(id: String) = ubah { ui ->
+        ui.copy(
+            hasil = null,
+            langkah = ui.langkah.filter { it.langkah.id != id }.mapIndexed { i, baris ->
+                baris.copy(
+                    langkah = baris.langkah.copy(
+                        urutan =
+                            i + 1,
+                    ),
+                )
+            },
+        )
     }
 
     private fun susun() {
-        val u = state.value
-        val tugas = u.tugas ?: return
-        if (u.langkah.isEmpty()) return
+        val ui = state.value
+        val tugas = ui.tugas ?: return
+        if (ui.langkah.isEmpty()) return
         ubah { it.copy(menyusun = true) }
         viewModelScope.launch {
-            val k = repo.keadaan.value
+            val keadaan = repo.keadaan.value
             // The task's old blocks are about to be replaced, so they do not occupy time.
-            val kalender = k.kalender.copy(acara = k.kalender.acara.filter { it.tugasId != tugas.id })
+            val kalender = keadaan.kalender.copy(acara = keadaan.kalender.acara.filter { it.tugasId != tugas.id })
             val hasil = withContext(Dispatchers.Default) {
-                susunJadwal(kalender, u.langkah.map { it.langkah }, tugas.deadline, k.profil, jam.sekarang(), tugas.id)
+                susunJadwal(
+                    kalender,
+                    ui.langkah.map {
+                        it.langkah
+                    },
+                    tugas.deadline,
+                    keadaan.profil,
+                    jam.sekarang(),
+                    tugas.id,
+                )
             }
             ubah { it.copy(menyusun = false, hasil = hasil) }
         }
@@ -83,11 +112,16 @@ internal class PecahViewModel(
 
     /** The user confirms the plan: the drafted blocks become active acara linked to the task. */
     private fun masukkan() {
-        val u = state.value
-        val rencana = u.hasil as? HasilPenyusunan.Rencana ?: return
-        val tugas = u.tugas ?: return
-        if (u.tersimpan) return
-        repo.gantiBlokTugas(tugas.id, rencana.blok.map { it.keAcaraDraf(repo.idBaru("blok"), tugas.id).copy(status = StatusAcara.AKTIF) })
+        val ui = state.value
+        val rencana = ui.hasil as? HasilPenyusunan.Rencana ?: return
+        val tugas = ui.tugas ?: return
+        if (ui.tersimpan) return
+        repo.gantiBlokTugas(
+            tugas.id,
+            rencana.blok.map {
+                it.keAcaraDraf(repo.idBaru("blok"), tugas.id).copy(status = StatusAcara.AKTIF)
+            },
+        )
         ubah { it.copy(tersimpan = true) }
         kirim(PecahEfek.Selesai("${rencana.blok.size} blok kerja masuk kalender."))
     }

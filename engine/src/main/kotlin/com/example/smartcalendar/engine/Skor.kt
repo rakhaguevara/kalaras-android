@@ -96,8 +96,8 @@ fun mingguRawan(harian: List<RincianSkor>): Boolean {
     val urut = harian.sortedBy { it.tanggal }
     if (urut.count { it.kategori == KategoriBeban.OVERLOAD } >= EngineConfig.HARI_OVERLOAD_RAWAN) return true
     var beruntun = 0
-    for (h in urut) {
-        beruntun = if (h.kategori != KategoriBeban.RINGAN) beruntun + 1 else 0
+    for (hari in urut) {
+        beruntun = if (hari.kategori != KategoriBeban.RINGAN) beruntun + 1 else 0
         if (beruntun >= EngineConfig.HARI_PADAT_BERTURUT_RAWAN) return true
     }
     return false

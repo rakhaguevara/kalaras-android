@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.beban
+package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,16 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.kategori
-import java.util.Locale
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 
 @Composable
-internal fun KartuBeban(
-    content: @Composable () -> Unit,
-) {
+internal fun KartuBeban(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -47,18 +45,11 @@ internal fun KartuBeban(
 }
 
 @Composable
-internal fun ChipStatus(
-    skor: Int,
-    kategori: KategoriBeban,
-) {
+internal fun ChipStatus(skor: Int, kategori: KategoriBeban) {
     val warna = kategori.warna()
 
     Text(
-        text = when (kategori) {
-            KategoriBeban.RINGAN -> "$skor Ringan"
-            KategoriBeban.PADAT -> "$skor Padat"
-            KategoriBeban.OVERLOAD -> "$skor Overload"
-        },
+        text = "$skor ${kategori.label}",
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
             .background(warna.wadah)
@@ -70,10 +61,7 @@ internal fun ChipStatus(
 }
 
 @Composable
-internal fun BarisInfo(
-    judul: String,
-    isi: String,
-) {
+internal fun BarisLabelNilai(judul: String, isi: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -91,8 +79,4 @@ internal fun BarisInfo(
             fontWeight = FontWeight.Medium,
         )
     }
-}
-
-internal fun formatJam(jam: Double): String {
-    return String.format(Locale.US, "%.1f", jam)
 }

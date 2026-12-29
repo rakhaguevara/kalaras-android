@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,26 +30,23 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.TombolTeks
-import com.example.smartcalendar.core.ui.komponen.hariSingkat
-import com.example.smartcalendar.core.ui.komponen.ikon
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.rentangMinggu
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.TombolTeks
+import com.example.smartcalendar.ui.komponen.hariSingkat
+import com.example.smartcalendar.ui.komponen.ikon
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.rentangMinggu
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.LocalDate
 
 @Composable
-internal fun TabFilter(
-    ui: KalenderUiState,
-    onPilih: (Filter) -> Unit,
-) {
+internal fun TabFilter(ui: KalenderUiState, onPilih: (Filter) -> Unit) {
     val filter = listOf(
         Filter.SEMUA to "Semua",
         Filter.BENTROK to "Bentrok",
@@ -69,10 +66,13 @@ internal fun TabFilter(
 
             val jumlah = when (nilai) {
                 Filter.SEMUA -> ui.kejadian.size
+
                 Filter.BENTROK -> ui.kejadian.count {
                     it.id in ui.bentrokPer
                 }
+
                 Filter.PADAT -> ui.hariPadat
+
                 Filter.DRAF -> ui.jumlahDraf
             }
 
@@ -119,11 +119,7 @@ internal fun TabFilter(
 }
 
 @Composable
-internal fun NavigasiMinggu(
-    ui: KalenderUiState,
-    onGeser: (Int) -> Unit,
-    onHariIni: () -> Unit,
-) {
+internal fun NavigasiMinggu(ui: KalenderUiState, onGeser: (Int) -> Unit, onHariIni: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -164,10 +160,7 @@ internal fun NavigasiMinggu(
 }
 
 @Composable
-internal fun JalurHari(
-    ui: KalenderUiState,
-    onPilih: (LocalDate) -> Unit,
-) {
+internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -243,9 +236,7 @@ internal fun JalurHari(
 }
 
 @Composable
-internal fun PenandaBeban(
-    rincian: RincianSkor,
-) {
+internal fun PenandaBeban(rincian: RincianSkor) {
     val status = rincian.kategori.warna()
 
     Row(

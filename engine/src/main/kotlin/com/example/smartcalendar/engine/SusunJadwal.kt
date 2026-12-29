@@ -5,12 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** One step of a broken-down activity. [durasiJam] is the midpoint of the AI estimate or the user's value. */
-data class Langkah(
-    val id: String,
-    val urutan: Int,
-    val judul: String,
-    val durasiJam: Double,
-) {
+data class Langkah(val id: String, val urutan: Int, val judul: String, val durasiJam: Double) {
     init {
         require(durasiJam > 0) { "Langkah $id: durasi harus lebih dari 0" }
     }
@@ -21,12 +16,7 @@ data class Langkah(
     }
 }
 
-data class BlokKerja(
-    val langkahId: String,
-    val judul: String,
-    val mulai: Instant,
-    val selesai: Instant,
-) {
+data class BlokKerja(val langkahId: String, val judul: String, val mulai: Instant, val selesai: Instant) {
     /** Placed blocks enter the calendar only as drafts, until the user confirms. */
     fun keAcaraDraf(id: String, tugasId: String?): Acara =
         Acara(id, judul, KategoriAcara.TUGAS, mulai, selesai, status = StatusAcara.DRAF, tugasId = tugasId)
@@ -95,17 +85,19 @@ fun susunJadwal(
     val kurang = mutableMapOf<Langkah, Duration>()
 
     for (i in urut.indices.reversed()) {
-        val l = urut[i]
+        val langkah = urut[i]
         var sisaLangkah = durasi[i]
         sisaSebelum -= sisaLangkah
         while (!sisaLangkah.isZero) {
-            val p = penyusun.pilih("blok-${terpasang.size}", l.judul, tugasId, sisaLangkah, sisaSebelum, batas) ?: break
-            penyusun.tambah(p)
-            terpasang += BlokKerja(l.id, l.judul, p.mulai, p.selesai)
-            sisaLangkah -= p.durasi
-            batas = p.mulai
+            val penempatan =
+                penyusun.pilih("blok-${terpasang.size}", langkah.judul, tugasId, sisaLangkah, sisaSebelum, batas)
+                    ?: break
+            penyusun.tambah(penempatan)
+            terpasang += BlokKerja(langkah.id, langkah.judul, penempatan.mulai, penempatan.selesai)
+            sisaLangkah -= penempatan.durasi
+            batas = penempatan.mulai
         }
-        if (!sisaLangkah.isZero) kurang[l] = sisaLangkah
+        if (!sisaLangkah.isZero) kurang[langkah] = sisaLangkah
     }
 
     val blok = terpasang.sortedBy { it.mulai }
@@ -119,9 +111,9 @@ fun susunJadwal(
 }
 
 /** Step length rounded up to the grid, at least one minimum block. */
-internal fun durasiLangkah(l: Langkah): Duration {
+internal fun durasiLangkah(langkah: Langkah): Duration {
     val grid = EngineConfig.GRID_MENIT
-    val menit = Math.ceil(l.durasiJam * 60 / grid).toLong() * grid
+    val menit = Math.ceil(langkah.durasiJam * 60 / grid).toLong() * grid
     return Duration.ofMinutes(maxOf(menit, EngineConfig.BLOK_MIN.toMinutes()))
 }
 
@@ -152,9 +144,9 @@ private class Penyusun(
     private val cache = mutableMapOf<LocalDate, RincianSkor>()
 
     private fun sekitar(tgl: LocalDate): List<Acara> {
-        val a = tgl.minusDays(1).awal(zona)
-        val b = tgl.plusDays(2).awal(zona)
-        return acara.filter { it.selesai.isAfter(a) && it.mulai.isBefore(b) }
+        val awalRentang = tgl.minusDays(1).awal(zona)
+        val akhirRentang = tgl.plusDays(2).awal(zona)
+        return acara.filter { it.selesai.isAfter(awalRentang) && it.mulai.isBefore(akhirRentang) }
     }
 
     private fun skor(tgl: LocalDate, daftar: List<Acara>, bentrok: List<Bentrok>) =
@@ -205,12 +197,12 @@ private class Penyusun(
             ruangSebelumHari[tgl] = kumulatif
             kumulatif += ruang(tgl)
         }
-        val layak = kandidat.filter { k ->
-            val sisaSesudah = profil.kapasitasJam - rincian(k.tanggal).totalJam - k.blok.durasi.jam()
-            val pagi = Duration.between(awalJendela(k.tanggal), k.blok.mulai).jam().coerceAtLeast(0.0)
+        val layak = kandidat.filter { calon ->
+            val sisaSesudah = profil.kapasitasJam - rincian(calon.tanggal).totalJam - calon.blok.durasi.jam()
+            val pagi = Duration.between(awalJendela(calon.tanggal), calon.blok.mulai).jam().coerceAtLeast(0.0)
             val ruangPagi = minOf(sisaSesudah, pagi).coerceAtLeast(0.0)
-            val dibutuhkan = (sisaSebelum + sisaLangkah - k.blok.durasi).jam()
-            ruangSebelumHari.getValue(k.tanggal) + ruangPagi >= dibutuhkan - 1e-9
+            val dibutuhkan = (sisaSebelum + sisaLangkah - calon.blok.durasi).jam()
+            ruangSebelumHari.getValue(calon.tanggal) + ruangPagi >= dibutuhkan - 1e-9
         }
         val pilihan = if (layak.isNotEmpty()) {
             layak.minWith(compareBy<Kandidat> { it.skorSebelum }.thenByDescending { it.tanggal })
@@ -243,7 +235,11 @@ private class Penyusun(
                 val bentrok = deteksiBentrok(daftar, profil)
                 // A conflict here is the rest rule at the edge of the day; an earlier gap may still work.
                 if (bentrok.any { it.melibatkan(id) }) break
-                if (skor(tgl, daftar, bentrok).skor < EngineConfig.AMBANG_OVERLOAD) return Kandidat(tgl, calon, sebelum.skor)
+                if (skor(tgl, daftar, bentrok).skor <
+                    EngineConfig.AMBANG_OVERLOAD
+                ) {
+                    return Kandidat(tgl, calon, sebelum.skor)
+                }
                 ukuran = ukuranBlok(ukuran - grid, sisaLangkah)
             }
         }
@@ -258,18 +254,18 @@ private class Penyusun(
 
         val sibuk = sekitarHari
             .map { it.mulai.minus(profil.jedaMin) to it.selesai.plus(profil.jedaMin) }
-            .filter { (s, e) -> s.isBefore(akhir) && e.isAfter(awal) }
+            .filter { (dari, sampai) -> dari.isBefore(akhir) && sampai.isAfter(awal) }
             .sortedBy { it.first }
         val celah = mutableListOf<Pair<Instant, Instant>>()
         var kursor = awal
-        for ((s, e) in sibuk) {
-            if (s.isAfter(kursor)) celah += kursor to s
-            if (e.isAfter(kursor)) kursor = e
+        for ((dari, sampai) in sibuk) {
+            if (dari.isAfter(kursor)) celah += kursor to dari
+            if (sampai.isAfter(kursor)) kursor = sampai
         }
         if (akhir.isAfter(kursor)) celah += kursor to akhir
         return celah
-            .map { (s, e) -> bulatkanAtas(s, zona) to bulatkanBawah(minOf(e, akhir), zona) }
-            .filter { (s, e) -> Duration.between(s, e) >= EngineConfig.BLOK_MIN }
+            .map { (dari, sampai) -> bulatkanAtas(dari, zona) to bulatkanBawah(minOf(sampai, akhir), zona) }
+            .filter { (dari, sampai) -> Duration.between(dari, sampai) >= EngineConfig.BLOK_MIN }
             .reversed()
     }
 }

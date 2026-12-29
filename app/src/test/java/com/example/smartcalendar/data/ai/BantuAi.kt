@@ -1,6 +1,5 @@
 package com.example.smartcalendar.data.ai
 
-import com.example.smartcalendar.domain.ai.DrafEkstraksi
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.StatusAcara
 

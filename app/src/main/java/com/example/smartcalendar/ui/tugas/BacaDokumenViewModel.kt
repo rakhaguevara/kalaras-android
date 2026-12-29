@@ -1,12 +1,12 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.Jam
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.ai.LayananAi
-import com.example.smartcalendar.domain.ai.TanggalPenting
+import com.example.smartcalendar.data.Jam
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.ai.LayananAi
+import com.example.smartcalendar.data.ai.TanggalPenting
 import com.example.smartcalendar.engine.Tugas
+import com.example.smartcalendar.mvvm.BaseViewModel
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.launch
@@ -33,31 +33,46 @@ internal class BacaDokumenViewModel(
         viewModelScope.launch {
             val hasil = ai.bacaPosterContoh()
             ubah {
-                if (hasil == null || hasil.tanggal.isEmpty()) it.copy(tahap = TahapBaca.GAGAL)
-                else it.copy(tahap = TahapBaca.TINJAU, hasil = hasil, dipilih = emptySet(), tanggalIsian = emptyMap())
+                if (hasil == null || hasil.tanggal.isEmpty()) {
+                    it.copy(tahap = TahapBaca.GAGAL)
+                } else {
+                    it.copy(tahap = TahapBaca.TINJAU, hasil = hasil, dipilih = emptySet(), tanggalIsian = emptyMap())
+                }
             }
         }
     }
 
-    private fun pilih(i: Int) = ubah { u ->
-        if (!u.bisaDipilih(i)) u else u.copy(dipilih = if (i in u.dipilih) u.dipilih - i else u.dipilih + i)
+    private fun pilih(indeks: Int) = ubah { ui ->
+        if (!ui.bisaDipilih(indeks)) {
+            ui
+        } else {
+            ui.copy(
+                dipilih = if (indeks in
+                    ui.dipilih
+                ) {
+                    ui.dipilih - indeks
+                } else {
+                    ui.dipilih + indeks
+                },
+            )
+        }
     }
 
-    private fun isiTanggal(i: Int, tgl: LocalDate) = ubah {
-        it.copy(tanggalIsian = it.tanggalIsian + (i to tgl), dipilih = it.dipilih + i, mengisiTanggal = null)
+    private fun isiTanggal(indeks: Int, tgl: LocalDate) = ubah {
+        it.copy(tanggalIsian = it.tanggalIsian + (indeks to tgl), dipilih = it.dipilih + indeks, mengisiTanggal = null)
     }
 
     private fun masukkan() {
-        val u = state.value
-        val hasil = u.hasil ?: return
-        if (u.tersimpan) return
-        val tugas = u.dipilih.sorted().mapNotNull { i ->
-            val t = hasil.tanggal[i]
-            val tgl = u.tanggalAkhir(i) ?: return@mapNotNull null
+        val ui = state.value
+        val hasil = ui.hasil ?: return
+        if (ui.tersimpan) return
+        val tugas = ui.dipilih.sorted().mapNotNull { indeks ->
+            val penting = hasil.tanggal[indeks]
+            val tgl = ui.tanggalAkhir(indeks) ?: return@mapNotNull null
             Tugas(
                 id = repo.idBaru("tenggat"),
-                judul = judulTenggat(t, hasil.namaAcara),
-                deadline = tgl.atTime(t.jam ?: AKHIR_HARI).atZone(jam.zona).toInstant(),
+                judul = judulTenggat(penting, hasil.namaAcara),
+                deadline = tgl.atTime(penting.jam ?: AKHIR_HARI).atZone(jam.zona).toInstant(),
             )
         }
         if (tugas.isEmpty()) return
@@ -66,7 +81,13 @@ internal class BacaDokumenViewModel(
         kirim(BacaEfek.Selesai("${tugas.size} tanggal masuk sebagai tenggat."))
     }
 
-    private fun judulTenggat(t: TanggalPenting, acara: String?) = if (acara == null) t.judul else "${t.judul} · $acara"
+    private fun judulTenggat(penting: TanggalPenting, acara: String?) = if (acara ==
+        null
+    ) {
+        penting.judul
+    } else {
+        "${penting.judul} · $acara"
+    }
 
     private companion object {
         val AKHIR_HARI: LocalTime = LocalTime.of(23, 59)

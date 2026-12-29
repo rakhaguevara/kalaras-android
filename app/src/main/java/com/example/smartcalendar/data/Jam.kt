@@ -1,4 +1,4 @@
-package com.example.smartcalendar.domain
+package com.example.smartcalendar.data
 
 import java.time.Instant
 import java.time.LocalDate

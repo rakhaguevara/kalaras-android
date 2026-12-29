@@ -6,8 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.smartcalendar.core.ui.theme.KalarasTheme
-import com.example.smartcalendar.navigasi.KerangkaAplikasi
+import com.example.smartcalendar.ui.KerangkaAplikasi
+import com.example.smartcalendar.ui.theme.KalarasTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

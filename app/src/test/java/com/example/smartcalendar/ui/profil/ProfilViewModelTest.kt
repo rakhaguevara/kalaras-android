@@ -1,8 +1,8 @@
-package com.example.smartcalendar.feature.profil
+package com.example.smartcalendar.ui.profil
 
-import com.example.smartcalendar.core.testing.AturanDispatcherUtama
-import com.example.smartcalendar.core.testing.LingkunganDemo
-import com.example.smartcalendar.domain.Persona
+import com.example.smartcalendar.data.Persona
+import com.example.smartcalendar.testing.AturanDispatcherUtama
+import com.example.smartcalendar.testing.LingkunganDemo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

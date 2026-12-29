@@ -1,17 +1,17 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.core.ui.komponen.tanggal
-import com.example.smartcalendar.domain.Jam
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.Keadaan
+import com.example.smartcalendar.data.Jam
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.StatusAcara
 import com.example.smartcalendar.engine.analisisMinggu
 import com.example.smartcalendar.engine.awalMinggu
 import com.example.smartcalendar.engine.ekspansi
+import com.example.smartcalendar.mvvm.BaseViewModel
+import com.example.smartcalendar.ui.komponen.tanggal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -32,14 +32,12 @@ internal class KalenderViewModel(private val repo: KalenderRepository, private v
         KalenderEvent.KeHariIni -> pilih { it.copy(dipilih = jam.hariIni()) }
         is KalenderEvent.UbahTampilan -> pilih { it.copy(tampilan = event.tampilan) }
         is KalenderEvent.UbahFilter -> pilih { it.copy(filter = event.filter) }
-
         is KalenderEvent.BukaDetail -> bukaDetail(event.kejadian)
         KalenderEvent.TutupDetail -> ubah { it.copy(detail = null) }
         KalenderEvent.MintaHapus -> ubahDetail { it.copy(konfirmasiHapus = true) }
         KalenderEvent.BatalHapus -> ubahDetail { it.copy(konfirmasiHapus = false) }
         KalenderEvent.Hapus -> denganDetail { repo.hapusAcara(it) }
         KalenderEvent.AktifkanDraf -> denganDetail { aktifkanDraf(it) }
-
         KalenderEvent.BukaImpor -> ubah { it.copy(impor = FormImpor()) }
         KalenderEvent.TutupImpor -> ubah { it.copy(impor = null) }
         is KalenderEvent.PilihTabImpor -> ubahImpor { it.copy(tabGambar = event.gambar) }
@@ -51,22 +49,22 @@ internal class KalenderViewModel(private val repo: KalenderRepository, private v
         muat(repo.keadaan.value, perubahan(state.value.pilihan))
 
     /** Recomputes the data for [pilihan] and keeps the open sheets. */
-    private fun muat(k: Keadaan, pilihan: PilihanKalender) {
-        val baru = hitung(k, pilihan, jam)
+    private fun muat(keadaan: Keadaan, pilihan: PilihanKalender) {
+        val baru = hitung(keadaan, pilihan, jam)
         ubah { baru.copy(detail = it.detail, impor = it.impor) }
     }
 
-    private fun geserMinggu(p: PilihanKalender, arah: Int): PilihanKalender {
-        val baru = p.dipilih.plusWeeks(arah.toLong())
+    private fun geserMinggu(pilihan: PilihanKalender, arah: Int): PilihanKalender {
+        val baru = pilihan.dipilih.plusWeeks(arah.toLong())
         // Land on today when returning to the current week, else on Monday.
         val hari = if (awalMinggu(baru) == awalMinggu(jam.hariIni())) jam.hariIni() else awalMinggu(baru)
-        return p.copy(dipilih = hari)
+        return pilihan.copy(dipilih = hari)
     }
 
-    private fun geserBulan(p: PilihanKalender, arah: Int): PilihanKalender {
-        val baru = p.dipilih.plusMonths(arah.toLong())
-        val hari = minOf(p.dipilih.dayOfMonth, baru.lengthOfMonth())
-        return p.copy(dipilih = baru.withDayOfMonth(hari))
+    private fun geserBulan(pilihan: PilihanKalender, arah: Int): PilihanKalender {
+        val baru = pilihan.dipilih.plusMonths(arah.toLong())
+        val hari = minOf(pilihan.dipilih.dayOfMonth, baru.lengthOfMonth())
+        return pilihan.copy(dipilih = baru.withDayOfMonth(hari))
     }
 
     private fun bukaDetail(kejadian: Acara) {
@@ -74,7 +72,9 @@ internal class KalenderViewModel(private val repo: KalenderRepository, private v
         ubah { it.copy(detail = DetailAcara(kejadian, induk)) }
     }
 
-    private fun ubahDetail(perubahan: (DetailAcara) -> DetailAcara) = ubah { it.copy(detail = it.detail?.let(perubahan)) }
+    private fun ubahDetail(perubahan: (DetailAcara) -> DetailAcara) = ubah {
+        it.copy(detail = it.detail?.let(perubahan))
+    }
 
     private fun ubahImpor(perubahan: (FormImpor) -> FormImpor) = ubah { it.copy(impor = it.impor?.let(perubahan)) }
 
@@ -86,8 +86,8 @@ internal class KalenderViewModel(private val repo: KalenderRepository, private v
     }
 
     private fun aktifkanDraf(idInduk: String) {
-        val a = repo.keadaan.value.kalender.acara.firstOrNull { it.id == idInduk } ?: return
-        repo.simpanAcara(listOf(a.copy(status = StatusAcara.AKTIF)))
+        val acara = repo.keadaan.value.kalender.acara.firstOrNull { it.id == idInduk } ?: return
+        repo.simpanAcara(listOf(acara.copy(status = StatusAcara.AKTIF)))
     }
 
     private fun pilihGambarKrs() {
@@ -98,26 +98,32 @@ internal class KalenderViewModel(private val repo: KalenderRepository, private v
     }
 
     private companion object {
-        fun hitung(k: Keadaan, p: PilihanKalender, jam: Jam): KalenderUiState {
-            val zona = k.profil.zona
-            val analisis = analisisMinggu(k.kalender, p.dipilih, k.profil)
+        fun hitung(keadaan: Keadaan, pilihan: PilihanKalender, jam: Jam): KalenderUiState {
+            val zona = keadaan.profil.zona
+            val analisis = analisisMinggu(keadaan.kalender, pilihan.dipilih, keadaan.profil)
             val awal = analisis.awal
             val akhir = awal.plusDays(6)
-            val draf = ekspansi(k.kalender.acara.filter { it.status == StatusAcara.DRAF }, awal, akhir, zona)
+            val draf = ekspansi(keadaan.kalender.acara.filter { it.status == StatusAcara.DRAF }, awal, akhir, zona)
             val kejadian = (analisis.acara + draf).filter {
-                val t = it.mulai.tanggal(zona)
-                !t.isBefore(awal) && !t.isAfter(akhir)
+                val tanggal = it.mulai.tanggal(zona)
+                !tanggal.isBefore(awal) && !tanggal.isAfter(akhir)
             }
             val bentrokPer = buildMap<String, MutableList<Bentrok>> {
-                analisis.bentrok.forEach { b -> b.acara.forEach { a -> getOrPut(a.id) { mutableListOf() } += b } }
+                analisis.bentrok.forEach { masalah ->
+                    masalah.acara.forEach { acara ->
+                        getOrPut(acara.id) {
+                            mutableListOf()
+                        } += masalah
+                    }
+                }
             }
-            val jamKosong = analisis.harian.sumOf { maxOf(0.0, k.profil.kapasitasJam - it.totalJam) }
-            val bulan: LocalDate = p.dipilih.withDayOfMonth(1)
-            val hariBerAcara = ekspansi(k.kalender.acara, bulan, bulan.plusMonths(1).minusDays(1), zona)
+            val jamKosong = analisis.harian.sumOf { maxOf(0.0, keadaan.profil.kapasitasJam - it.totalJam) }
+            val bulan: LocalDate = pilihan.dipilih.withDayOfMonth(1)
+            val hariBerAcara = ekspansi(keadaan.kalender.acara, bulan, bulan.plusMonths(1).minusDays(1), zona)
                 .map { it.mulai.tanggal(zona) }.toSet()
             return KalenderUiState(
-                zona, jam.sekarang(), jam.hariIni(), p, analisis, kejadian, bentrokPer, jamKosong,
-                k.profil.kapasitasJam, hariBerAcara,
+                zona, jam.sekarang(), jam.hariIni(), pilihan, analisis, kejadian, bentrokPer, jamKosong,
+                keadaan.profil.kapasitasJam, hariBerAcara,
             )
         }
     }

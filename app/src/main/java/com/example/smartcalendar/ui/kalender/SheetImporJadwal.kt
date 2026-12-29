@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.kalender
+package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,13 +36,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.Pegangan
-import com.example.smartcalendar.core.ui.komponen.TombolSekunder
-import com.example.smartcalendar.core.ui.komponen.label
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.Warna
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.Pegangan
+import com.example.smartcalendar.ui.komponen.TombolSekunder
+import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Warna
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,10 +55,7 @@ internal fun ModalImporJadwal(impor: FormImpor, onEvent: (KalenderEvent) -> Unit
             skipPartiallyExpanded = true,
         ),
         containerColor = Warna.surface,
-        shape = Bentuk.xl.copy(
-            bottomStart = androidx.compose.foundation.shape.CornerSize(0),
-            bottomEnd = androidx.compose.foundation.shape.CornerSize(0),
-        ),
+        shape = Bentuk.lembar,
         dragHandle = {
             Pegangan()
         },
@@ -71,7 +68,6 @@ internal fun ModalImporJadwal(impor: FormImpor, onEvent: (KalenderEvent) -> Unit
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Header modal
-
             KepalaImpor(onTutup)
 
             TabJenisBerkas(impor.tabGambar, onEvent)
@@ -85,7 +81,6 @@ internal fun ModalImporJadwal(impor: FormImpor, onEvent: (KalenderEvent) -> Unit
             HorizontalDivider(color = Warna.outline)
 
             TombolImpor(onTutup)
-
         }
     }
 }
@@ -202,14 +197,13 @@ private fun KartuPilihBerkas(impor: FormImpor, onEvent: (KalenderEvent) -> Unit)
 
             Text(
                 "AI mengekstrak mata kuliah, hari, jam, dan ruang. " +
-                        "Periksa seluruh baris sebelum disimpan.",
+                    "Periksa seluruh baris sebelum disimpan.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Warna.onSurfaceMuted,
                 textAlign = TextAlign.Center,
             )
 
             // Tombol pemilihan berkas
-
             Button(
                 onClick = { onEvent(KalenderEvent.PilihGambarKrs) },
                 enabled = !impor.tabGambar || impor.setujuKirim,

@@ -1,6 +1,6 @@
 package com.example.smartcalendar.data.demo
 
-import com.example.smartcalendar.domain.Persona
+import com.example.smartcalendar.data.Persona
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.AturanUlang
 import com.example.smartcalendar.engine.Kalender
@@ -56,21 +56,84 @@ object DataDemo {
             lokasi: String?,
         ): Acara {
             val pertama = hari.minOf { it.value } - 1
-            return Acara(id, judul, kategori, t(pertama, mulai), t(pertama, selesai), lokasi, aturanUlang = AturanUlang(hari))
+            return Acara(
+                id,
+                judul,
+                kategori,
+                t(pertama, mulai),
+                t(pertama, selesai),
+                lokasi,
+                aturanUlang = AturanUlang(hari),
+            )
         }
 
-        fun sekali(id: String, judul: String, kategori: KategoriAcara, hari: Int, mulai: String, selesai: String, lokasi: String?) =
-            Acara(id, judul, kategori, t(hari, mulai), t(hari, selesai), lokasi)
+        fun sekali(
+            id: String,
+            judul: String,
+            kategori: KategoriAcara,
+            hari: Int,
+            mulai: String,
+            selesai: String,
+            lokasi: String?,
+        ) = Acara(id, judul, kategori, t(hari, mulai), t(hari, selesai), lokasi)
 
         fun aktivis() = SkenarioDemo(
             kalender = Kalender(
                 acara = listOf(
-                    mingguan("a-kalkulus", "Kalkulus II", KategoriAcara.KULIAH, setOf(MONDAY, WEDNESDAY), "07:30", "10:00", GEDUNG_FTI),
-                    mingguan("a-strukdat", "Struktur Data", KategoriAcara.KULIAH, setOf(TUESDAY, THURSDAY), "08:00", "10:30", GEDUNG_FTI),
-                    mingguan("a-basdat", "Basis Data", KategoriAcara.KULIAH, setOf(MONDAY, THURSDAY), "13:00", "15:30", GEDUNG_FTI),
-                    mingguan("a-statistika", "Statistika", KategoriAcara.KULIAH, setOf(WEDNESDAY), "13:00", "15:30", GEDUNG_FTI),
-                    mingguan("a-praktikum", "Praktikum Pemrograman", KategoriAcara.KULIAH, setOf(FRIDAY), "08:00", "11:00", "Lab Komputer"),
-                    mingguan("a-himpunan", "Rapat himpunan", KategoriAcara.ORGANISASI, setOf(WEDNESDAY), "19:00", "21:00", SEKRE),
+                    mingguan(
+                        "a-kalkulus",
+                        "Kalkulus II",
+                        KategoriAcara.KULIAH,
+                        setOf(MONDAY, WEDNESDAY),
+                        "07:30",
+                        "10:00",
+                        GEDUNG_FTI,
+                    ),
+                    mingguan(
+                        "a-strukdat",
+                        "Struktur Data",
+                        KategoriAcara.KULIAH,
+                        setOf(TUESDAY, THURSDAY),
+                        "08:00",
+                        "10:30",
+                        GEDUNG_FTI,
+                    ),
+                    mingguan(
+                        "a-basdat",
+                        "Basis Data",
+                        KategoriAcara.KULIAH,
+                        setOf(MONDAY, THURSDAY),
+                        "13:00",
+                        "15:30",
+                        GEDUNG_FTI,
+                    ),
+                    mingguan(
+                        "a-statistika",
+                        "Statistika",
+                        KategoriAcara.KULIAH,
+                        setOf(WEDNESDAY),
+                        "13:00",
+                        "15:30",
+                        GEDUNG_FTI,
+                    ),
+                    mingguan(
+                        "a-praktikum",
+                        "Praktikum Pemrograman",
+                        KategoriAcara.KULIAH,
+                        setOf(FRIDAY),
+                        "08:00",
+                        "11:00",
+                        "Lab Komputer",
+                    ),
+                    mingguan(
+                        "a-himpunan",
+                        "Rapat himpunan",
+                        KategoriAcara.ORGANISASI,
+                        setOf(WEDNESDAY),
+                        "19:00",
+                        "21:00",
+                        SEKRE,
+                    ),
                     sekali("a-panitia", "Kepanitiaan seminar", KategoriAcara.ORGANISASI, 3, "16:00", "17:30", SEKRE),
                     sekali("a-futsal", "Futsal", KategoriAcara.PRIBADI, 5, "16:00", "18:00", "GOR Kampus"),
                 ),
@@ -90,10 +153,42 @@ object DataDemo {
         fun kerja() = SkenarioDemo(
             kalender = Kalender(
                 acara = listOf(
-                    mingguan("k-akuntansi", "Pengantar Akuntansi", KategoriAcara.KULIAH, setOf(TUESDAY, WEDNESDAY), "09:30", "12:00", GEDUNG_FE),
-                    mingguan("k-mikro", "Ekonomi Mikro", KategoriAcara.KULIAH, setOf(WEDNESDAY), "13:00", "15:30", GEDUNG_FE),
-                    mingguan("k-statistik", "Statistika Bisnis", KategoriAcara.KULIAH, setOf(MONDAY, THURSDAY), "08:00", "10:30", GEDUNG_FE),
-                    mingguan("k-shift", "Shift kafe", KategoriAcara.KERJA, setOf(MONDAY, THURSDAY), "16:00", "21:00", KAFE),
+                    mingguan(
+                        "k-akuntansi",
+                        "Pengantar Akuntansi",
+                        KategoriAcara.KULIAH,
+                        setOf(TUESDAY, WEDNESDAY),
+                        "09:30",
+                        "12:00",
+                        GEDUNG_FE,
+                    ),
+                    mingguan(
+                        "k-mikro",
+                        "Ekonomi Mikro",
+                        KategoriAcara.KULIAH,
+                        setOf(WEDNESDAY),
+                        "13:00",
+                        "15:30",
+                        GEDUNG_FE,
+                    ),
+                    mingguan(
+                        "k-statistik",
+                        "Statistika Bisnis",
+                        KategoriAcara.KULIAH,
+                        setOf(MONDAY, THURSDAY),
+                        "08:00",
+                        "10:30",
+                        GEDUNG_FE,
+                    ),
+                    mingguan(
+                        "k-shift",
+                        "Shift kafe",
+                        KategoriAcara.KERJA,
+                        setOf(MONDAY, THURSDAY),
+                        "16:00",
+                        "21:00",
+                        KAFE,
+                    ),
                     sekali("k-klien", "Rapat klien desain", KategoriAcara.KERJA, 4, "13:00", "14:00", "Daring"),
                 ),
                 tugas = listOf(
@@ -108,10 +203,42 @@ object DataDemo {
         fun maba() = SkenarioDemo(
             kalender = Kalender(
                 acara = listOf(
-                    mingguan("m-pai", "Pendidikan Agama", KategoriAcara.KULIAH, setOf(MONDAY), "08:00", "09:40", GEDUNG_KULIAH),
-                    mingguan("m-bahasa", "Bahasa Inggris", KategoriAcara.KULIAH, setOf(TUESDAY, THURSDAY), "10:00", "11:40", GEDUNG_KULIAH),
-                    mingguan("m-pengantar", "Pengantar Teknologi Informasi", KategoriAcara.KULIAH, setOf(WEDNESDAY), "13:00", "15:30", GEDUNG_KULIAH),
-                    mingguan("m-matematika", "Matematika Dasar", KategoriAcara.KULIAH, setOf(FRIDAY), "08:00", "10:30", GEDUNG_KULIAH),
+                    mingguan(
+                        "m-pai",
+                        "Pendidikan Agama",
+                        KategoriAcara.KULIAH,
+                        setOf(MONDAY),
+                        "08:00",
+                        "09:40",
+                        GEDUNG_KULIAH,
+                    ),
+                    mingguan(
+                        "m-bahasa",
+                        "Bahasa Inggris",
+                        KategoriAcara.KULIAH,
+                        setOf(TUESDAY, THURSDAY),
+                        "10:00",
+                        "11:40",
+                        GEDUNG_KULIAH,
+                    ),
+                    mingguan(
+                        "m-pengantar",
+                        "Pengantar Teknologi Informasi",
+                        KategoriAcara.KULIAH,
+                        setOf(WEDNESDAY),
+                        "13:00",
+                        "15:30",
+                        GEDUNG_KULIAH,
+                    ),
+                    mingguan(
+                        "m-matematika",
+                        "Matematika Dasar",
+                        KategoriAcara.KULIAH,
+                        setOf(FRIDAY),
+                        "08:00",
+                        "10:30",
+                        GEDUNG_KULIAH,
+                    ),
                     sekali("m-ospek", "Kumpul angkatan", KategoriAcara.ORGANISASI, 3, "16:00", "17:30", "Auditorium"),
                 ),
                 tugas = listOf(

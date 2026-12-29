@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.ui.komponen
+package com.example.smartcalendar.ui.komponen
 
 import com.example.smartcalendar.engine.KategoriAcara
 import com.example.smartcalendar.engine.KategoriBeban
@@ -21,8 +21,12 @@ private val LOKAL = Locale.forLanguageTag("id-ID")
 private val BULAN = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 val HARI_SINGKAT = mapOf(
-    DayOfWeek.MONDAY to "Sen", DayOfWeek.TUESDAY to "Sel", DayOfWeek.WEDNESDAY to "Rab",
-    DayOfWeek.THURSDAY to "Kam", DayOfWeek.FRIDAY to "Jum", DayOfWeek.SATURDAY to "Sab",
+    DayOfWeek.MONDAY to "Sen",
+    DayOfWeek.TUESDAY to "Sel",
+    DayOfWeek.WEDNESDAY to "Rab",
+    DayOfWeek.THURSDAY to "Kam",
+    DayOfWeek.FRIDAY to "Jum",
+    DayOfWeek.SATURDAY to "Sab",
     DayOfWeek.SUNDAY to "Min",
 )
 
@@ -45,8 +49,11 @@ fun LocalDate.bulanTahun(): String =
 /** "14–20 Des 2026" or "28 Des – 3 Jan 2027" */
 fun rentangMinggu(awal: LocalDate): String {
     val akhir = awal.plusDays(6)
-    return if (awal.month == akhir.month) "${awal.dayOfMonth}–${akhir.pendek()} ${akhir.year}"
-    else "${awal.pendek()} – ${akhir.pendek()} ${akhir.year}"
+    return if (awal.month == akhir.month) {
+        "${awal.dayOfMonth}–${akhir.pendek()} ${akhir.year}"
+    } else {
+        "${awal.pendek()} – ${akhir.pendek()} ${akhir.year}"
+    }
 }
 
 fun Instant.tanggal(zona: ZoneId): LocalDate = atZone(zona).toLocalDate()
@@ -59,19 +66,25 @@ fun LocalTime.teks(): String = String.format(Locale.ROOT, "%02d.%02d", hour, min
 
 /** Hours with a decimal comma and no trailing ",0": 2.5 -> "2,5", 3.0 -> "3". */
 fun angkaJam(jam: Double): String {
-    val r = Math.round(jam * 10) / 10.0
-    return if (r % 1.0 == 0.0) r.toLong().toString() else String.format(Locale.ROOT, "%.1f", r).replace('.', ',')
+    val bulat = Math.round(jam * 10) / 10.0
+    return if (bulat % 1.0 ==
+        0.0
+    ) {
+        bulat.toLong().toString()
+    } else {
+        String.format(Locale.ROOT, "%.1f", bulat).replace('.', ',')
+    }
 }
 
 /** Duration in words, exact to the minute: 1.25 -> "1 jam 15 menit", 0.75 -> "45 menit". */
 fun durasiTeks(jam: Double): String {
     val menit = Math.round(jam * 60)
-    val j = menit / 60
-    val m = menit % 60
+    val jamPenuh = menit / 60
+    val sisaMenit = menit % 60
     return when {
-        j == 0L -> "$m menit"
-        m == 0L -> "$j jam"
-        else -> "$j jam $m menit"
+        jamPenuh == 0L -> "$sisaMenit menit"
+        sisaMenit == 0L -> "$jamPenuh jam"
+        else -> "$jamPenuh jam $sisaMenit menit"
     }
 }
 
@@ -104,3 +117,9 @@ val TingkatCheckin.label: String
         TingkatCheckin.LUMAYAN_PENUH -> "Lumayan penuh"
         TingkatCheckin.KEWALAHAN -> "Kewalahan"
     }
+
+/** "7.0": always one decimal, for the load breakdown. */
+fun jamSatuDesimal(jam: Double): String = String.format(Locale.US, "%.1f", jam)
+
+/** "28 Des – 3 Jan": no year, fits the week card. */
+fun rentangMingguTanpaTahun(awal: LocalDate): String = "${awal.pendek()} – ${awal.plusDays(6).pendek()}"

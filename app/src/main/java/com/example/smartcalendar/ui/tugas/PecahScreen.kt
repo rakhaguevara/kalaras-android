@@ -1,4 +1,4 @@
-package com.example.smartcalendar.feature.tugas
+package com.example.smartcalendar.ui.tugas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,31 +30,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.core.mvvm.KumpulkanEfek
-import com.example.smartcalendar.core.ui.komponen.BlokAi
-import com.example.smartcalendar.core.ui.komponen.Ikon
-import com.example.smartcalendar.core.ui.komponen.KakiStatus
-import com.example.smartcalendar.core.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.core.ui.komponen.KerangkaAi
-import com.example.smartcalendar.core.ui.komponen.Memuat
-import com.example.smartcalendar.core.ui.komponen.TombolLembut
-import com.example.smartcalendar.core.ui.komponen.TombolTeks
-import com.example.smartcalendar.core.ui.komponen.TombolUtama
-import com.example.smartcalendar.core.ui.komponen.angkaJam
-import com.example.smartcalendar.core.ui.komponen.durasiTeks
-import com.example.smartcalendar.core.ui.komponen.garisPutus
-import com.example.smartcalendar.core.ui.komponen.jamTeks
-import com.example.smartcalendar.core.ui.komponen.panjang
-import com.example.smartcalendar.core.ui.komponen.rentangJam
-import com.example.smartcalendar.core.ui.komponen.tanggal
-import com.example.smartcalendar.core.ui.theme.Bentuk
-import com.example.smartcalendar.core.ui.theme.StatusAman
-import com.example.smartcalendar.core.ui.theme.StatusPadat
-import com.example.smartcalendar.core.ui.theme.Warna
-import com.example.smartcalendar.core.ui.theme.warna
 import com.example.smartcalendar.engine.BlokKerja
 import com.example.smartcalendar.engine.HasilPenyusunan
 import com.example.smartcalendar.engine.KategoriAcara
+import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.komponen.BlokAi
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KakiStatus
+import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.KerangkaAi
+import com.example.smartcalendar.ui.komponen.Memuat
+import com.example.smartcalendar.ui.komponen.TombolLembut
+import com.example.smartcalendar.ui.komponen.TombolTeks
+import com.example.smartcalendar.ui.komponen.TombolUtama
+import com.example.smartcalendar.ui.komponen.angkaJam
+import com.example.smartcalendar.ui.komponen.durasiTeks
+import com.example.smartcalendar.ui.komponen.garisPutus
+import com.example.smartcalendar.ui.komponen.jamTeks
+import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.rentangJam
+import com.example.smartcalendar.ui.komponen.tanggal
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.StatusAman
+import com.example.smartcalendar.ui.theme.StatusPadat
+import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.Duration
 import java.time.ZoneId
 import org.koin.compose.viewmodel.koinViewModel
@@ -63,10 +63,7 @@ import org.koin.core.parameter.parametersOf
 /** F10: AI breaks the activity into steps, the user edits them, the engine places them backwards from the deadline. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PecahRoute(
-    tugasId: String,
-    onSelesai: (String?) -> Unit,
-) {
+fun PecahRoute(tugasId: String, onSelesai: (String?) -> Unit) {
     val vm: PecahViewModel = koinViewModel(key = "pecah-$tugasId") { parametersOf(tugasId) }
     val state by vm.state.collectAsStateWithLifecycle()
     KumpulkanEfek(vm.efek) { efek ->
@@ -80,33 +77,44 @@ fun PecahRoute(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PecahScreen(ui: PecahUiState, onEvent: (PecahEvent) -> Unit, onKembali: () -> Unit) {
-
     Scaffold(
         containerColor = Warna.background,
         topBar = {
             TopAppBar(
                 title = { Text("Pecah dan jadwalkan", style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = { IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") } },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Warna.background),
             )
         },
         bottomBar = {
             if (!ui.memuat && ui.tugas != null) {
                 Column(
-                    Modifier.background(Warna.surface).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                    Modifier.background(
+                        Warna.surface,
+                    ).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     when (ui.hasil) {
                         null -> if (ui.menyusun) {
                             Memuat("Menyusun jadwal…")
                         } else {
-                            TombolUtama("Susun jadwal", { onEvent(PecahEvent.Susun) }, Modifier.fillMaxWidth(), aktif = ui.langkah.isNotEmpty())
+                            TombolUtama("Susun jadwal", {
+                                onEvent(PecahEvent.Susun)
+                            }, Modifier.fillMaxWidth(), aktif = ui.langkah.isNotEmpty())
                         }
+
                         is HasilPenyusunan.Rencana -> {
-                            TombolUtama("Masukkan ke kalender", { onEvent(PecahEvent.Masukkan) }, Modifier.fillMaxWidth())
+                            TombolUtama("Masukkan ke kalender", {
+                                onEvent(PecahEvent.Masukkan)
+                            }, Modifier.fillMaxWidth())
                             TombolTeks("Ubah langkah", { onEvent(PecahEvent.UbahLangkah) }, Modifier.fillMaxWidth())
                         }
-                        is HasilPenyusunan.TidakMuat -> TombolLembut("Ubah langkah", { onEvent(PecahEvent.UbahLangkah) }, Modifier.fillMaxWidth())
+
+                        is HasilPenyusunan.TidakMuat -> TombolLembut("Ubah langkah", {
+                            onEvent(PecahEvent.UbahLangkah)
+                        }, Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -152,6 +160,7 @@ private fun DaftarLangkah(ui: PecahUiState, onEvent: (PecahEvent) -> Unit) {
                 color = Warna.onAiContainer,
             )
         }
+
         SumberLangkah.CADANGAN -> Text(
             "AI belum bisa memecah kegiatan ini. Ini langkah umum dengan durasi awal; sesuaikan sebelum disusun.",
             style = MaterialTheme.typography.bodyMedium,
@@ -160,36 +169,47 @@ private fun DaftarLangkah(ui: PecahUiState, onEvent: (PecahEvent) -> Unit) {
         )
     }
 
-    ui.langkah.forEach { b ->
+    ui.langkah.forEach { baris ->
         KartuPermukaan(Modifier.fillMaxWidth(), padding = 12.dp) {
-          Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(Warna.surfaceAlt), contentAlignment = Alignment.Center) {
-                    Text("${b.langkah.urutan}", style = MaterialTheme.typography.labelLarge)
-                }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(b.langkah.judul, style = MaterialTheme.typography.titleMedium)
-                    if (b.estimasiMin != null && b.estimasiMaks != null) {
-                        Text(
-                            "Perkiraan AI ${angkaJam(b.estimasiMin)}–${angkaJam(b.estimasiMaks)} jam",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Warna.ai,
-                        )
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(28.dp).clip(CircleShape).background(Warna.surfaceAlt),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("${baris.langkah.urutan}", style = MaterialTheme.typography.labelLarge)
                     }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(baris.langkah.judul, style = MaterialTheme.typography.titleMedium)
+                        if (baris.estimasiMin != null && baris.estimasiMaks != null) {
+                            Text(
+                                "Perkiraan AI ${angkaJam(baris.estimasiMin)}–${angkaJam(baris.estimasiMaks)} jam",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Warna.ai,
+                            )
+                        }
+                    }
+                    IconButton(onClick = {
+                        onEvent(PecahEvent.Hapus(baris.langkah.id))
+                    }) { Icon(Ikon.Hapus, contentDescription = "Hapus langkah", tint = Warna.onSurfaceMuted) }
                 }
-                IconButton(onClick = { onEvent(PecahEvent.Hapus(b.langkah.id)) }) { Icon(Ikon.Hapus, contentDescription = "Hapus langkah", tint = Warna.onSurfaceMuted) }
+                Row(Modifier.padding(top = 4.dp, start = 38.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = {
+                        onEvent(PecahEvent.UbahDurasi(baris.langkah.id, -0.5))
+                    }) { Icon(Ikon.Kurang, contentDescription = "Kurangi setengah jam") }
+                    Text(durasiTeks(baris.langkah.durasiJam), style = MaterialTheme.typography.titleMedium)
+                    IconButton(onClick = {
+                        onEvent(PecahEvent.UbahDurasi(baris.langkah.id, 0.5))
+                    }) { Icon(Ikon.Tambah, contentDescription = "Tambah setengah jam") }
+                }
             }
-            Row(Modifier.padding(top = 4.dp, start = 38.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onEvent(PecahEvent.UbahDurasi(b.langkah.id, -0.5)) }) { Icon(Ikon.Kurang, contentDescription = "Kurangi setengah jam") }
-                Text(durasiTeks(b.langkah.durasiJam), style = MaterialTheme.typography.titleMedium)
-                IconButton(onClick = { onEvent(PecahEvent.UbahDurasi(b.langkah.id, 0.5)) }) { Icon(Ikon.Tambah, contentDescription = "Tambah setengah jam") }
-            }
-          }
         }
     }
     Text(
-        "Total ${angkaJam(ui.totalJam)} jam. Blok kerja 45 menit sampai 3 jam, disusun mundur dari tenggat dengan jeda satu hari, " +
+        "Total ${angkaJam(
+            ui.totalJam,
+        )} jam. Blok kerja 45 menit sampai 3 jam, disusun mundur dari tenggat dengan jeda satu hari, " +
             "di hari yang paling ringan, tanpa membuat hari mana pun overload.",
         style = MaterialTheme.typography.bodySmall,
         color = Warna.onSurfaceMuted,
@@ -201,19 +221,23 @@ private fun HasilSusun(hasil: HasilPenyusunan, ui: PecahUiState) {
     when (hasil) {
         is HasilPenyusunan.Rencana -> {
             KakiStatus(
-                StatusAman, Ikon.Aman,
+                StatusAman,
+                Ikon.Aman,
                 "Semua langkah muat sebelum tenggat. Blok di bawah masih draf sampai kamu masukkan.",
             )
             DaftarBlok(hasil.blok, ui.zona)
         }
+
         is HasilPenyusunan.TidakMuat -> {
             KakiStatus(
-                StatusPadat, Ikon.Segitiga,
+                StatusPadat,
+                Ikon.Segitiga,
                 "Belum muat: kurang ${angkaJam(hasil.kekuranganJam)} jam sebelum tenggat." +
                     (hasil.hariTerpadat?.let { " Hari terpadat: ${it.panjang()}." } ?: ""),
             )
             Text(
-                "Tidak ada yang dipaksakan masuk. Pilihannya: kurangi durasi atau langkah, minta perpanjangan tenggat, " +
+                "Tidak ada yang dipaksakan masuk. Pilihannya: kurangi durasi atau langkah, " +
+                    "minta perpanjangan tenggat, " +
                     "atau geser kegiatan lain lewat Cek kegiatan.",
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -232,18 +256,24 @@ private fun HasilSusun(hasil: HasilPenyusunan, ui: PecahUiState) {
 
 @Composable
 private fun DaftarBlok(blok: List<BlokKerja>, zona: ZoneId) {
-    val w = KategoriAcara.TUGAS.warna()
+    val warna = KategoriAcara.TUGAS.warna()
     blok.groupBy { it.mulai.tanggal(zona) }.forEach { (tgl, isi) ->
         Text(tgl.panjang(), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
-        isi.forEach { b ->
+        isi.forEach { baris ->
             Row(
-                Modifier.fillMaxWidth().clip(Bentuk.md).background(Warna.surface).garisPutus(w.garis).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clip(
+                    Bentuk.md,
+                ).background(Warna.surface).garisPutus(warna.garis).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(b.judul, style = MaterialTheme.typography.labelLarge)
+                    Text(baris.judul, style = MaterialTheme.typography.labelLarge)
                     Text(
-                        "${rentangJam(b.mulai, b.selesai, zona)} · ${durasiTeks(Duration.between(b.mulai, b.selesai).toMinutes() / 60.0)}",
+                        "${rentangJam(
+                            baris.mulai,
+                            baris.selesai,
+                            zona,
+                        )} · ${durasiTeks(Duration.between(baris.mulai, baris.selesai).toMinutes() / 60.0)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Warna.onSurfaceMuted,
                     )

@@ -8,8 +8,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
-fun awalMinggu(tanggal: LocalDate): LocalDate =
-    tanggal.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+fun awalMinggu(tanggal: LocalDate): LocalDate = tanggal.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
 internal fun LocalDate.awal(zona: ZoneId): Instant = atStartOfDay(zona).toInstant()
 
@@ -37,8 +36,8 @@ internal fun hariDalam(dari: LocalDate, sampai: LocalDate): List<LocalDate> =
 
 /** Rounds down to the [EngineConfig.GRID_MENIT] grid in local time. */
 internal fun bulatkanBawah(waktu: Instant, zona: ZoneId): Instant {
-    val z = waktu.atZone(zona).withSecond(0).withNano(0)
-    return z.minusMinutes(z.minute % EngineConfig.GRID_MENIT).toInstant()
+    val lokal = waktu.atZone(zona).withSecond(0).withNano(0)
+    return lokal.minusMinutes(lokal.minute % EngineConfig.GRID_MENIT).toInstant()
 }
 
 /** Rounds up to the [EngineConfig.GRID_MENIT] grid in local time. */

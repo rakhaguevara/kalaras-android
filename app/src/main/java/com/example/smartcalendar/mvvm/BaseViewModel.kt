@@ -1,4 +1,4 @@
-package com.example.smartcalendar.core.mvvm
+package com.example.smartcalendar.mvvm
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.channels.Channel

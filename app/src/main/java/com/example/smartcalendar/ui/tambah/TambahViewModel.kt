@@ -1,29 +1,26 @@
-package com.example.smartcalendar.feature.tambah
+package com.example.smartcalendar.ui.tambah
 
 import androidx.lifecycle.viewModelScope
-import com.example.smartcalendar.core.mvvm.BaseViewModel
-import com.example.smartcalendar.domain.Jam
-import com.example.smartcalendar.domain.KalenderRepository
-import com.example.smartcalendar.domain.ai.LayananAi
+import com.example.smartcalendar.data.Jam
+import com.example.smartcalendar.data.KalenderRepository
+import com.example.smartcalendar.data.ai.LayananAi
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.SlotAlternatif
 import com.example.smartcalendar.engine.StatusAcara
 import com.example.smartcalendar.engine.simulasi
+import com.example.smartcalendar.mvvm.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal class TambahViewModel(
-    private val repo: KalenderRepository,
-    private val ai: LayananAi,
-    private val jam: Jam,
-) : BaseViewModel<TambahUiState, TambahEvent, TambahEfek>(
-    TambahUiState(
-        contoh = repo.keadaan.value.contohKalimat,
-        zona = jam.zona,
-        hariIni = jam.hariIni(),
-    ),
-) {
+internal class TambahViewModel(private val repo: KalenderRepository, private val ai: LayananAi, private val jam: Jam) :
+    BaseViewModel<TambahUiState, TambahEvent, TambahEfek>(
+        TambahUiState(
+            contoh = repo.keadaan.value.contohKalimat,
+            zona = jam.zona,
+            hariIni = jam.hariIni(),
+        ),
+    ) {
     override fun tangani(event: TambahEvent) = when (event) {
         is TambahEvent.PilihTab -> pilihTab(event.tab)
         is TambahEvent.UbahTeks -> ubah { it.copy(teks = event.teks) }
@@ -46,8 +43,8 @@ internal class TambahViewModel(
         if (tab == TabInput.MANUAL) isiManual()
     }
 
-    private fun ubahLokasi(idForm: String, lokasi: String) = ubah { u ->
-        u.copy(form = u.form.map { if (it.id == idForm) it.copy(lokasi = lokasi) else it })
+    private fun ubahLokasi(idForm: String, lokasi: String) = ubah { ui ->
+        ui.copy(form = ui.form.map { if (it.id == idForm) it.copy(lokasi = lokasi) else it })
     }
 
     private fun ekstrak() {
@@ -74,29 +71,35 @@ internal class TambahViewModel(
     private fun kembaliKeTulis() = ubah { it.copy(tahap = Tahap.TULIS, form = emptyList(), hasil = null) }
 
     private fun kembali() {
-        val u = state.value
-        when (u.tahap) {
+        val ui = state.value
+        when (ui.tahap) {
             Tahap.TULIS, Tahap.MEMBACA -> kirim(TambahEfek.Tutup(null))
+
             Tahap.PERIKSA -> kembaliKeTulis()
+
             // Opened straight from a draft: there is no form to return to.
             Tahap.MENGHITUNG, Tahap.KEPUTUSAN ->
-                if (u.form.isEmpty()) kirim(TambahEfek.Tutup(null))
-                else ubah { it.copy(tahap = Tahap.PERIKSA, hasil = null, koreksi = null) }
+                if (ui.form.isEmpty()) {
+                    kirim(TambahEfek.Tutup(null))
+                } else {
+                    ubah { it.copy(tahap = Tahap.PERIKSA, hasil = null, koreksi = null) }
+                }
         }
     }
 
     private fun hitungDampak() {
-        val u = state.value
-        if (!u.semuaLengkap) return
-        hitung(u.form.flatMap { keAcara(it, jam.hariIni(), jam.zona) })
+        val ui = state.value
+        if (!ui.semuaLengkap) return
+        hitung(ui.form.flatMap { keAcara(it, jam.hariIni(), jam.zona) })
     }
 
     private fun hitung(draf: List<Acara>) {
         ubah { it.copy(tahap = Tahap.MENGHITUNG, draf = draf) }
         viewModelScope.launch {
-            val k = repo.keadaan.value
-            val hasil = withContext(Dispatchers.Default) { simulasi(k.kalender, draf, k.profil, jam.sekarang()) }
-            val penjelasan = ai.jelaskan(hasil, k.profil.zona)
+            val keadaan = repo.keadaan.value
+            val hasil =
+                withContext(Dispatchers.Default) { simulasi(keadaan.kalender, draf, keadaan.profil, jam.sekarang()) }
+            val penjelasan = ai.jelaskan(hasil, keadaan.profil.zona)
             ubah { it.copy(tahap = Tahap.KEPUTUSAN, draf = draf, hasil = hasil, penjelasan = penjelasan) }
         }
     }

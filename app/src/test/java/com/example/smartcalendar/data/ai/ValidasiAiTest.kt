@@ -1,6 +1,5 @@
 package com.example.smartcalendar.data.ai
 
-import com.example.smartcalendar.domain.ai.JenisTanggal
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.Kalender
@@ -32,11 +31,15 @@ class ValidasiAiTest {
 
     @Test
     fun extractEventContohPtd() {
-        val r = parse(ExtractEventResponse.serializer(), """
+        val r =
+            parse(
+                ExtractEventResponse.serializer(),
+                """
             {"acara":[{"judul":"Rapat divisi","kategori":"organisasi","mulai":"2026-11-25T19:00:00+07:00",
             "selesai":"2026-11-25T21:00:00+07:00","aturan_ulang":null,"lokasi":"Gedung Kuliah","keyakinan":0.9,
             "catatan":null}],"perlu_konfirmasi":["selesai"]}
-        """)
+        """,
+            )
         val d = validasiExtractEvent(r).single()
         assertEquals(KategoriAcara.ORGANISASI, d.kategori)
         assertEquals(setOf("selesai"), d.perluKonfirmasi)
@@ -47,13 +50,17 @@ class ValidasiAiTest {
 
     @Test
     fun extractEventBidangTidakPastiDitandaiBukanDitebak() {
-        val r = parse(ExtractEventResponse.serializer(), """
+        val r =
+            parse(
+                ExtractEventResponse.serializer(),
+                """
             {"acara":[
               {"judul":"Rapat","kategori":"rapat","mulai":"besok","selesai":null},
               {"judul":" ","kategori":"kuliah","mulai":"2026-11-25T10:00:00+07:00","selesai":"2026-11-25T09:00:00+07:00"},
               {"judul":"UKM","kategori":"organisasi","mulai":"2026-11-25T19:00:00+07:00","selesai":"2026-11-25T21:00:00+07:00","aturan_ulang":"FREQ=MONTHLY"}
             ]}
-        """)
+        """,
+            )
         val (a, b, c) = validasiExtractEvent(r)
         assertEquals(setOf("kategori", "mulai", "selesai"), a.perluKonfirmasi)
         assertNull(a.keAcara("a"))
@@ -67,13 +74,17 @@ class ValidasiAiTest {
 
     @Test
     fun breakdownContohPtd() {
-        val r = parse(BreakdownResponse.serializer(), """
+        val r =
+            parse(
+                BreakdownResponse.serializer(),
+                """
             {"langkah":[
               {"urutan":2,"judul":"Draf pertama","estimasi_jam_min":5,"estimasi_jam_maks":8},
               {"urutan":1,"judul":"Riset dan kerangka","estimasi_jam_min":3,"estimasi_jam_maks":5},
               {"urutan":3,"judul":"Revisi dan pengiriman","estimasi_jam_min":2,"estimasi_jam_maks":4}
             ],"catatan":null}
-        """)
+        """,
+            )
         val langkah = (validasiBreakdown(r) as HasilValidasi.Sah).nilai
         assertEquals(listOf("Riset dan kerangka", "Draf pertama", "Revisi dan pengiriman"), langkah.map { it.judul })
         assertEquals(listOf(1, 2, 3), langkah.map { it.urutan })
@@ -95,13 +106,17 @@ class ValidasiAiTest {
 
     @Test
     fun readDocumentContohPtd() {
-        val r = parse(ReadDocumentResponse.serializer(), """
+        val r =
+            parse(
+                ReadDocumentResponse.serializer(),
+                """
             {"acara":{"nama":"Lomba Contoh 2027","penyelenggara":"Himpunan Contoh"},
              "tanggal_penting":[
                {"jenis":"pengumpulan","judul":"Batas pengumpulan karya","mulai":"2027-02-20","selesai":"2027-02-20","jam":"23:59","keyakinan":0.9,"sumber":"poster, bagian bawah"},
                {"jenis":"final","judul":"Babak final","mulai":"2027-03-15","selesai":"2027-03-16","jam":null,"keyakinan":0.7,"sumber":"halaman 4"}
              ],"perlu_konfirmasi":["jam final","tahun"]}
-        """)
+        """,
+            )
         val h = validasiReadDocument(r)
         assertEquals("Lomba Contoh 2027", h.namaAcara)
         assertEquals(2, h.tanggal.size)
@@ -145,7 +160,9 @@ class ValidasiAiTest {
     private fun hasilJedaKurang(): HasilSimulasi {
         val kamis = LocalDate.of(2026, 12, 17)
         fun a(id: String, m: String, s: String) = Acara(
-            id, id, KategoriAcara.KULIAH,
+            id,
+            id,
+            KategoriAcara.KULIAH,
             kamis.atTime(LocalTime.parse(m)).atZone(zona).toInstant(),
             kamis.atTime(LocalTime.parse(s)).atZone(zona).toInstant(),
         )
@@ -173,7 +190,11 @@ class ValidasiAiTest {
         assertEquals(Keputusan.BISA_DENGAN_SYARAT, hasil.keputusan)
         val req = permintaanPenjelasan(hasil, zona)
 
-        val baik = ExplainResultResponse("Kegiatan ini muat, tetapi hari Kamis jedamu hanya 10 menit.", listOf("Geser sedikit supaya jeda 30 menit."))
+        val baik =
+            ExplainResultResponse(
+                "Kegiatan ini muat, tetapi hari Kamis jedamu hanya 10 menit.",
+                listOf("Geser sedikit supaya jeda 30 menit."),
+            )
         assertTrue(validasiPenjelasan(baik, req))
         assertEquals(baik.ringkasan, pilihPenjelasan(baik, hasil, zona).ringkasan)
 
