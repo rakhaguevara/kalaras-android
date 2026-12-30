@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.TingkatCheckin
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.ChipPilih
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.theme.Warna
 
@@ -39,13 +39,11 @@ internal fun KartuCheckin(ui: BebanUiState, onCheckin: (TingkatCheckin) -> Unit)
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TingkatCheckin.entries.forEach { tingkat ->
-                FilterChip(
-                    selected = ui.checkinHariIni == tingkat,
-                    onClick = { onCheckin(tingkat) },
-                    label = {
-                        Text(tingkat.label)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+                ChipPilih(
+                    tingkat.label,
+                    ui.checkinHariIni == tingkat,
+                    { onCheckin(tingkat) },
+                    Modifier.fillMaxWidth(),
                 )
             }
         }

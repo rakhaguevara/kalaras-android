@@ -111,7 +111,7 @@ internal fun SheetDetail(detail: DetailAcara, bentrok: List<Bentrok>, zona: Zone
                     "Simpan ke kalender",
                     { onEvent(KalenderEvent.AktifkanDraf) },
                     Modifier.fillMaxWidth(),
-                    nada = NadaLembut.MINT,
+                    nada = NadaLembut.KUNING,
                 )
 
                 TombolTeks(

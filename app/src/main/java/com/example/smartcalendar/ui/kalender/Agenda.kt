@@ -7,24 +7,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.Acara
@@ -32,12 +27,17 @@ import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kategori
 import com.example.smartcalendar.ui.komponen.ChipBeban
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KakiStatus
+import com.example.smartcalendar.ui.komponen.KartuJadwal
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
 import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.komponen.rentangJam
 import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.StatusPadat
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
 import java.time.Duration
@@ -59,39 +59,36 @@ internal fun AgendaHari(
     tidakAdaAcaraMingguIni: Boolean,
     onAcaraKlik: (Acara) -> Unit,
 ) {
-    KartuPermukaan(
-        modifier = Modifier
+    Column(
+        Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        padding = 16.dp,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 tanggal.panjang(),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
             )
+            rincian?.let { ChipBeban(it.skor, it.kategori) }
+        }
 
-            if (rincian != null) {
-                val kapasitasSisa =
-                    (kapasitasJam - rincian.totalJam).coerceAtLeast(0.0)
+        if (rincian != null) {
+            val kapasitasSisa = (kapasitasJam - rincian.totalJam).coerceAtLeast(0.0)
 
-                Text(
-                    "Terisi ${angkaJam(rincian.totalJam)} jam · " +
-                        "sisa ${angkaJam(kapasitasSisa)} jam dari " +
-                        "${angkaJam(kapasitasJam)} jam",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Warna.onSurfaceMuted,
-                )
+            Text(
+                "Terisi ${angkaJam(rincian.totalJam)} jam · " +
+                    "sisa ${angkaJam(kapasitasSisa)} jam dari " +
+                    "${angkaJam(kapasitasJam)} jam",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Warna.onSurfaceMuted,
+            )
+        }
 
-                ChipBeban(rincian.skor, rincian.kategori)
-            }
-
-            if (acara.isNotEmpty()) {
-                HorizontalDivider(color = Warna.outline)
-
+        if (acara.isNotEmpty()) {
+            // No spacing here: the rail on the left must run unbroken from event to event.
+            Column {
                 DaftarTimeline(
                     acara = acara,
                     zona = zona,
@@ -101,12 +98,12 @@ internal fun AgendaHari(
                     tampilkanJeda = filter == Filter.SEMUA,
                     onAcaraKlik = onAcaraKlik,
                 )
-            } else {
-                TeksKosong(
-                    filter = filter,
-                    tidakAdaAcaraMingguIni = tidakAdaAcaraMingguIni,
-                )
             }
+        } else {
+            TeksKosong(
+                filter = filter,
+                tidakAdaAcaraMingguIni = tidakAdaAcaraMingguIni,
+            )
         }
     }
 }
@@ -158,18 +155,25 @@ internal fun DaftarTimeline(
     }
 }
 
+/** Blue rail on the left, with a dot where an event starts. */
+@Composable
+private fun BarisRel(titik: Boolean, isi: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val x = 6.dp.toPx()
+                drawLine(Warna.biru, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+                if (titik) drawCircle(Warna.biru, radius = 6.dp.toPx(), center = Offset(x, 24.dp.toPx()))
+            }
+            .padding(start = 24.dp, bottom = 8.dp),
+    ) { isi() }
+}
+
 @Composable
 internal fun BarisTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onClick: () -> Unit) {
-    val warnaKategori = acara.kategori.warna()
-
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        KolomJam(acara, zona)
-
-        KartuAcaraTimeline(acara, bentrok, onClick, Modifier.weight(1f))
+    BarisRel(titik = true) {
+        KartuAcaraTimeline(acara, zona, bentrok, onClick)
     }
 }
 
@@ -190,23 +194,11 @@ internal fun TeksJeda(menit: Long, kurang: Boolean) {
         "Jeda $menit mnt · $nilai"
     }
 
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = 70.dp, top = 2.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "⋮",
-            color = Warna.outlineStrong,
-        )
-
-        Spacer(Modifier.width(10.dp))
-
+    BarisRel(titik = false) {
         Text(
             teks,
             style = MaterialTheme.typography.bodyMedium,
-            color = Warna.onSurfaceMuted,
+            color = if (kurang) Warna.caution else Warna.onSurfaceMuted,
         )
     }
 }
@@ -269,12 +261,8 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
         modifier = Modifier
             .fillMaxWidth()
             .clip(Bentuk.lg)
-            .background(Warna.surface)
-            .border(
-                width = if (bentrok) 1.5.dp else 1.dp,
-                color = if (bentrok) Warna.caution else Warna.outline,
-                shape = Bentuk.lg,
-            )
+            .background(Warna.background)
+            .then(if (bentrok) Modifier.border(1.5.dp, Warna.caution, Bentuk.lg) else Modifier)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -283,11 +271,11 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
         Text(
             acara.mulai.jamTeks(zona),
             modifier = Modifier
-                .clip(Bentuk.md)
-                .background(Warna.surfaceAlt)
-                .padding(horizontal = 9.dp, vertical = 7.dp),
+                .clip(Bentuk.pil)
+                .background(Warna.primary)
+                .padding(horizontal = 10.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,
-            color = Warna.ink,
+            color = Warna.onPrimary,
         )
 
         Column(
@@ -318,13 +306,6 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelMedium,
             color = warnaKategori.garis,
-        )
-
-        Icon(
-            imageVector = Icons.Outlined.Image,
-            contentDescription = null,
-            tint = Warna.onSurfaceMuted,
-            modifier = Modifier.size(28.dp),
         )
     }
 }
@@ -382,57 +363,18 @@ internal fun KartuAgendaMinggu(
 }
 
 @Composable
-private fun KolomJam(acara: Acara, zona: ZoneId) {
-    Column(
-        Modifier.width(58.dp),
-        horizontalAlignment = Alignment.End,
-    ) {
-        Text(
-            acara.mulai.jamTeks(zona),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-        )
-
-        Spacer(Modifier.height(32.dp))
-
-        Text(
-            acara.selesai.jamTeks(zona),
-            style = MaterialTheme.typography.bodySmall,
-            color = Warna.onSurfaceMuted,
-        )
-    }
-}
-
-@Composable
-private fun KartuAcaraTimeline(acara: Acara, bentrok: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun KartuAcaraTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onClick: () -> Unit) {
     val warnaKategori = acara.kategori.warna()
-    KartuPermukaan(
-        modifier = modifier
-            .then(
-                if (bentrok) {
-                    Modifier.border(
-                        1.5.dp,
-                        Warna.alert,
-                        Bentuk.lg,
-                    )
-                } else {
-                    Modifier
-                },
-            )
-            .clickable(onClick = onClick),
-        padding = 14.dp,
-    ) {
+    KartuJadwal(Modifier.fillMaxWidth(), onClick) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    acara.judul,
+                    rentangJam(acara.mulai, acara.selesai, zona),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Warna.primaryContainer,
                 )
 
                 Text(
@@ -446,24 +388,18 @@ private fun KartuAcaraTimeline(acara: Acara, bentrok: Boolean, onClick: () -> Un
                 )
             }
 
+            Text(acara.judul, style = MaterialTheme.typography.titleMedium)
+
             acara.lokasi?.let { lokasi ->
                 Text(
-                    "⌖  ${labelLokasi(lokasi)}",
+                    labelLokasi(lokasi),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Warna.onSurfaceMuted,
+                    color = Warna.onPrimaryMuted,
                 )
             }
 
             if (bentrok) {
-                Text(
-                    "⚠  Ada bentrok atau jeda yang perlu diperiksa",
-                    modifier = Modifier
-                        .clip(Bentuk.md)
-                        .background(Warna.cautionContainer)
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Warna.onCautionContainer,
-                )
+                KakiStatus(StatusPadat, Ikon.Segitiga, "Ada bentrok atau jeda yang perlu diperiksa")
             }
         }
     }

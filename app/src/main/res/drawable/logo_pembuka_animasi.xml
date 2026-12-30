@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kotak membesar, lalu garis kalender tergambar. Selesai dalam 600 ms. -->
+<!-- Maskot membesar dari kakinya. Selesai dalam 400 ms. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:drawable="@drawable/logo_pembuka">
     <target android:name="logo">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="300"
+                android:duration="400"
                 android:interpolator="@android:interpolator/overshoot">
                 <propertyValuesHolder
                     android:propertyName="scaleX"
@@ -17,23 +17,6 @@
                     android:valueFrom="0.6"
                     android:valueTo="1" />
             </objectAnimator>
-        </aapt:attr>
-    </target>
-    <target android:name="kalender">
-        <aapt:attr name="android:animation">
-            <!-- Animator pertama menahan garis tetap kosong selama kotak membesar. -->
-            <set android:ordering="sequentially">
-                <objectAnimator
-                    android:duration="200"
-                    android:propertyName="trimPathEnd"
-                    android:valueFrom="0"
-                    android:valueTo="0" />
-                <objectAnimator
-                    android:duration="400"
-                    android:propertyName="trimPathEnd"
-                    android:valueFrom="0"
-                    android:valueTo="1" />
-            </set>
         </aapt:attr>
     </target>
 </animated-vector>

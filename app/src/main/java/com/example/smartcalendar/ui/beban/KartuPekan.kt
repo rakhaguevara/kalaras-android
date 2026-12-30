@@ -5,15 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,64 +22,40 @@ import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.kategori
+import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KartuMap
+import com.example.smartcalendar.ui.komponen.RingkasanSkor
 import com.example.smartcalendar.ui.komponen.hariSingkat
-import com.example.smartcalendar.ui.komponen.pendek
 import com.example.smartcalendar.ui.komponen.rentangMingguTanpaTahun
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
 import java.time.LocalDate
 
 @Composable
 internal fun KartuSkorPekan(ui: BebanUiState) {
-    KartuBeban {
-        Text(
-            "Beban pekan ini",
-            style = MaterialTheme.typography.labelLarge,
-            color = Warna.onSurfaceMuted,
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    KartuMap(
+        judul = "Beban pekan ini",
+        modifier = Modifier.fillMaxWidth(),
+        sudut = {
             Text(
-                text = "${ui.analisis.skor}",
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold,
+                rentangMingguTanpaTahun(ui.minggu),
+                modifier = Modifier
+                    .clip(Bentuk.pil)
+                    .background(Warna.surface)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = Warna.ink,
             )
-
-            Text(
-                text = " /100",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Warna.onSurfaceMuted,
-            )
-
-            Spacer(Modifier.weight(1f))
-
-            ChipStatus(ui.analisis.skor, kategori(ui.analisis.skor))
-        }
-
-        LinearProgressIndicator(
-            progress = { (ui.analisis.skor / 100f).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            color = kategori(ui.analisis.skor).warna().aksen,
-            trackColor = Warna.surfaceAlt,
-        )
-
-        Spacer(Modifier.height(4.dp))
-
-        Text(
-            text = if (ui.analisis.rawan) {
-                "Pekan ini perlu perhatian karena terdapat beberapa hari dengan beban tinggi."
+        },
+    ) {
+        RingkasanSkor(
+            skor = ui.analisis.skor,
+            keterangan = if (ui.analisis.rawan) {
+                "Beberapa hari bebannya tinggi. Coba geser yang bisa digeser."
             } else {
-                "Pekan ini masih relatif terkendali berdasarkan analisis beban harian."
+                "Pekan ini masih terkendali."
             },
-            style = MaterialTheme.typography.bodySmall,
-            color = Warna.onSurfaceMuted,
         )
     }
 }
@@ -130,8 +104,8 @@ private fun NavigasiPeta(minggu: LocalDate, onMingguSebelumnya: () -> Unit, onMi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        TextButton(onClick = onMingguSebelumnya) {
-            Text("‹ Sebelumnya")
+        IconButton(onClick = onMingguSebelumnya) {
+            Icon(Ikon.Kiri, contentDescription = "Minggu sebelumnya")
         }
 
         Text(
@@ -140,8 +114,8 @@ private fun NavigasiPeta(minggu: LocalDate, onMingguSebelumnya: () -> Unit, onMi
             textAlign = TextAlign.Center,
         )
 
-        TextButton(onClick = onMingguBerikutnya) {
-            Text("Berikutnya ›")
+        IconButton(onClick = onMingguBerikutnya) {
+            Icon(Ikon.Kanan, contentDescription = "Minggu berikutnya")
         }
     }
 }

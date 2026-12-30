@@ -1,6 +1,8 @@
 package com.example.smartcalendar.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,37 +25,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.R
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import kotlinx.coroutines.launch
 
-/** One onboarding page. Swap [ikon] for your own illustration in [Ilustrasi]. */
-private data class Halaman(val judul: String, val isi: String, val ikon: ImageVector)
+/** One onboarding page; [maskot] is the drawable of its pose. */
+private data class Halaman(val judul: String, val isi: String, @param:DrawableRes val maskot: Int)
 
-// Template text and icons: replace with the final design.
 private val HALAMAN = listOf(
     Halaman(
         judul = "Semua jadwalmu di satu tempat",
         isi = "Kuliah, organisasi, kerja, dan tugas terlihat dalam satu kalender.",
-        ikon = Ikon.Kalender,
+        maskot = R.drawable.maskot_lari,
     ),
     Halaman(
         judul = "Cek dulu sebelum bilang iya",
         isi = "Lihat apakah kegiatan baru bentrok dengan jadwalmu.",
-        ikon = Ikon.Tugas,
+        maskot = R.drawable.maskot_pikir,
     ),
     Halaman(
         judul = "Tahu kapan minggumu penuh",
         isi = "Geser jadwal sebelum semuanya menumpuk.",
-        ikon = Ikon.Beban,
+        maskot = R.drawable.maskot_ide,
     ),
 )
 
@@ -102,7 +103,7 @@ private fun IsiHalaman(halaman: Halaman) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Ilustrasi(halaman.ikon)
+        Ilustrasi(halaman.maskot)
         Text(
             halaman.judul,
             style = MaterialTheme.typography.headlineLarge,
@@ -118,14 +119,12 @@ private fun IsiHalaman(halaman: Halaman) {
     }
 }
 
-/** Placeholder for the artwork of a page. */
+/** The mascot standing in front of a blue disc. */
 @Composable
-private fun Ilustrasi(ikon: ImageVector) {
-    Box(
-        Modifier.padding(bottom = 12.dp).size(200.dp).clip(Bentuk.lg).background(Warna.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(ikon, contentDescription = null, tint = Warna.onPrimaryContainer, modifier = Modifier.size(72.dp))
+private fun Ilustrasi(@DrawableRes maskot: Int) {
+    Box(Modifier.padding(bottom = 16.dp).size(280.dp), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.size(240.dp).clip(CircleShape).background(Warna.biru))
+        Image(painterResource(maskot), contentDescription = null, modifier = Modifier.size(260.dp))
     }
 }
 

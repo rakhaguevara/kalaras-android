@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -179,22 +179,21 @@ private fun BilahAtas(kapasitasJam: Double) {
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .background(Warna.primaryContainer.copy(alpha = 0.45f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .size(42.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Warna.primary),
+                .clip(CircleShape)
+                .background(Warna.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Ikon.Kalender,
                 contentDescription = null,
-                tint = Warna.onPrimary,
-                modifier = Modifier.size(25.dp),
+                tint = Warna.onPrimaryContainer,
+                modifier = Modifier.size(24.dp),
             )
         }
 
@@ -236,8 +235,7 @@ private fun BilahBawah(nav: NavHostController, aktif: Tujuan, onTambah: () -> Un
             modifier = Modifier
                 .weight(1f, fill = false)
                 .clip(CircleShape)
-                .background(Warna.surface.copy(alpha = 0.96f))
-                .border(1.dp, Warna.outline, CircleShape)
+                .background(Warna.primary)
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -245,7 +243,13 @@ private fun BilahBawah(nav: NavHostController, aktif: Tujuan, onTambah: () -> Un
             TUJUAN.forEach { tujuan ->
                 val dipilih = tujuan == aktif
 
-                ItemTab(tujuan, dipilih = tujuan == aktif, onClick = { nav.bukaTab(tujuan.rute) })
+                ItemTab(
+                    tujuan,
+                    dipilih,
+                    onClick = { nav.bukaTab(tujuan.rute) },
+                    // Measured last: with a large font its label shortens instead of pushing a tab out.
+                    modifier = if (dipilih) Modifier.weight(1f, fill = false) else Modifier,
+                )
             }
         }
 
@@ -256,9 +260,9 @@ private fun BilahBawah(nav: NavHostController, aktif: Tujuan, onTambah: () -> Un
 }
 
 @Composable
-private fun ItemTab(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit) {
+private fun ItemTab(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clip(CircleShape)
             .background(
                 if (dipilih) {
@@ -282,7 +286,7 @@ private fun ItemTab(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit) {
             tint = if (dipilih) {
                 Warna.onPrimaryContainer
             } else {
-                Warna.onSurfaceMuted
+                Warna.onPrimaryMuted
             },
         )
 
@@ -291,6 +295,8 @@ private fun ItemTab(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit) {
                 text = tujuan.label,
                 style = MaterialTheme.typography.labelLarge,
                 color = Warna.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -302,14 +308,14 @@ private fun TombolTambahBulat(onClick: () -> Unit) {
         modifier = Modifier
             .size(62.dp)
             .clip(CircleShape)
-            .background(Warna.primary)
+            .background(Warna.primaryContainer)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Ikon.Tambah,
             contentDescription = "Tambah atau cek kegiatan",
-            tint = Warna.onPrimary,
+            tint = Warna.onPrimaryContainer,
             modifier = Modifier.size(28.dp),
         )
     }

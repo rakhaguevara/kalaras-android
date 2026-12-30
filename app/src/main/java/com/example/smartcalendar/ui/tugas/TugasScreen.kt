@@ -1,11 +1,13 @@
 package com.example.smartcalendar.ui.tugas
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.smartcalendar.R
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
@@ -96,11 +100,18 @@ private fun TugasBelumSelesai(state: TugasUiState, onEvent: (TugasEvent) -> Unit
         TombolTeks("Tambah tugas", { onEvent(TugasEvent.BukaForm) })
     }
     if (state.belum.isEmpty()) {
-        Text(
-            "Tidak ada tugas yang menunggu.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Warna.onSurfaceMuted,
-        )
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(painterResource(R.drawable.maskot_kopi), contentDescription = null, Modifier.height(160.dp))
+            Text(
+                "Tidak ada tugas yang menunggu.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Warna.onSurfaceMuted,
+            )
+        }
     }
     state.belum.forEach { baris ->
         KartuTugas(

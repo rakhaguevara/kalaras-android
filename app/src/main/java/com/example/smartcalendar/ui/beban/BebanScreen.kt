@@ -1,15 +1,11 @@
 package com.example.smartcalendar.ui.beban
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -59,9 +53,15 @@ internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
             color = Warna.onSurfaceMuted,
         )
 
-        TabBebanSelector(
-            tab = ui.tab,
+        KontrolSegmen(
+            pilihan = listOf(
+                TabBeban.MINGGU to "Minggu ini",
+                TabBeban.SEMESTER to "Semester",
+                TabBeban.REVIEW to "Review",
+            ),
+            terpilih = ui.tab,
             onPilih = { onEvent(BebanEvent.PilihTab(it)) },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         when (ui.tab) {
@@ -78,46 +78,6 @@ internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
     }
 
     LembarRincian(ui, onEvent)
-}
-
-@Composable
-internal fun TabBebanSelector(tab: TabBeban, onPilih: (TabBeban) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
-            .background(Warna.surfaceAlt)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        listOf(
-            TabBeban.MINGGU to "Minggu ini",
-            TabBeban.SEMESTER to "Semester",
-            TabBeban.REVIEW to "Review",
-        ).forEach { (item, judul) ->
-            val aktif = tab == item
-
-            Text(
-                text = judul,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(
-                        if (aktif) Warna.surface else Color.Transparent,
-                    )
-                    .clickable { onPilih(item) }
-                    .padding(vertical = 11.dp),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (aktif) {
-                    FontWeight.SemiBold
-                } else {
-                    FontWeight.Normal
-                },
-                color = Warna.onSurface,
-            )
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -2,7 +2,6 @@ package com.example.smartcalendar.ui.tambah
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -40,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KerangkaAi
+import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.komponen.Memuat
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.theme.Warna
@@ -168,46 +166,12 @@ private fun KepalaTambah(onTutup: () -> Unit) {
 
 @Composable
 private fun TabPilihanInput(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 22.dp)
-            .clip(CircleShape)
-            .background(Warna.surfaceAlt)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        TabInput.entries.forEach { tab ->
-
-            val aktif = ui.tab == tab
-
-            Text(
-                text = tab.label,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(CircleShape)
-                    .background(
-                        if (aktif) {
-                            Warna.surface
-                        } else {
-                            Color.Transparent
-                        },
-                    )
-                    .clickable { onEvent(TambahEvent.PilihTab(tab)) }
-                    .padding(
-                        horizontal = 6.dp,
-                        vertical = 10.dp,
-                    ),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (aktif) {
-                    Warna.ink
-                } else {
-                    Warna.onSurfaceMuted
-                },
-            )
-        }
-    }
+    KontrolSegmen(
+        pilihan = TabInput.entries.map { it to it.label },
+        terpilih = ui.tab,
+        onPilih = { onEvent(TambahEvent.PilihTab(it)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+    )
 }
 
 @Composable

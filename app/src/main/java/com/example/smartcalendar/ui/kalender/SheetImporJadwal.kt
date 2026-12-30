@@ -1,9 +1,7 @@
 package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,16 +29,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.TombolSekunder
-import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 
@@ -124,49 +121,12 @@ private fun KepalaImpor(onTutup: () -> Unit) {
 
 @Composable
 private fun TabJenisBerkas(tabGambar: Boolean, onEvent: (KalenderEvent) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .clip(CircleShape)
-            .background(Warna.surfaceAlt)
-            .padding(4.dp),
-    ) {
-        listOf(
-            "Screenshot KRS",
-            "Berkas .ics",
-        ).forEachIndexed { index, label ->
-            val aktif = tabGambar == (index == 0)
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(CircleShape)
-                    .background(
-                        if (aktif) {
-                            Warna.surface
-                        } else {
-                            Color.Transparent
-                        },
-                    )
-                    .clickable {
-                        onEvent(KalenderEvent.PilihTabImpor(index == 0))
-                    }
-                    .padding(
-                        horizontal = 8.dp,
-                        vertical = 10.dp,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Warna.ink,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-    }
+    KontrolSegmen(
+        pilihan = listOf(true to "Screenshot KRS", false to "Berkas .ics"),
+        terpilih = tabGambar,
+        onPilih = { onEvent(KalenderEvent.PilihTabImpor(it)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+    )
 }
 
 @Composable

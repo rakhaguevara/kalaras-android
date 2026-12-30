@@ -17,8 +17,8 @@ import com.example.smartcalendar.ui.KerangkaViewModel
 import com.example.smartcalendar.ui.theme.KalarasTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-/** Long enough for the logo animation (600 ms) to finish, counted from process start. */
-private const val DURASI_LOGO_MS = 700L
+/** Long enough for the logo animation (400 ms) to finish, counted from process start. */
+private const val DURASI_LOGO_MS = 500L
 
 class MainActivity : ComponentActivity() {
     private val kerangka: KerangkaViewModel by viewModel()

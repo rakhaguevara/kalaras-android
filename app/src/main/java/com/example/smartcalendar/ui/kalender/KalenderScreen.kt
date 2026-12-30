@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.mvvm.KumpulkanEfek
-import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.KartuJadwal
 import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -101,17 +101,17 @@ private fun AksiCepat(onEvent: (KalenderEvent) -> Unit, onTambahKegiatan: () -> 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TombolUtama(
-            teks = "＋ Tambah kegiatan",
+            teks = "Tambah kegiatan",
             onClick = onTambahKegiatan,
         )
 
         TombolSekunder(
-            teks = "▢ Tempel WhatsApp",
+            teks = "Tempel WhatsApp",
             onClick = onTempelWhatsApp,
         )
 
         TombolSekunder(
-            teks = "⇧ Import",
+            teks = "Impor",
             onClick = { onEvent(KalenderEvent.BukaImpor) },
         )
     }
@@ -119,7 +119,7 @@ private fun AksiCepat(onEvent: (KalenderEvent) -> Unit, onTambahKegiatan: () -> 
 
 @Composable
 private fun KartuMinggu(ui: KalenderUiState, onEvent: (KalenderEvent) -> Unit) {
-    KartuPermukaan(
+    KartuJadwal(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),

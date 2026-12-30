@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,11 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
@@ -124,12 +122,17 @@ internal fun NavigasiMinggu(ui: KalenderUiState, onGeser: (Int) -> Unit, onHariI
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            ui.pilihan.dipilih.panjang(),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Text(ui.pilihan.dipilih.panjang(), style = MaterialTheme.typography.titleLarge)
+
+            Text(
+                rentangMinggu(ui.awal),
+                style = MaterialTheme.typography.bodySmall,
+                color = Warna.onPrimaryMuted,
+            )
+        }
+
+        TombolTeks("Hari ini", onHariIni, warna = Warna.primaryContainer)
 
         IconButton(onClick = { onGeser(-1) }) {
             Icon(
@@ -145,25 +148,13 @@ internal fun NavigasiMinggu(ui: KalenderUiState, onGeser: (Int) -> Unit, onHariI
             )
         }
     }
-
-    Text(
-        rentangMinggu(ui.awal),
-        style = MaterialTheme.typography.bodySmall,
-        color = Warna.onSurfaceMuted,
-    )
-
-    TombolTeks(
-        teks = "Hari ini",
-        onClick = onHariIni,
-        modifier = Modifier.heightIn(min = 36.dp),
-    )
 }
 
 @Composable
 internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         (0L..6L).forEach { offset ->
             val tanggal = ui.awal.plusDays(offset)
@@ -174,12 +165,14 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(Bentuk.md)
+                    .clip(Bentuk.lg)
+                    .background(if (dipilih) Warna.primaryContainer else Warna.surface)
                     .clickable(role = Role.Tab) {
                         onPilih(tanggal)
                     }
-                    .padding(vertical = 6.dp)
+                    .padding(vertical = 8.dp)
                     .semantics {
+                        selected = dipilih
                         contentDescription = buildString {
                             append(tanggal.panjang())
                             rincian?.let {
@@ -192,19 +185,15 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
                 Text(
                     tanggal.hariSingkat(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Warna.onSurfaceMuted,
+                    color = if (dipilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted,
                 )
 
                 Box(
                     Modifier
                         .padding(vertical = 5.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (dipilih) Warna.primary else Color.Transparent,
-                        )
+                        .size(34.dp)
                         .then(
-                            if (hariIni && !dipilih) {
+                            if (hariIni) {
                                 Modifier.border(
                                     1.5.dp,
                                     Warna.primary,
@@ -219,11 +208,7 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
                     Text(
                         "${tanggal.dayOfMonth}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (dipilih) {
-                            Warna.onPrimary
-                        } else {
-                            Warna.onSurface
-                        },
+                        color = Warna.onSurface,
                     )
                 }
 
