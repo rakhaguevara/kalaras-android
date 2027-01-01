@@ -13,9 +13,9 @@ Produk ini bukan kalender yang lebih rapi. Fungsi utamanya menjawab dua pertanya
 - **Tujuan dokumen:** menetapkan cakupan produk, logika inti, dan peran AI. Teknologi dan desain visual ada di dokumen terpisah (lihat Dokumen terkait).
 - **Konteks:** satu ide dibangun menjadi dua produk: PWA untuk babak final Hackvidia Arkavidia 11.0 (subtema AI for Daily Living, tim Salam 3 Jari, Universitas Islam Indonesia) dan aplikasi Android native untuk tugas akhir. Nama produk masih nama kerja.
 
-Status dokumen: final (diperbarui 6 Desember 2026). Semua angka target dan bobot skor di dokumen ini adalah asumsi awal yang perlu divalidasi. Revisi 25 November 2026: prioritas fitur dan nilai awal kapasitas disesuaikan dengan survei awal (lihat Temuan survei awal). Revisi 30 November 2026: dokumen dijadikan final; cakupan dipisah per produk (PWA dan Android), bagian teknologi dipindah ke PTD, label kategori beban disamakan menjadi ringan, padat, dan overload, dan keputusan yang sudah ditetapkan dipisah dari pertanyaan yang masih terbuka.
+Status dokumen: final (diperbarui 2 Januari 2027; tambahan 2 Januari 2027 hanya menyangkut versi Android). Semua angka target dan bobot skor di dokumen ini adalah asumsi awal yang perlu divalidasi. Revisi 25 November 2026: prioritas fitur dan nilai awal kapasitas disesuaikan dengan survei awal (lihat Temuan survei awal). Revisi 30 November 2026: dokumen dijadikan final; cakupan dipisah per produk (PWA dan Android), bagian teknologi dipindah ke PTD, label kategori beban disamakan menjadi ringan, padat, dan overload, dan keputusan yang sudah ditetapkan dipisah dari pertanyaan yang masih terbuka.
 
-**Catatan untuk AI pembaca:** PRD ini hanya menjelaskan apa yang dibangun dan mengapa: pengguna, fitur, alur, aturan produk, dan peran AI di dalam produk. Semua acuan penggunaan teknologi (bahasa, kerangka kerja, basis data, penyedia dan model AI, struktur kode, dan konvensi) ada di berkas PTD (Product Tech Document). Bila bagian teknologi di PRD ini berbeda dengan PTD, PTD yang berlaku. Jangan memilih teknologi sendiri; rujuk PTD, dan bila PTD belum menjawab, tanyakan dulu. Tampilan antarmuka (warna, tipografi, tata letak, komponen) diatur oleh DESIGN-PWA untuk ponsel dan DESIGN-Web untuk laptop dan desktop; bila ada selisih, perilaku produk mengikuti PRD dan visual mengikuti berkas DESIGN.
+**Catatan untuk AI pembaca:** PRD ini hanya menjelaskan apa yang dibangun dan mengapa: pengguna, fitur, alur, aturan produk, dan peran AI di dalam produk. Semua acuan penggunaan teknologi (bahasa, kerangka kerja, basis data, penyedia dan model AI, struktur kode, dan konvensi) ada di berkas PTD (Product Tech Document). Bila bagian teknologi di PRD ini berbeda dengan PTD, PTD yang berlaku. Jangan memilih teknologi sendiri; rujuk PTD, dan bila PTD belum menjawab, tanyakan dulu. Tampilan antarmuka (warna, tipografi, tata letak, komponen) diatur oleh DESIGN-PWA untuk ponsel dan DESIGN-Web untuk laptop dan desktop (versi Android: DESIGN-ANDROID); bila ada selisih, perilaku produk mengikuti PRD dan visual mengikuti berkas DESIGN.
 
 ## Produk dan dokumen terkait
 
@@ -28,7 +28,7 @@ Satu ide dan satu logika produk dipakai pada dua produk yang dibangun terpisah. 
 | Bentuk | Progressive Web App: mobile-first untuk ponsel, tetap nyaman di laptop untuk juri | Aplikasi Android native |
 | Cakupan fitur | Tahap 1, dipotong sesuai tabel di bawah | Tahap 1 lebih dulu; selanjutnya mengikuti kebutuhan tugas akhir |
 | Acuan teknologi | PTD-PWA | PTD-Mobile |
-| Acuan desain | DESIGN-PWA (ponsel) dan DESIGN-Web (laptop dan desktop) | Belum disusun |
+| Acuan desain | DESIGN-PWA (ponsel) dan DESIGN-Web (laptop dan desktop) | DESIGN-ANDROID (warna, gaya, maskot, aset 3D); huruf dan bentuk mengikuti DESIGN-PWA |
 
 Aturan Hacking Day mengikat versi PWA: produk fungsional hanya boleh dikembangkan selama sesi berlangsung. Karena itu, kode, migrasi basis data, fungsi server, dan data uji tidak dipindahkan di antara kedua produk. Rincian kepatuhan ada di PTD-PWA (bagian 2 dan 14).
 
@@ -51,8 +51,49 @@ Aturan Hacking Day mengikat versi PWA: produk fungsional hanya boleh dikembangka
 | Login dan penyimpanan akun | Dipotong lebih dulu bila waktu mepet | Mode demo menjadi jalur utama |
 | F11 sampai F15 | Tidak dibangun | Tahap 2 dan 3 |
 
+### Tambahan versi Android
+
+Fitur di bawah hanya untuk aplikasi Android (tugas akhir). Versi PWA tidak berubah.
+
+| Tambahan | Isi | Batas saat ini |
+| --- | --- | --- |
+| Beranda dan lanskap | Pekan ditampilkan sebagai teras; tinggi teras adalah jam terisi, dengan garis batas kapasitas dan jadwal hari yang dipilih | |
+| Grup | Jam sibuk anggota (tanpa judul, tempat, atau skor), waktu kosong bersama, ajakan yang dijawab bisa atau bentrok, usul waktu baru, dan "Acara bareng". Berbagi bersifat dua arah dan bisa dimatikan | Data demo; belum ada sinkron antarpengguna |
+| Notifikasi ajakan | Lonceng di tiap halaman dengan jumlah ajakan yang menunggu | Di dalam aplikasi |
+| Akun | Onboarding; daftar dan masuk dengan email, Google, atau nomor HP; lupa kata sandi; hapus akun | Data jadwal belum tersimpan di akun |
+| Pengingat deadline | Notifikasi lokal (bukan push) untuk tugas yang mendekati tenggat tanpa slot kerja; diaktifkan pengguna | |
+| Widget layar utama | Beban, Tanggal, Deadline, dan Kalender | |
+| Tema | Ikuti HP, terang, atau gelap | |
+| Maskot dan aset | Kapibara, gunung, awan, dan rumput dari model 3D; bar jadwal dan map tugas bertampilan 3D. Suasana kapibara mengikuti jam terisi, bisa disembunyikan, dan tidak mengubah angka | |
+
+Grup mengubah batas lingkup semula ("kalender bersama antaranggota") khusus di Android: yang dibagikan hanya jam sibuk, tidak ada peran admin atau pengurus.
+
+### Keadaan versi Android per 2 Januari 2027
+
+Aplikasi berjalan dengan data demo dan respons AI tersimpan. Perubahan jadwal hilang saat aplikasi ditutup.
+
+| ID | Keadaan | Catatan |
+| --- | --- | --- |
+| F1 | Sebagian | Tampilan hari, minggu, dan bulan; tambah dan hapus. Mengubah acara yang sudah ada belum bisa |
+| F2 | Demo | Kalimat contoh dibaca dari respons tersimpan; selain itu diisi manual |
+| F3 | Tampilan saja | Screenshot KRS dan berkas .ics belum dibaca |
+| F4, F5 | Selesai | Dihitung mesin aturan |
+| F6 | Selesai | Simulasi sebelum dan sesudah |
+| F7 | Sebagian | Penjelasan dari templat; tombol "terlalu ketat" dan "terlalu longgar" belum mengkalibrasi skor |
+| F8 | Selesai | Profil kapasitas |
+| F9 | Belum | Templat organisasi belum ada |
+| F10 | Demo | Langkah dari respons tersimpan atau templat; penempatan oleh mesin aturan |
+| F11 | Selesai | Pengingat deadline lokal |
+| F12 | Belum | |
+| F13 | Demo | Tab Semester di Beban |
+| F14 | Demo | Tab Review di Beban, termasuk usulan kapasitas; tanpa AI |
+| F15 | Demo | Tempel pesan; respons tersimpan |
+| F16 | Demo | Hanya poster contoh; PDF belum |
+| F17 | Selesai | Poin, check-in, nasihat templat, dan kapibara |
+
 ### Dokumen terkait
 
+- DESIGN-ANDROID: warna, gaya, maskot, dan aset versi Android.
 - PTD-PWA: teknologi, arsitektur, kontrak AI, dan rencana 24 jam untuk versi PWA.
 - PTD-Mobile: teknologi dan arsitektur untuk versi Android.
 - DESIGN-PWA dan DESIGN-Web: sistem desain untuk ponsel dan untuk laptop dan desktop.
@@ -492,14 +533,20 @@ Kode sengaja dibuat ringkas agar mudah dibaca: dua modul, dengan pola MVVM satu 
 | Input kegiatan, simulasi, kartu keputusan | `app`, `ui/tambah` |
 | Tugas, pemecahan kegiatan, baca poster | `app`, `ui/tugas` |
 | Profil kapasitas | `app`, `ui/profil` |
+| Beranda | `app`, `ui/beranda` |
+| Grup, ajakan, notifikasi ajakan | `app`, `ui/grup` |
+| Onboarding, daftar, dan masuk | `app`, `ui/onboarding`, `ui/masuk` |
+| Pengingat deadline | `app`, `pengingat` |
+| Widget layar utama | `app`, `widget` |
 | Akses data dan AI (antarmuka dan implementasi) | `app`, `data` |
+| Model 3D dan pembuat gambar aset | `aset3d` (di luar modul Gradle) |
 
 Ketentuan yang menjaga prinsip produk:
 
 - Perhitungan hanya ada di modul `engine`, terpisah dari tampilan dan dari AI.
 - Layar hanya mengenal antarmuka data, sehingga data demo bisa diganti layanan nyata tanpa mengubah layar.
 
-Keadaan per 29 Desember 2026: aplikasi Android berjalan dengan data demo dan respons AI tersimpan; login, penyimpanan akun, dan panggilan AI nyata belum dipasang.
+Keadaan per 2 Januari 2027: aplikasi Android berjalan dengan data demo dan respons AI tersimpan; login sudah dipasang (Firebase Auth), sedangkan penyimpanan data akun dan panggilan AI nyata belum.
 
 ## Kebutuhan non-fungsional, privasi, dan keamanan
 
@@ -594,3 +641,4 @@ Hal berikut belum diputuskan dan perlu dijawab sebelum pengerjaan Tahap 1 pada v
 | 6 Desember 2026 | F10 naik ke Must Tahap 1; F16 (baca poster dan guidebook) dan F17 (poin overwhelmed, check-in, nasihat) ditambahkan; aturan penyusunan jadwal dan rumus poin ditambahkan pada Logika inti; model data, risiko, dan metrik disesuaikan; nama produk Kalaras dicatat. |
 | 29 Desember 2026 | Bagian Struktur kode (versi Android) ditambahkan: pembagian modul dan pola MVVM; rincian teknis di PTD-Mobile bagian 4. |
 | 29 Desember 2026 | Struktur kode Android diringkas dari sebelas modul menjadi dua (`app` dan `engine`); pola MVVM tetap. |
+| 2 Januari 2027 | Versi Android: bagian Tambahan versi Android (Beranda, Grup, akun, pengingat, widget, tema, aset 3D) dan keadaan tiap fitur ditambahkan; acuan desain Android dicatat; struktur kode disesuaikan. |

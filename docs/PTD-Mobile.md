@@ -116,7 +116,7 @@ Aturan yang berlaku untuk kedua opsi:
 |---|---|---|---|
 | ical4j | Impor berkas .ics | Tahap 2 | **[BELUM TERVERIFIKASI]** kecocokan dengan Android |
 | Google Calendar API | Impor otomatis | Tahap 2 | Perlu verifikasi aplikasi Google |
-| Penjadwal pengingat sistem (WorkManager) | Pengingat luar aplikasi | Tahap 2 | Demo hanya memakai pengingat dalam aplikasi |
+| Penjadwal pengingat sistem (WorkManager) | Pengingat luar aplikasi | Tahap 2 | Sudah dipakai untuk pengingat deadline |
 
 ---
 
@@ -153,7 +153,9 @@ Alur umum:
 4. Mesin aturan membaca data dari repository dan menghitung bentrok, skor beban, dan keputusan **di perangkat**, sehingga simulasi instan dan tetap jalan tanpa LLM.
 5. Hanya bila pengguna meminta ekstraksi atau penjelasan, aplikasi memanggil Edge Function; fungsi memanggil LLM dengan kunci rahasia dan mengembalikan JSON tervalidasi.
 
-Diagram dan alur di atas adalah **target** rancangan. Keadaan kode per 29 Desember 2026: aplikasi masih berjalan dengan data demo dan respons AI tersimpan; Firebase Auth untuk email, Google, dan nomor HP (SMS) sudah dipasang; supabase-kt dan Edge Function belum (dependensinya belum ada di `libs.versions.toml`).
+Diagram dan alur di atas adalah **target** rancangan. Keadaan kode per 2 Januari 2027: aplikasi masih berjalan dengan data demo dan respons AI tersimpan; Firebase Auth untuk email, Google, dan nomor HP (SMS) sudah dipasang; widget (Glance), pengingat deadline lokal (WorkManager), dan preferensi (DataStore) sudah dipakai; skema awal database ada di `supabase/migrations`, tetapi supabase-kt dan Edge Function belum (dependensinya belum ada di `libs.versions.toml`).
+
+Aset 3D: model Sculta di `aset3d/model` dirender `aset3d/buat.mjs` (butuh Node.js) menjadi PNG di `app/src/main/res/drawable-nodpi`. Ini alat di komputer pengembang, bukan bagian dari build Gradle.
 
 ### 4.1 Struktur modul
 
@@ -163,11 +165,13 @@ Dua modul Gradle. Pemisahan lain dilakukan dengan paket di dalam `:app`.
 engine/                 Mesin aturan, Kotlin murni, TANPA dependensi Android
 app/.../smartcalendar/
   ui/                   Navigasi, rangka layar, dan satu paket per layar
-    kalender/ beban/ tambah/ tugas/ profil/
+    onboarding/ masuk/ beranda/ kalender/ beban/ tambah/ tugas/ grup/ profil/
     komponen/ theme/    Komponen bersama dan token desain
   data/                 Antarmuka (KalenderRepository, LayananAi, Jam) dan implementasi demo
   mvvm/                 BaseViewModel, KumpulkanEfek, LogMvvm
+  pengingat/ widget/    Pengingat deadline dan widget layar utama
   di/                   Modul.kt, perakitan Koin
+aset3d/                 Model 3D dan pembuat PNG, di luar build Gradle
 supabase/               Migrasi SQL (Edge Function dan seed menyusul)
 ```
 
@@ -641,3 +645,4 @@ Bila langkah 2 atau 3 gagal, hentikan dan perbaiki integrasi Firebase-Supabase s
 | 2026-12-06 | Draf 2: F10 naik ke Tahap 1; F16 dan F17 ditambahkan; fungsi `read-document` dan `breakdown-activity`; tabel `dokumen` dan `checkin`; penyusun jadwal dan poin pada mesin aturan; notasi kapasitas `W` diperbaiki menjadi `K` |
 | 2026-12-29 | Bagian 4 diperbarui sesuai kode: struktur multi-modul (4.1), pola MVVM satu arah (4.2), kaidah penulisan kode (4.3), cara menambah fitur dan melacak galat (4.4); bagian 3, 11, dan 13 disesuaikan |
 | 2026-12-29 | Struktur diringkas menjadi dua modul (`:app`, `:engine`); `build-logic` dihapus; pola MVVM tetap (bagian 4, 11, 13) |
+| 2027-01-02 | Keadaan kode diperbarui (bagian 3.4 dan 4): widget, pengingat, skema awal database, dan alur aset 3D |

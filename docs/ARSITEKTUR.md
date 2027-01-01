@@ -7,7 +7,7 @@ Hanya ada dua modul.
 ```
 engine/    hitungan: bentrok, skor, poin, penyusunan jadwal (Kotlin murni)
 app/       aplikasinya
-  ui/        satu folder per layar: beranda, kalender, beban, tambah, tugas, grup, profil
+  ui/        satu folder per layar: onboarding, masuk, beranda, kalender, beban, tambah, tugas, grup, profil
     komponen/  komponen dan format yang dipakai bersama
     theme/     warna, tipografi, bentuk
   data/      sumber data: repository, AI, jam, data demo
@@ -15,6 +15,7 @@ app/       aplikasinya
   pengingat/ notifikasi deadline dan pekerja latar (WorkManager)
   widget/    widget layar utama (Glance)
   di/        Modul.kt, tempat semua objek dirakit
+aset3d/     model 3D dan skrip pembuat PNG (node aset3d/buat.mjs), di luar build Gradle
 ```
 
 Di disk, isi `app/` ada di `app/src/main/java/com/example/smartcalendar/`.

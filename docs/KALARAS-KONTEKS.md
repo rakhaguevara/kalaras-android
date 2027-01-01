@@ -1,4 +1,4 @@
-# Kalaras: konteks terbaru (diperbarui 6 Desember 2026, 01.35 WIB)
+# Kalaras: konteks terbaru (diperbarui 2 Januari 2027)
 
 Ringkasan satu halaman supaya chat lain di project Arka langsung tahu keadaan terakhir. Rincian lengkap ada di dokumen yang ditautkan di bawah.
 
@@ -14,6 +14,12 @@ Ringkasan satu halaman supaya chat lain di project Arka langsung tahu keadaan te
 - Energi ditampilkan sebagai **poin** dulu (makin merah makin overwhelmed), karakter pet menyusul nanti. Sumber poin: **jadwal + check-in perasaan harian**.
 - Tambah fitur **baca guidebook dan poster/flyer** menjadi daftar tanggal penting.
 - Fitur pemecahan/penjadwalan dan pembacaan poster boleh langsung dikerjakan (keduanya Must); poin lebih ringan.
+
+## Android per 2 Januari 2027
+- Berjalan dengan data demo dan respons AI tersimpan. Login (email, Google, nomor HP) sudah dipasang; penyimpanan data akun, Supabase, dan panggilan AI nyata belum.
+- Sudah ada: Beranda berlanskap, Beban (minggu, semester, review), Tugas dan baca poster contoh, Grup dan ajakan, widget, pengingat deadline lokal, tema terang dan gelap.
+- Keputusan pemilik (2 Januari 2027): kapibara, gunung, awan, rumput, folder, dan bar kalender bertampilan 3D. Model ada di `aset3d/`, dibuat dengan Sculta.
+- Keadaan tiap fitur F1 sampai F17 ada di PRD, bagian "Keadaan versi Android".
 
 ## Fitur yang berubah
 | ID | Fitur | Prioritas | Tahap |
@@ -57,4 +63,5 @@ Sembilan fitur Must kini: F1, F2, F4 sampai F8, F10, F16.
 - `claude/PTD-PWA.md`: teknologi, arsitektur, kontrak AI, rencana 24 jam untuk PWA (Draf 2).
 - `claude/PTD-Mobile.md`: teknologi dan arsitektur untuk Android (Draf 2).
 - `claude/DESIGN-PWA.md`, `claude/DESIGN-Web.md`: desain antarmuka.
+- `docs/DESIGN-ANDROID.md`: desain versi Android.
 - `Guidebook Hackvidia Arkavidia 11.0 1.pdf`: aturan dan jadwal lomba.
