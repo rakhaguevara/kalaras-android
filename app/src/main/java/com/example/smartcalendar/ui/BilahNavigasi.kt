@@ -83,9 +83,13 @@ private fun labelMuat(): Boolean {
 /** One button that blooms out of the plus. */
 internal data class AksiTambah(val label: String, val ikon: ImageVector, val onClick: () -> Unit)
 
-/** Where each action lands, seen from the plus button (PRD 7.11). */
-private val LETAK_AKSI =
-    listOf(DpOffset((-132).dp, (-88).dp), DpOffset((-68).dp, (-146).dp), DpOffset(0.dp, (-168).dp))
+/** Where each action lands, seen from the plus button: two by two, so four labels never touch. */
+private val LETAK_AKSI = listOf(
+    DpOffset((-104).dp, (-88).dp),
+    DpOffset(0.dp, (-88).dp),
+    DpOffset((-104).dp, (-180).dp),
+    DpOffset(0.dp, (-180).dp),
+)
 private const val JEDA_AKSI_MS = 45L
 private const val TUTUP_MS = 240
 

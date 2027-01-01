@@ -21,6 +21,17 @@ Susunan dan bentuk mengikuti v3; warnanya tetap palet biru di bawah ini, bukan c
 - Daftar memakai garis tipis, bukan kartu. Pindah tampilan dalam satu layar memakai `TabTeks`; `KontrolSegmen` hanya untuk pilihan di dalam formulir.
 - Strip setinggi status bar berwarna `biru` digambar sekali di `KerangkaAplikasi`, supaya isi yang digulir tidak menabrak jam.
 
+## 3D (2 Januari 2027, permintaan pemilik proyek)
+
+Menggantikan larangan bayangan 3D yang lama.
+
+- Kapibara, gunung, awan, dan rumput adalah model 3D di `aset3d/model/*.sculta` (alat: [Sculta](https://github.com/wrong-nebula/sculta)), dirender menjadi PNG di `res/drawable-nodpi`. PNG tidak disunting dengan tangan: ubah modelnya, lalu jalankan `node aset3d/buat.mjs`.
+- Gunung, awan, dan rumput dirender putih berbayang; warnanya dikalikan dari palet, jadi tema terang dan gelap tetap satu berkas.
+- Satu arah cahaya dari kiri atas: sisi atas terang, sisi kanan gelap.
+- Bar waktu memakai `timbul` (siku) atau `timbulBulat` (kartu dan sel kalender) di `ui/komponen/Timbul.kt`. Muka depan tetap seukuran datanya.
+- `KartuMap` adalah map tebal: punggung bertelinga, selembar kertas, dan sampul depan.
+- Yang tetap datar: tombol, isian, navigasi, ikon, ikon aplikasi, ikon notifikasi, dan layar pembuka.
+
 ## Warna (1 Januari 2027, dari paket `kalaras-paket-ai`)
 
 Datar: biru dan putih di atas latar abu kebiruan; di tema gelap, biru tua di atas latar biru kehitaman. Semua layar ikut tema, termasuk Tugas dan widget. Pengguna memilih tema di Profil: ikuti HP (bawaan), terang, atau gelap.
@@ -50,7 +61,7 @@ Nilai lengkap ada di `ui/theme/Color.kt` (`PaletTerang` dan `PaletGelap`); setia
 | `tepiPenuh` | #E5533D | #FF8A7A | Tepi teras |
 | `teman` | #7683A3 | #5D6C90 | Jam sibuk anggota grup |
 | `kosongBersama` | #BFE5C9 | #2C6146 | Waktu kosong bersama; teksnya `onKosongBersama` |
-| `catatanTempel` | empat pasang | empat pasang | Kertas dan selotip catatan tugas di Beranda |
+| `catatanTempel` | empat pasang | empat pasang | Kertas dan selotip catatan tugas di Beranda dan widget |
 
 - Warna status (aman, padat, bentrok), kategori, dan ungu untuk AI tetap terpisah dari warna utama.
 - `KartuMap` (map dengan telinga miring) hanya untuk beban minggu dan kartu tugas. Selebihnya `KartuPermukaan`.
@@ -63,19 +74,29 @@ Nilai lengkap ada di `ui/theme/Color.kt` (`PaletTerang` dan `PaletGelap`); setia
 ## Navigasi
 
 - Lima tujuan dalam kapsul mengambang: Beranda, Beban, Tugas, Grup, Profil. Kalender dibuka dari Beranda.
-- Tombol tambah di kanan kapsul membuka Undangan, Poster, dan Tugas.
+- Tombol tambah di kanan kapsul membuka Undangan, Poster, Tugas, dan Acara bareng.
+- Lonceng (`Lonceng.kt`) ada di kanan atas setiap halaman, dengan jumlah ajakan yang menunggu jawaban. Ia membuka halaman Notifikasi; ajakan dari semua grup dijawab di sana.
+- Ajakan yang kamu kirim atau kamu jawab bisa langsung masuk kalendermu, dan keluar lagi saat jawabannya berubah.
 - Pesan dengan "Urungkan" muncul di atas kapsul setelah perubahan yang bisa dibatalkan.
+
+## Widget
+
+Widget memakai bahasa bentuk yang sama dengan aplikasi dan ikut tema yang dipilih di Profil (`widget/LanskapWidget.kt`).
+
+- Beban: skor hari ini di langit, pekan ini sebagai teras, kapibara di hari ini. Tanggal: angka besar di langit, jumlah agenda di tanah.
+- Deadline: satu catatan tempel. Kalender: kepala berlangit, tab bergaris bawah, tugas di kertas catatan.
+- Peluncur tidak bisa memuat huruf aplikasi, jadi judul Sofia Sans digambar sebagai gambar (`Judul`); teks lain memakai huruf sistem.
 
 ## Karakter
 
 Satu: **kapibara** dengan jeruk di kepalanya, milik pemilik proyek. Maskot jingga (28 Desember 2026) sudah tidak dipakai.
 
-- Digambar di `ui/komponen/Kapibara.kt` dari bentuk di prototipe v3. Warnanya sama di tema terang dan gelap.
+- Model 3D-nya di `aset3d/model/kapibara.sculta` dan `kapibara_tidur.sculta`, mengikuti bentuk prototipe v3. Warnanya sama di tema terang dan gelap.
 - Tiga suasana: segar, biasa, mengantuk (tidur tanpa jeruk). Mengantuk, bukan sedih atau marah: tidak boleh membuat pengguna merasa bersalah.
 - Di lanskap ia berdiri di hari yang dipilih dan berjalan saat hari diganti. Suasananya dihitung dari jam terisi hari itu, tidak disimpan, dan tidak mengubah angka. Ketukan membuka alasannya. Pengguna bisa menyembunyikannya di Profil.
 - Di luar lanskap pakai `PanggungKapibara`: onboarding, masuk, baca poster. Maksimal satu per layar, tidak di navigasi atau di tiap kartu.
-- Ikon aplikasi, ikon notifikasi, dan layar pembuka memakai bentuk yang sama: `ic_launcher_*.xml`, `ic_notifikasi.xml`, `logo_pembuka.xml`. Bila bentuknya berubah, ubah juga berkas itu.
-- Selalu vektor, warna rata, tanpa bayangan 3D atau detail bulu. Bukan hasil generator gambar AI.
+- Ikon aplikasi, ikon notifikasi, dan layar pembuka masih memakai bentuk datar: `ic_launcher_*.xml`, `ic_notifikasi.xml`, `logo_pembuka.xml`. Widget memakai PNG `kapibara_*` dan `bukit_*` yang sama dengan aplikasi (gunungnya diwarnai rata).
+- Tanpa detail bulu. Bukan hasil generator gambar AI.
 
 Yang diambil dari Duolingo: tombol tebal yang terasa bisa ditekan, umpan balik langsung, kalimat pendek dan hangat. Yang tidak diambil: streak yang menekan, XP, konfeti di setiap aksi, notifikasi yang merajuk.
 

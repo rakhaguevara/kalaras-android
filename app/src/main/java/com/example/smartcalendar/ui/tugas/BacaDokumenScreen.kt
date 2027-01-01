@@ -43,6 +43,7 @@ import com.example.smartcalendar.ui.komponen.ChipPilih
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KerangkaAi
 import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.teks
@@ -76,6 +77,7 @@ internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit,
                 navigationIcon = {
                     IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
                 },
+                actions = { TombolNotifikasi() },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Warna.background),
             )
         },

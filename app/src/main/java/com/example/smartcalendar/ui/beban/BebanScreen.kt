@@ -1,6 +1,7 @@
 package com.example.smartcalendar.ui.beban
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -12,6 +13,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +22,7 @@ import com.example.smartcalendar.ui.RuangBilah
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.TabTeks
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
@@ -40,16 +43,22 @@ internal fun BebanRoute(onKapasitas: () -> Unit, tampilkanPesan: TampilkanPesan)
 internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, onKapasitas: () -> Unit) {
     // Each view draws its own sky, with the tabs at the top of it.
     val tab: @Composable () -> Unit = {
-        TabTeks(
-            listOf(
-                TabBeban.MINGGU to "Minggu ini",
-                TabBeban.SEMESTER to "Semester",
-                TabBeban.REVIEW to "Review",
-            ),
-            ui.tab,
-            { onEvent(BebanEvent.PilihTab(it)) },
-            Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 8.dp),
-        )
+        Row(
+            Modifier.statusBarsPadding().padding(start = 16.dp, end = 4.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TabTeks(
+                listOf(
+                    TabBeban.MINGGU to "Minggu ini",
+                    TabBeban.SEMESTER to "Semester",
+                    TabBeban.REVIEW to "Review",
+                ),
+                ui.tab,
+                { onEvent(BebanEvent.PilihTab(it)) },
+                Modifier.weight(1f),
+            )
+            TombolNotifikasi()
+        }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         when (ui.tab) {

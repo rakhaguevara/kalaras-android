@@ -37,6 +37,7 @@ import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
 import com.example.smartcalendar.ui.komponen.Pengatur
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.terasHari
@@ -111,8 +112,16 @@ private fun KepalaProfil(state: ProfilUiState, onBuka: (Panel) -> Unit) {
             null
         },
     ) {
-        Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 20.dp)) {
-            Text(state.nama, style = MaterialTheme.typography.displayMedium, color = Warna.ink)
+        Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    state.nama,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = Warna.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                TombolNotifikasi(Modifier.offset(x = 12.dp))
+            }
             if (state.sesi.prodi.isNotBlank()) {
                 Text(state.sesi.prodi, style = MaterialTheme.typography.bodyLarge, color = Warna.onBiruMuted)
             }

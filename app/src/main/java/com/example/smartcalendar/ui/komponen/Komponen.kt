@@ -30,7 +30,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -183,6 +183,7 @@ fun KartuJadwal(
 ) {
     Box(
         modifier
+            .timbulBulat(Warna.jadwal, 12.dp)
             .clip(Bentuk.lg)
             .background(Warna.jadwal)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
@@ -203,7 +204,12 @@ private val BentukTelinga = GenericShape { ukuran, _ ->
     close()
 }
 
-/** Card shaped like a folder: [judul] is on the slanted ear, [sudut] on the page next to it. */
+private val TEBAL_MAP = 6.dp
+
+/**
+ * Card shaped like a folder with depth: the back with its ear, a sheet of paper, and the front flap.
+ * [judul] is on the slanted ear, [sudut] on the page next to it.
+ */
 @Composable
 fun KartuMap(
     judul: String,
@@ -212,7 +218,10 @@ fun KartuMap(
     sudut: @Composable () -> Unit,
     isi: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier) {
+    val belakang = lerp(warna, Color.Black, 0.14f)
+    val sisi = lerp(warna, Color.Black, 0.3f)
+    val kertas = Warna.surface
+    Column(modifier.padding(bottom = TEBAL_MAP)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(
                 judul,
@@ -220,7 +229,7 @@ fun KartuMap(
                 color = Warna.ink,
                 modifier = Modifier
                     .clip(BentukTelinga)
-                    .background(warna)
+                    .background(belakang)
                     .padding(start = 14.dp, end = 14.dp + LERENG, top = 7.dp, bottom = 7.dp),
             )
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { sudut() }
@@ -228,9 +237,23 @@ fun KartuMap(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(Bentuk.lg.copy(topStart = CornerSize(0)))
-                .background(warna)
-                .padding(14.dp),
+                .drawBehind {
+                    val lengkung = CornerRadius(12.dp.toPx())
+                    val bibir = 12.dp.toPx()
+                    // Back, paper, then the front flap lifted off its own thickness.
+                    drawRoundRect(belakang, size = Size(size.width, bibir * 3), cornerRadius = lengkung)
+                    drawRect(belakang, size = Size(size.width / 2, bibir))
+                    drawRoundRect(
+                        kertas,
+                        topLeft = Offset(10.dp.toPx(), 4.dp.toPx()),
+                        size = Size(size.width - 20.dp.toPx(), bibir * 2),
+                        cornerRadius = CornerRadius(4.dp.toPx()),
+                    )
+                    val depan = Size(size.width, size.height - bibir)
+                    drawRoundRect(sisi, Offset(0f, bibir + TEBAL_MAP.toPx()), depan, lengkung)
+                    drawRoundRect(warna, Offset(0f, bibir), depan, lengkung)
+                }
+                .padding(start = 14.dp, end = 14.dp, top = 26.dp, bottom = 14.dp),
             content = isi,
         )
     }

@@ -1,0 +1,19 @@
+# Kapibara menghadap +X, tanah di z=0. buat.mjs mengisi mata (1 = melek) dan ayun (derajat kaki).
+def kaki(x, y, sudut) = capsule(0.18, 0.5) | rot(0, -sudut, 0) | move(x + 0.3*sin(sudut*pi/180), y, 0.8 - 0.4*cos(sudut*pi/180))
+
+jauh1 = kaki(-0.62, 0.36, ayun) | color(0.561, 0.373, 0.216)
+jauh2 = kaki(0.66, 0.36, -ayun) | color(0.561, 0.373, 0.216)
+badan = ellipsoid(1.15, 0.72, 0.7, segs=48, at=(-0.25,0,1.06)) | smooth_add(ellipsoid(0.62, 0.6, 0.68, segs=48, at=(0.45,0,1.28)), 0.25) | color(0.725, 0.51, 0.314)
+dekat1 = kaki(-0.82, -0.44, -ayun) | color(0.627, 0.427, 0.251)
+dekat2 = kaki(0.42, -0.44, ayun) | color(0.627, 0.427, 0.251)
+
+kepala = ellipsoid(0.58, 0.48, 0.48, segs=48, at=(0.92,0,1.8)) | smooth_add(ellipsoid(0.54, 0.37, 0.36, segs=48, at=(1.36,0,1.69)), 0.24) | color(0.725, 0.51, 0.314)
+hidung = ellipsoid(0.17, 0.3, 0.25, at=(1.76,0,1.69)) | color(0.478, 0.306, 0.176)
+lubang = sphere(0.05, at=(1.9,-0.14,1.77)) | add(sphere(0.05, at=(1.9,0.14,1.77))) | color(0.165, 0.11, 0.07)
+telinga = ellipsoid(0.13, 0.09, 0.19, at=(0.66,-0.3,2.22)) | add(ellipsoid(0.13, 0.09, 0.19, at=(0.66,0.3,2.22))) | color(0.478, 0.306, 0.176)
+bola = ellipsoid(0.1, 0.08, 0.1*mata, at=(1.18,-0.42,1.9)) | color(0.165, 0.11, 0.07)
+kilau = sphere(0.032, at=(1.21,(-0.5 if mata > 0.9 else 0),1.94)) | color(1, 1, 1)
+
+jeruk = sphere(0.29, segs=48, at=(0.86,0,2.48)) | color(0.941, 0.584, 0.169)
+tangkai = cyl(0.03, 0.12, at=(0.86,0,2.8)) | color(0.4, 0.28, 0.15)
+daun = ellipsoid(0.19, 0.11, 0.045, at=(1.02,0,2.83), rot=(0,-25,0)) | color(0.31, 0.467, 0.212)

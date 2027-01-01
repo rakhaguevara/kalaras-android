@@ -39,6 +39,7 @@ import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
 import com.example.smartcalendar.ui.komponen.LatarLanskap
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.bulan
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.label
@@ -95,22 +96,25 @@ private fun BerandaUiState.keteranganPetak(petak: PetakHari): String =
 
 @Composable
 private fun KalimatHari(ui: BerandaUiState, onGanti: () -> Unit) {
-    Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 8.dp)) {
-        Row {
+    Column(Modifier.statusBarsPadding().padding(start = 16.dp).padding(top = 12.dp, bottom = 8.dp)) {
+        Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (ui.dipilih == ui.hariIni) "Hari ini" else namaHari(ui.dipilih),
                 style = MaterialTheme.typography.displayMedium,
                 color = Warna.ink,
                 modifier = Modifier.weight(1f),
             )
+            TombolNotifikasi()
+        }
+        Row(Modifier.padding(end = 16.dp)) {
+            Text(
+                kalimatHari(ui),
+                style = MaterialTheme.typography.titleMedium,
+                color = Warna.ink,
+                modifier = Modifier.weight(1f).padding(top = 4.dp),
+            )
             TombolBulan(ui, onGanti)
         }
-        Text(
-            kalimatHari(ui),
-            style = MaterialTheme.typography.titleMedium,
-            color = Warna.ink,
-            modifier = Modifier.fillMaxWidth(0.72f).padding(top = 4.dp),
-        )
     }
 }
 

@@ -60,7 +60,10 @@ abstract class WidgetKalaras :
         provideContent {
             val sesi by preferensi.sesi.collectAsState(initial = null)
             val keadaan by repo.keadaan.collectAsState()
-            CompositionLocalProvider(LocalTema provides (sesi?.tema ?: Tema.PERANGKAT)) {
+            CompositionLocalProvider(
+                LocalTema provides (sesi?.tema ?: Tema.PERANGKAT),
+                LocalPetTampil provides (sesi?.petTampil ?: true),
+            ) {
                 when {
                     sesi == null -> Unit
                     sesi?.sudahMasuk != true -> BelumMasuk()
@@ -77,7 +80,7 @@ suspend fun perbaruiSemuaWidget(context: Context) {
 
 @Composable
 private fun BelumMasuk() {
-    Box(KARTU.padding(12.dp), contentAlignment = Alignment.Center) {
+    Box(kartu().padding(12.dp), contentAlignment = Alignment.Center) {
         Teks("Masuk untuk melihat jadwalmu.", tengah = true, baris = 3)
     }
 }
@@ -92,13 +95,13 @@ internal fun warna(pilih: Palet.() -> Color): ColorProvider = when (LocalTema.cu
     Tema.GELAP -> ColorProvider(PaletGelap.pilih())
 }
 
-/** Rounded surface that opens the app when tapped. */
-internal val KARTU: GlanceModifier
-    @Composable get() = GlanceModifier
-        .fillMaxSize()
-        .background(warna { surface })
-        .cornerRadius(20.dp)
-        .clickable(actionStartActivity<MainActivity>())
+/** Rounded widget background that opens the app when tapped. */
+@Composable
+internal fun kartu(latar: Palet.() -> Color = { surface }): GlanceModifier = GlanceModifier
+    .fillMaxSize()
+    .background(warna(latar))
+    .cornerRadius(18.dp)
+    .clickable(actionStartActivity<MainActivity>())
 
 @Composable
 internal fun Teks(

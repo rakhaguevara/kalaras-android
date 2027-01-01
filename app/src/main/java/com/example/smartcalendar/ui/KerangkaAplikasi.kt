@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,9 +45,13 @@ import androidx.navigation.toRoute
 import com.example.smartcalendar.ui.beban.BebanRoute
 import com.example.smartcalendar.ui.beranda.ArahBeranda
 import com.example.smartcalendar.ui.beranda.BerandaRoute
+import com.example.smartcalendar.ui.grup.AcaraBarengRoute
 import com.example.smartcalendar.ui.grup.GrupRoute
+import com.example.smartcalendar.ui.grup.NotifikasiRoute
 import com.example.smartcalendar.ui.kalender.KalenderRoute
 import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.LocalLonceng
+import com.example.smartcalendar.ui.komponen.Lonceng
 import com.example.smartcalendar.ui.masuk.MasukRoute
 import com.example.smartcalendar.ui.onboarding.OnboardingScreen
 import com.example.smartcalendar.ui.profil.ProfilRoute
@@ -85,6 +90,10 @@ internal typealias TampilkanPesan = (pesan: String, urungkan: (() -> Unit)?) -> 
 
 @Serializable object RuteBacaDokumen
 
+@Serializable object RuteAcaraBareng
+
+@Serializable object RuteNotifikasi
+
 /** What one tab asked another to show when it opens. */
 private class TitipanTab {
     var tugas by mutableStateOf<PermintaanTugas?>(null)
@@ -112,12 +121,12 @@ fun KerangkaAplikasi(vm: KerangkaViewModel = koinViewModel()) {
     when {
         !sesi.onboardingSelesai -> OnboardingScreen(onSelesai = { vm.onEvent(KerangkaEvent.SelesaikanOnboarding) })
         !sesi.sudahMasuk -> MasukRoute()
-        else -> Halaman()
+        else -> Halaman(state.jumlahNotifikasi)
     }
 }
 
 @Composable
-private fun Halaman() {
+private fun Halaman(jumlahNotifikasi: Int) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -145,7 +154,9 @@ private fun Halaman() {
     val tujuanAktif = TUJUAN.firstOrNull { tujuan -> entri?.destination?.hasRoute(tujuan.kelas) == true }
 
     Box(Modifier.fillMaxSize().background(Warna.background)) {
-        PetaLayar(nav, tampilkanPesan, titipan, bukaTugas)
+        CompositionLocalProvider(LocalLonceng provides Lonceng(jumlahNotifikasi) { nav.buka(RuteNotifikasi) }) {
+            PetaLayar(nav, tampilkanPesan, titipan, bukaTugas)
+        }
         if (tujuanAktif != null) {
             // Every tab starts with this sky colour; scrolled content must not run under the clock.
             Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Warna.biru))
@@ -156,6 +167,7 @@ private fun Halaman() {
                 aksi = listOf(
                     AksiTambah("Undangan", Ikon.Undangan) { nav.buka(RuteTambah(tempel = true)) },
                     AksiTambah("Poster", Ikon.Poster) { nav.buka(RuteBacaDokumen) },
+                    AksiTambah("Acara bareng", Ikon.Grup) { nav.buka(RuteAcaraBareng) },
                     AksiTambah("Tugas", Ikon.TugasBaru) { bukaTugas(PermintaanTugas.Baru) },
                 ),
             )
@@ -233,6 +245,8 @@ private fun PetaLayar(
         }
         composable<RuteTambah> { TambahRoute(it.toRoute<RuteTambah>().tempel, onSelesai = selesai) }
         composable<RutePecah> { PecahRoute(it.toRoute<RutePecah>().tugasId, onSelesai = selesai) }
+        composable<RuteAcaraBareng> { AcaraBarengRoute(onSelesai = { selesai(null) }, tampilkanPesan) }
+        composable<RuteNotifikasi> { NotifikasiRoute(onKembali = { selesai(null) }, tampilkanPesan) }
         composable<RuteBacaDokumen> { BacaDokumenRoute(onSelesai = selesai) }
     }
 }

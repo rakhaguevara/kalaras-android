@@ -30,6 +30,7 @@ import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KartuJadwal
 import com.example.smartcalendar.ui.komponen.TabTeks
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.rentangMinggu
@@ -56,7 +57,8 @@ fun KalenderRoute(
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
-            Text("Kalender", style = MaterialTheme.typography.titleLarge)
+            Text("Kalender", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TombolNotifikasi()
         }
         KalenderScreen(state, vm::onEvent, onAnalisis, onTambahKegiatan)
     }

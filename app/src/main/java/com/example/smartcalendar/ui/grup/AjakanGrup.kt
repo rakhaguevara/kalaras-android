@@ -78,8 +78,15 @@ internal fun DaftarAjakan(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
     ui.ajakan.forEach { IsiAjakan(it, jumlahOrang, ui.zona, onEvent) }
 }
 
+/** [namaGrup] is written only outside the page of the group. */
 @Composable
-private fun IsiAjakan(kartu: KartuAjakan, jumlahOrang: Int, zona: ZoneId, onEvent: (GrupEvent) -> Unit) {
+internal fun IsiAjakan(
+    kartu: KartuAjakan,
+    jumlahOrang: Int,
+    zona: ZoneId,
+    onEvent: (GrupEvent) -> Unit,
+    namaGrup: String? = null,
+) {
     val ajakan = kartu.ajakan
     HorizontalDivider(thickness = 2.dp, color = Warna.ink)
     Column(Modifier.padding(top = 14.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,7 +97,7 @@ private fun IsiAjakan(kartu: KartuAjakan, jumlahOrang: Int, zona: ZoneId, onEven
         Column {
             Text(ajakan.waktu.teks(zona), style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (ajakan.pengirim == null) "Ajakanmu" else "Dari ${ajakan.pengirim}",
+                listOfNotNull(ajakan.pengirim?.let { "Dari $it" } ?: "Ajakanmu", namaGrup).joinToString(", "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Warna.onSurfaceMuted,
             )
@@ -213,13 +220,22 @@ private fun Galat(teks: String?) {
 /** "Ajak grup" with the time of the pressed band already filled in. */
 @Composable
 internal fun LembarAjakan(form: FormAjakan, zona: ZoneId, onEvent: (GrupEvent) -> Unit) {
-    val papanKetik = LocalSoftwareKeyboardController.current
     Lembar("Ajak grup", { onEvent(GrupEvent.TutupLembar) }) {
         Text(
             "${form.kosong.mulai.tanggal(zona).panjang()}, " +
                 "kosong ${rentangJam(form.kosong.mulai, form.kosong.selesai, zona)}",
             style = MaterialTheme.typography.bodyLarge,
         )
+        IsianAjakan(form, zona, onEvent)
+        TombolUtama("Kirim ajakan", { onEvent(GrupEvent.KirimAjakan) }, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
+}
+
+/** Name, start, and length; shared by the sheet and the "Acara bareng" page. */
+@Composable
+internal fun IsianAjakan(form: FormAjakan, zona: ZoneId, onEvent: (GrupEvent) -> Unit) {
+    val papanKetik = LocalSoftwareKeyboardController.current
+    Column {
         OutlinedTextField(
             form.judul,
             { onEvent(GrupEvent.UbahJudul(it.take(JUDUL_MAKS))) },
@@ -247,7 +263,6 @@ internal fun LembarAjakan(form: FormAjakan, zona: ZoneId, onEvent: (GrupEvent) -
             onTambah = { onEvent(GrupEvent.GeserLama(1)) },
         )
         Galat(form.galat)
-        TombolUtama("Kirim ajakan", { onEvent(GrupEvent.KirimAjakan) }, Modifier.fillMaxWidth().padding(top = 12.dp))
     }
 }
 

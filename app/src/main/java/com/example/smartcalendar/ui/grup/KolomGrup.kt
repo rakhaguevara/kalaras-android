@@ -41,6 +41,7 @@ import com.example.smartcalendar.ui.komponen.LingkaranOrang
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.rentangJam
+import com.example.smartcalendar.ui.komponen.timbul
 import com.example.smartcalendar.ui.theme.Warna
 import java.time.Instant
 import java.time.LocalDate
@@ -173,7 +174,7 @@ private fun BlokSibuk(orang: Orang, blok: Rentang, zona: ZoneId, modifier: Modif
     val keterangan = "${orang.nama} sibuk ${rentangJam(blok.mulai, blok.selesai, zona)}"
     Box(
         modifier
-            .background(if (orang.aku) Warna.primary else Warna.teman)
+            .timbul(if (orang.aku) Warna.primary else Warna.teman, tebal = 3.dp)
             // Only the user's own hours have something to tell.
             .then(if (orang.aku) Modifier.clickable(role = Role.Button, onClick = onLihat) else Modifier)
             .semantics { contentDescription = keterangan },

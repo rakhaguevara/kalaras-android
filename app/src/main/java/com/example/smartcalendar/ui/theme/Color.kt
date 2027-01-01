@@ -228,13 +228,7 @@ val WarnaDiAtasTirai = Color.White
 
 @Composable
 @ReadOnlyComposable
-fun KategoriAcara.warna(): WarnaKategori = when (this) {
-    KategoriAcara.KULIAH -> Warna.kuliah
-    KategoriAcara.ORGANISASI -> Warna.organisasi
-    KategoriAcara.KERJA -> Warna.kerja
-    KategoriAcara.PRIBADI -> Warna.pribadi
-    KategoriAcara.TUGAS -> Warna.tugas
-}
+fun KategoriAcara.warna(): WarnaKategori = Warna.kategori(this)
 
 @Composable
 @ReadOnlyComposable
@@ -242,17 +236,27 @@ fun KategoriBeban.warna(): WarnaStatus = Warna.status(this)
 
 @Composable
 @ReadOnlyComposable
-fun KategoriBeban.tepi(): Color = when (this) {
-    KategoriBeban.RINGAN -> Warna.tepiRingan
-    KategoriBeban.PADAT -> Warna.tepiPadat
-    KategoriBeban.OVERLOAD -> Warna.tepiPenuh
-}
+fun KategoriBeban.tepi(): Color = Warna.tepi(this)
 
 /** Outside the screens (widgets) the palette is passed in by hand. */
 fun Palet.status(kategori: KategoriBeban): WarnaStatus = when (kategori) {
     KategoriBeban.RINGAN -> WarnaStatus(safeContainer, onSafeContainer, safe)
     KategoriBeban.PADAT -> WarnaStatus(cautionContainer, onCautionContainer, caution)
     KategoriBeban.OVERLOAD -> WarnaStatus(alertContainer, onAlertContainer, alert)
+}
+
+fun Palet.tepi(kategori: KategoriBeban): Color = when (kategori) {
+    KategoriBeban.RINGAN -> tepiRingan
+    KategoriBeban.PADAT -> tepiPadat
+    KategoriBeban.OVERLOAD -> tepiPenuh
+}
+
+fun Palet.kategori(kategori: KategoriAcara): WarnaKategori = when (kategori) {
+    KategoriAcara.KULIAH -> kuliah
+    KategoriAcara.ORGANISASI -> organisasi
+    KategoriAcara.KERJA -> kerja
+    KategoriAcara.PRIBADI -> pribadi
+    KategoriAcara.TUGAS -> tugas
 }
 
 val StatusAman: WarnaStatus

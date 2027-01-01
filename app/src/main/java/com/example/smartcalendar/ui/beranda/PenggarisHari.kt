@@ -30,6 +30,7 @@ import com.example.smartcalendar.engine.Rentang
 import com.example.smartcalendar.ui.komponen.durasiTeks
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.rentangJam
+import com.example.smartcalendar.ui.komponen.timbul
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
 import java.time.Duration
@@ -118,7 +119,7 @@ private fun LabelKosong(kosong: Rentang, modifier: Modifier) {
 @Composable
 private fun BlokHari(acara: Acara, zona: ZoneId, ringkas: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val dasar = modifier
-        .background(acara.kategori.warna().garis)
+        .timbul(acara.kategori.warna().garis)
         .clickable(role = Role.Button, onClick = onClick)
     if (ringkas) {
         Row(

@@ -1,57 +1,52 @@
 package com.example.smartcalendar.widget
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
-import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
-import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.background
 import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.size
-import com.example.smartcalendar.MainActivity
-import com.example.smartcalendar.R
+import androidx.glance.layout.Row
+import androidx.glance.layout.padding
 import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.analisisMinggu
+import com.example.smartcalendar.engine.keadaanPet
 import com.example.smartcalendar.ui.komponen.label
-import com.example.smartcalendar.ui.theme.status
 
-/** Round widget: today's load score with its band word, the same number the app shows. */
+/** Height of the words at the top at normal text size, kept clear of the capybara. */
+private val TINGGI_KEPALA = 72.dp
+
+/** Today's load score with its band word, over the week as a small landscape. */
 class BebanWidget : WidgetKalaras() {
     @Composable
     override fun Isi(keadaan: Keadaan, jam: Jam) {
         val hari = jam.hariIni()
-        val rincian = analisisMinggu(keadaan.kalender, hari, keadaan.profil).hari(hari) ?: return
-        val ukuran = LocalSize.current
-        val diameter = min(ukuran.width, ukuran.height)
+        val minggu = analisisMinggu(keadaan.kalender, hari, keadaan.profil)
+        val rincian = minggu.hari(hari) ?: return
 
-        Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Box(
-                GlanceModifier
-                    .size(diameter)
-                    .background(
-                        ImageProvider(R.drawable.widget_bulat),
-                        colorFilter = ColorFilter.tint(warna { surface }),
-                    )
-                    .clickable(actionStartActivity<MainActivity>()),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Teks("Hari ini", ukuran = 11.sp, baris = 1)
-                    Teks(rincian.skor.toString(), ukuran = 32.sp, warna = warna { ink }, tebal = true)
+        val besarHuruf = LocalContext.current.resources.configuration.fontScale
+        Langit {
+            TerasPekan(
+                minggu.harian,
+                hari,
+                keadaanPet(keadaan.kalender, hari, keadaan.profil).suasana,
+                ruang = LocalSize.current.height - TINGGI_KEPALA * besarHuruf,
+            )
+            Column(GlanceModifier.padding(start = 14.dp, top = 10.dp)) {
+                Teks("Beban hari ini", ukuran = 12.sp, warna = warna { onBiruMuted }, baris = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Judul(rincian.skor.toString(), ukuran = 38)
                     Teks(
                         rincian.kategori.label,
-                        warna = warna { status(rincian.kategori).aksen },
+                        ukuran = 14.sp,
+                        warna = warna { ink },
                         tebal = true,
+                        modifier = GlanceModifier.padding(start = 8.dp),
                         baris = 1,
                     )
                 }

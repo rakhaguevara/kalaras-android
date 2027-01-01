@@ -18,7 +18,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.lazy.itemsIndexed
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
@@ -26,6 +26,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
@@ -34,17 +35,20 @@ import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.StatusTugas
 import com.example.smartcalendar.engine.ekspansi
+import com.example.smartcalendar.engine.keadaanPet
 import com.example.smartcalendar.pengingat.tenggatTeks
 import com.example.smartcalendar.ui.komponen.bulanTahun
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.tanggal
+import com.example.smartcalendar.ui.theme.kategori
 import java.time.LocalDate
 
 private val TAMPIL_TUGAS = booleanPreferencesKey("tampil_tugas")
 private val KUNCI_TUGAS = ActionParameters.Key<Boolean>("tugas")
 
 /** Height from which today's agenda also fits under the month grid. */
-private val TINGGI_AGENDA = 330.dp
+private val TINGGI_AGENDA = 350.dp
+private val TINGGI_KEPALA = 44.dp
 
 /**
  * The big widget: a month calendar as the main page and the to-do list as the second one.
@@ -54,27 +58,50 @@ class KalenderWidget : WidgetKalaras() {
     @Composable
     override fun Isi(keadaan: Keadaan, jam: Jam) {
         val tampilTugas = currentState<Preferences>()[TAMPIL_TUGAS] ?: false
-        Column(KARTU.padding(12.dp)) {
-            Row(GlanceModifier.fillMaxWidth()) {
+        Column(kartu()) {
+            KepalaBulan(keadaan, jam)
+            Row(GlanceModifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                 Tab("Kalender", dipilih = !tampilTugas, tugas = false, GlanceModifier.defaultWeight())
                 Tab("Tugas", dipilih = tampilTugas, tugas = true, GlanceModifier.defaultWeight())
             }
-            if (tampilTugas) DaftarTugas(keadaan, jam) else Bulan(keadaan, jam)
+            Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(start = 12.dp, end = 12.dp, top = 6.dp)) {
+                if (tampilTugas) DaftarTugas(keadaan, jam) else Bulan(keadaan, jam)
+            }
         }
     }
 }
 
 @Composable
+private fun KepalaBulan(keadaan: Keadaan, jam: Jam) {
+    val hariIni = jam.hariIni()
+    Langit(GlanceModifier.fillMaxWidth().height(TINGGI_KEPALA).background(warna { biru })) {
+        Box(GlanceModifier.fillMaxSize().padding(start = 14.dp), contentAlignment = Alignment.CenterStart) {
+            Judul(hariIni.bulanTahun(), ukuran = 22)
+        }
+        Box(GlanceModifier.fillMaxSize().padding(end = 14.dp), contentAlignment = Alignment.BottomEnd) {
+            KapibaraWidget(keadaanPet(keadaan.kalender, hariIni, keadaan.profil).suasana)
+        }
+    }
+}
+
+/** Underlined like the tabs in the app. */
+@Composable
 private fun Tab(teks: String, dipilih: Boolean, tugas: Boolean, modifier: GlanceModifier) {
     Box(
         modifier
-            .height(36.dp)
-            .cornerRadius(18.dp)
-            .background(warna { if (dipilih) primaryContainer else surface })
+            .height(48.dp)
             .clickable(actionRunCallback<GantiHalaman>(actionParametersOf(KUNCI_TUGAS to tugas))),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Teks(teks, warna = warna { if (dipilih) onPrimaryContainer else onSurfaceMuted }, tebal = true, baris = 1)
+        Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Teks(teks, warna = warna { if (dipilih) ink else onSurfaceMuted }, tebal = dipilih, baris = 1)
+        }
+        Box(
+            GlanceModifier
+                .fillMaxWidth()
+                .height(if (dipilih) 3.dp else 1.dp)
+                .background(warna { if (dipilih) primary else outline }),
+        ) {}
     }
 }
 
@@ -91,13 +118,6 @@ private fun Bulan(keadaan: Keadaan, jam: Jam) {
     val sel: List<LocalDate?> = List(awal.dayOfWeek.value - 1) { null } +
         (1..akhir.dayOfMonth).map { awal.withDayOfMonth(it) }
 
-    Teks(
-        hariIni.bulanTahun(),
-        ukuran = 15.sp,
-        warna = warna { ink },
-        tebal = true,
-        modifier = GlanceModifier.padding(top = 8.dp, bottom = 4.dp),
-    )
     Row(GlanceModifier.fillMaxWidth()) {
         listOf("Sn", "Sl", "Rb", "Km", "Jm", "Sb", "Mg").forEach {
             Teks(it, ukuran = 11.sp, tengah = true, modifier = GlanceModifier.defaultWeight(), baris = 1)
@@ -122,7 +142,7 @@ private fun SelTanggal(tanggal: LocalDate?, hariIni: Boolean, adaAcara: Boolean,
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (tanggal == null) return@Column
         Box(
-            GlanceModifier.size(22.dp).cornerRadius(11.dp).background(warna { if (hariIni) primary else surface }),
+            GlanceModifier.size(22.dp).cornerRadius(6.dp).background(warna { if (hariIni) primary else surface }),
             contentAlignment = Alignment.Center,
         ) {
             Teks(
@@ -133,8 +153,8 @@ private fun SelTanggal(tanggal: LocalDate?, hariIni: Boolean, adaAcara: Boolean,
                 baris = 1,
             )
         }
-        // Dot under days that have something scheduled.
-        Box(GlanceModifier.size(4.dp).cornerRadius(2.dp).background(warna { if (adaAcara) primary else surface })) {}
+        // Mark under days that have something scheduled.
+        Box(GlanceModifier.size(10.dp, 3.dp).background(warna { if (adaAcara) primary else surface })) {}
     }
 }
 
@@ -144,7 +164,17 @@ private fun AgendaHariIni(keadaan: Keadaan, jam: Jam) {
     val agenda = ekspansi(keadaan.kalender.acaraAktif, hari, hari, jam.zona).sortedBy { it.mulai }.take(3)
     Column(GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
         if (agenda.isEmpty()) Teks("Hari ini kosong.")
-        agenda.forEach { Teks("${it.mulai.jamTeks(jam.zona)}  ${it.judul}", warna = warna { ink }, baris = 1) }
+        agenda.forEach {
+            Row(GlanceModifier.padding(bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(GlanceModifier.size(4.dp, 16.dp).background(warna { kategori(it.kategori).garis })) {}
+                Teks(
+                    "${it.mulai.jamTeks(jam.zona)}  ${it.judul}",
+                    warna = warna { ink },
+                    modifier = GlanceModifier.padding(start = 8.dp),
+                    baris = 1,
+                )
+            }
+        }
     }
 }
 
@@ -153,14 +183,22 @@ private fun AgendaHariIni(keadaan: Keadaan, jam: Jam) {
 private fun DaftarTugas(keadaan: Keadaan, jam: Jam) {
     val tugas = keadaan.kalender.tugas.filter { it.status == StatusTugas.BELUM }.sortedBy { it.deadline }
     if (tugas.isEmpty()) {
-        Teks("Tidak ada tugas yang menunggu.", modifier = GlanceModifier.padding(top = 12.dp))
+        Teks("Tidak ada tugas yang menunggu.", modifier = GlanceModifier.padding(top = 6.dp))
         return
     }
-    LazyColumn(GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
-        items(tugas) {
-            Column(GlanceModifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Teks(it.judul, ukuran = 14.sp, warna = warna { ink }, tebal = true, baris = 1)
-                Teks(it.tenggatTeks(jam.zona), ukuran = 12.sp, baris = 1)
+    LazyColumn(GlanceModifier.fillMaxSize()) {
+        itemsIndexed(tugas) { urutan, isi ->
+            Box(GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                Column(
+                    GlanceModifier
+                        .fillMaxWidth()
+                        .background(warna { catatanTempel[urutan % catatanTempel.size].first })
+                        .cornerRadius(10.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Teks(isi.judul, ukuran = 14.sp, warna = warna { ink }, tebal = true, baris = 1)
+                    Teks(isi.tenggatTeks(jam.zona), ukuran = 12.sp, warna = warna { ink }, baris = 1)
+                }
             }
         }
     }

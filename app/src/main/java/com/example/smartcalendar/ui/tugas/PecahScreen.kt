@@ -41,6 +41,7 @@ import com.example.smartcalendar.ui.komponen.KartuPermukaan
 import com.example.smartcalendar.ui.komponen.KerangkaAi
 import com.example.smartcalendar.ui.komponen.Memuat
 import com.example.smartcalendar.ui.komponen.TombolLembut
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.durasiTeks
@@ -84,6 +85,7 @@ internal fun PecahScreen(ui: PecahUiState, onEvent: (PecahEvent) -> Unit, onKemb
                 navigationIcon = {
                     IconButton(onClick = onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
                 },
+                actions = { TombolNotifikasi() },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Warna.background),
             )
         },

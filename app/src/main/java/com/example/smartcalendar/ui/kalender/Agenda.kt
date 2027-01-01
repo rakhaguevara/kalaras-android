@@ -35,6 +35,7 @@ import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.rentangJam
+import com.example.smartcalendar.ui.komponen.timbulBulat
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.StatusPadat
 import com.example.smartcalendar.ui.theme.Warna
@@ -260,6 +261,7 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .timbulBulat(Warna.background, 12.dp)
             .clip(Bentuk.lg)
             .background(Warna.background)
             .then(if (bentrok) Modifier.border(1.5.dp, Warna.caution, Bentuk.lg) else Modifier)

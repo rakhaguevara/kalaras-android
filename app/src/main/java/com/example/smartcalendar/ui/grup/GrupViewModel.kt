@@ -33,6 +33,9 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
 
     private var urung: (() -> Unit)? = null
 
+    /** On the "Acara bareng" page the form follows the chosen day and group. */
+    private var formIkutHari = false
+
     init {
         repo.keadaan.onEach { muat() }.launchIn(viewModelScope)
     }
@@ -40,10 +43,13 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
     override fun tangani(event: GrupEvent) = when (event) {
         is GrupEvent.PilihGrup -> muat(grupId = event.id)
         is GrupEvent.PilihTampilan -> ubah { it.copy(tampilan = event.tampilan) }
-        is GrupEvent.PilihHari -> ubah { it.copy(dipilih = event.tanggal, tampilan = TampilanGrup.HARI) }
+        is GrupEvent.PilihHari -> ubah {
+            pasangForm(it.copy(dipilih = event.tanggal, tampilan = TampilanGrup.HARI))
+        }
         is GrupEvent.LihatMilikku -> lihatMilikku(event.blok)
         is GrupEvent.AturBerbagi -> aturBerbagi(event.aktif)
-        is GrupEvent.BukaForm -> bukaForm(event.kosong)
+        GrupEvent.MulaiAcaraBareng -> mulaiAcaraBareng()
+        is GrupEvent.BukaForm -> ubah { it.copy(form = formUntuk(event.kosong, it.form)) }
         is GrupEvent.UbahJudul -> ubahForm { it.copy(judul = event.judul) }
         is GrupEvent.GeserMulai -> ubahForm { it.geserMulai(event.arah) }
         is GrupEvent.GeserLama -> ubahForm { it.geserLama(event.arah) }
@@ -62,9 +68,9 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
 
     private fun tutupLembar() = ubah { it.copy(form = null, pilihWaktu = null) }
 
-    private fun umumkan(teks: String, batalkan: () -> Unit) {
+    private fun umumkan(teks: String, terkirim: Boolean = false, batalkan: () -> Unit) {
         urung = batalkan
-        kirim(GrupEfek.Pesan(teks))
+        kirim(GrupEfek.Pesan(teks, terkirim = terkirim))
     }
 
     private fun lihatMilikku(blok: Rentang) {
@@ -88,10 +94,28 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
 
     // New invitation
 
-    private fun bukaForm(kosong: Rentang) = ubah {
-        val awal = kosong.mulai.coerceAtLeast(jam.sekarang())
-        it.copy(form = FormAjakan(kosong, mulai = awal, jam = 1.0))
+    /** A rotated screen asks again; the form it already has stays. */
+    private fun mulaiAcaraBareng() {
+        if (formIkutHari) return
+        formIkutHari = true
+        ubah { ui ->
+            pasangForm(ui.copy(dipilih = ui.pekan.firstOrNull { !ui.kosong[it].isNullOrEmpty() } ?: ui.dipilih))
+        }
     }
+
+    private fun pasangForm(ui: GrupUiState): GrupUiState {
+        if (!formIkutHari || ui.formCocok != null) return ui
+        val waktu = ui.kosongHariIni.firstOrNull() ?: return ui
+        return ui.copy(form = formUntuk(waktu, ui.form))
+    }
+
+    /** What was typed survives a change of time. */
+    private fun formUntuk(kosong: Rentang, lama: FormAjakan?) = FormAjakan(
+        kosong,
+        mulai = kosong.mulai.coerceAtLeast(jam.sekarang()),
+        jam = (lama?.jam ?: 1.0).coerceAtMost(kosong.jam),
+        judul = lama?.judul.orEmpty(),
+    )
 
     private fun ubahForm(perubahan: (FormAjakan) -> FormAjakan) = ubah { ui ->
         ui.copy(form = ui.form?.let { perubahan(it).copy(galat = null) })
@@ -129,16 +153,34 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
             bisa = 1,
         )
         repo.simpanAjakan(grup.id, ajakan)
+        samakanKalender(ajakan)
         tutupLembar()
-        umumkan("Ajakan terkirim.") { repo.hapusAjakan(grup.id, ajakan.id) }
+        umumkan("Ajakan terkirim dan masuk ke kalendermu.", terkirim = true) {
+            repo.hapusAjakan(grup.id, ajakan.id)
+            repo.hapusAcara(ajakan.idAcara)
+        }
     }
 
     // Answers
 
-    private fun ajakan(id: String): Ajakan? = state.value.ajakan.firstOrNull { it.ajakan.id == id }?.ajakan
+    private fun grupDari(id: String): Grup? =
+        repo.keadaan.value.grup.firstOrNull { grup -> grup.ajakan.any { it.id == id } }
+
+    private fun ajakan(id: String): Ajakan? = grupDari(id)?.ajakan?.first { it.id == id }
 
     private fun simpan(baru: Ajakan) {
-        state.value.grup?.let { repo.simpanAjakan(it.id, baru) }
+        val grup = grupDari(baru.id) ?: return
+        repo.simpanAjakan(grup.id, baru)
+        samakanKalender(baru)
+    }
+
+    /**
+     * Every answer, new time, and undo passes here, so the calendar always agrees with the invitation.
+     * shortcut: the event counts before everyone agreed (FR-30), wait for the lock once answers come from a server.
+     */
+    private fun samakanKalender(ajakan: Ajakan) {
+        val acara = ajakan.acaraku
+        if (acara == null) repo.hapusAcara(ajakan.idAcara) else repo.simpanAcara(listOf(acara))
     }
 
     private fun jawab(id: String, jawaban: JawabanAjakan) {
@@ -149,7 +191,7 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
             return ubah { it.copy(pilihWaktu = PilihWaktu(lama, pilihan, terpilih = pilihan.take(2).toSet())) }
         }
         simpan(lama.copy(jawabanku = JawabanAjakan.BISA, bisa = lama.bisa + 1))
-        umumkan("Kamu menjawab bisa.") { simpan(lama) }
+        umumkan("${lama.judul} masuk ke kalendermu.") { simpan(lama) }
     }
 
     private fun ubahJawaban(id: String) {
@@ -169,6 +211,8 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
     /** One free time per day of this week, for an invitation the group could not make. */
     private fun cariWaktuBaru(id: String) {
         val lama = ajakan(id) ?: return
+        // From the notifications the invitation can belong to a group that is not the open one.
+        muat(grupId = grupDari(id)?.id)
         val durasi = Duration.between(lama.waktu.mulai, lama.waktu.selesai)
         val sekarang = jam.sekarang()
         val pilihan = state.value.pekan.mapNotNull { tanggal ->
@@ -220,10 +264,12 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
 
     /** Recomputes the data and keeps what the user opened. */
     private fun muat(grupId: String? = state.value.grup?.id) = ubah { lama ->
-        hitung(repo.keadaan.value, jam, grupId, lama.dipilih).copy(
-            tampilan = lama.tampilan,
-            form = lama.form,
-            pilihWaktu = lama.pilihWaktu,
+        pasangForm(
+            hitung(repo.keadaan.value, jam, grupId, lama.dipilih).copy(
+                tampilan = lama.tampilan,
+                form = lama.form,
+                pilihWaktu = lama.pilihWaktu,
+            ),
         )
     }
 
@@ -250,18 +296,21 @@ internal class GrupViewModel(private val repo: KalenderRepository, private val j
                     kosongBersama(orang.mapNotNull { it.sibuk?.get(tanggal) }, tanggal, zona)
                         .filter { masihBisa(it, jam.sekarang()) }
                 },
-                ajakan = grup.ajakan.map { ajakan ->
-                    KartuAjakan(
-                        ajakan,
-                        bentrokDengan = if (ajakan.menungguJawabanku) {
-                            acara.firstOrNull { it.bertabrakan(ajakan.waktu) }?.judul
-                        } else {
-                            null
-                        },
-                    )
+                ajakan = grup.ajakan.map { kartu(it, acara) },
+                notifikasi = keadaan.grup.flatMap { asal ->
+                    asal.ajakan.map { NotifikasiAjakan(asal.nama, asal.jumlahOrang, kartu(it, acara)) }
                 },
             )
         }
+
+        fun kartu(ajakan: Ajakan, acara: List<Acara>) = KartuAjakan(
+            ajakan,
+            bentrokDengan = if (ajakan.menungguJawabanku) {
+                acara.firstOrNull { it.bertabrakan(ajakan.waktu) }?.judul
+            } else {
+                null
+            },
+        )
 
         fun masihBisa(waktu: Rentang, sekarang: Instant) = waktu.selesai.minus(LANGKAH).isAfter(sekarang)
 

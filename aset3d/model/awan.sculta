@@ -1,0 +1,2 @@
+# Awan gempal dengan alas rata.
+awan = sphere(0.75, at=(-1.15,0,0.35)) | add(sphere(1.05, segs=48, at=(-0.25,0,0.75))) | add(sphere(0.85, segs=48, at=(0.75,0,0.55))) | add(sphere(0.55, at=(1.55,0,0.25))) | add(sphere(0.6, at=(0.15,-0.55,0.3))) | intersect(box(6, 4, 3, at=(0,0,1.5)))

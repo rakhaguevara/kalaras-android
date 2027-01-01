@@ -1,5 +1,6 @@
 package com.example.smartcalendar.ui.komponen
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,123 +10,73 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.vector.Group
-import androidx.compose.ui.graphics.vector.Path as PathVektor
-import androidx.compose.ui.graphics.vector.PathNode
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.graphics.vector.VectorComposable
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.ui.theme.Warna
+import kotlin.math.roundToInt
 
 /** Size on the landscape; the feet touch the bottom edge. Any other size keeps this ratio. */
 internal val UKURAN_KAPIBARA = DpSize(58.dp, 47.dp)
 private const val LEBAR = 116f
 private const val TINGGI = 94f
 
-/** Lying down, the whole body is this much lower. */
-private const val TURUN_TIDUR = 14f
-
-private val BULU = Color(0xFFB98250)
-private val KAKI = Color(0xFFA06D40)
-private val KAKI_JAUH = Color(0xFF8F5F37)
-private val MONCONG = Color(0xFF7A4E2D)
-private val MATA = Color(0xFF2A1C12)
-private val JERUK = Color(0xFFF0952B)
-private val DAUN = Color(0xFF4F7736)
-
-private fun jalur(data: String) = PathParser().parsePathString(data).toNodes()
-
-private val BADAN = jalur("M10 42C12 26 30 20 50 22L74 18 78 66C60 74 28 74 14 68 8 62 8 52 10 42Z")
-
-/** With the head down the shoulder would stick out, so the back slopes into the neck. */
-private val BADAN_TIDUR = jalur("M10 42C12 26 30 20 50 22C62 23 72 30 80 42L78 66C60 74 28 74 14 68 8 62 8 52 10 42Z")
-private val KEPALA = jalur("M62 18 68 8 78 9 80 16 104 21 110 30V43L104 49H78L62 46Z")
-private val UJUNG_MONCONG = jalur("M98 21 104 21 110 30V43L104 49H97Z")
-private val TELINGA = jalur("M66 9 76 8 75 17 68 18Z")
-private val BENTUK_MATA = jalur("M82 24h6v5h-6z")
-private val BUAH = jalur("M74 5a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z")
-private val TANGKAI = jalur("M82 -3 90 -7 88 0Z")
+/** Leg swing in degrees past which the walking frame replaces the standing one. */
+private const val AMBANG_LANGKAH = 6f
 
 /**
- * The mascot, drawn from the prototype. Its mood comes from the hours of a day, never stored.
+ * The mascot, rendered from the 3D models in `aset3d/`. Its mood comes from the hours of a day, never stored.
  * [ayun] is the leg swing in degrees while it walks. Decorative unless the caller adds semantics.
  */
 @Composable
 fun Kapibara(suasana: SuasanaPet, modifier: Modifier = Modifier, ayun: () -> Float = { 0f }) {
-    val lukisan = rememberVectorPainter(
-        defaultWidth = LEBAR.dp,
-        defaultHeight = TINGGI.dp,
-        viewportWidth = LEBAR,
-        viewportHeight = TINGGI,
-        autoMirror = false,
-    ) { _, _ ->
-        val tidur = suasana == SuasanaPet.MENGANTUK
-        // The leaf rises above the drawing, so everything starts 8 lower.
-        Group(translationY = if (tidur) 8f + TURUN_TIDUR else 8f) {
-            if (!tidur) {
-                Kaki(24f, 62f, 24f, KAKI_JAUH, ayun())
-                Kaki(70f, 62f, 24f, KAKI_JAUH, -ayun())
-            }
-            Isi(if (tidur) BADAN_TIDUR else BADAN, BULU)
-            if (!tidur) {
-                Kaki(34f, 64f, 22f, KAKI, -ayun())
-                Kaki(60f, 64f, 22f, KAKI, ayun())
-            }
-            KepalaKapibara(suasana)
+    val ayunKini by rememberUpdatedState(ayun)
+    // Only a change of frame recomposes, not every step of the swing.
+    val langkah by remember {
+        derivedStateOf {
+            val sudut = ayunKini()
+            if (sudut > AMBANG_LANGKAH) 1 else if (sudut < -AMBANG_LANGKAH) -1 else 0
         }
     }
-    Image(lukisan, contentDescription = null, modifier)
+    Image(painterResource(gambarKapibara(suasana, langkah)), contentDescription = null, modifier)
 }
 
-@Composable
-@VectorComposable
-private fun KepalaKapibara(suasana: SuasanaPet) {
-    val tidur = suasana == SuasanaPet.MENGANTUK
-    Group(translationX = if (tidur) 4f else 0f, translationY = if (tidur) 20f else 0f) {
-        Isi(KEPALA, BULU)
-        Isi(UJUNG_MONCONG, MONCONG)
-        Isi(TELINGA, MONCONG)
-        val bukaan = when (suasana) {
-            SuasanaPet.SEGAR -> 1f
-            SuasanaPet.BIASA -> 0.55f
-            SuasanaPet.MENGANTUK -> 0.35f
-        }
-        // The lid comes down from above: the eye shrinks toward its lower edge.
-        Group(scaleY = bukaan, pivotY = 29f) { Isi(BENTUK_MATA, MATA) }
-        if (!tidur) {
-            Isi(BUAH, JERUK)
-            Isi(TANGKAI, DAUN)
-        }
+@DrawableRes
+private fun gambarKapibara(suasana: SuasanaPet, langkah: Int): Int = when (suasana) {
+    SuasanaPet.SEGAR -> when (langkah) {
+        1 -> R.drawable.kapibara_segar_a
+        -1 -> R.drawable.kapibara_segar_b
+        else -> R.drawable.kapibara_segar
     }
-}
-
-@Composable
-@VectorComposable
-private fun Kaki(x: Float, y: Float, panjang: Float, warna: Color, putaran: Float) {
-    Group(rotation = putaran, pivotX = x + 5.5f, pivotY = y) {
-        Isi(remember(x, y, panjang) { jalur("M$x ${y}h11v${panjang}h-11z") }, warna)
+    SuasanaPet.BIASA -> when (langkah) {
+        1 -> R.drawable.kapibara_biasa_a
+        -1 -> R.drawable.kapibara_biasa_b
+        else -> R.drawable.kapibara_biasa
     }
-}
-
-@Composable
-@VectorComposable
-private fun Isi(bentuk: List<PathNode>, warna: Color) {
-    PathVektor(pathData = bentuk, fill = SolidColor(warna))
+    SuasanaPet.MENGANTUK -> R.drawable.kapibara_mengantuk
 }
 
 /** The mood that matches a load band. */
@@ -135,38 +86,71 @@ fun KategoriBeban.suasana(): SuasanaPet = when (this) {
     KategoriBeban.OVERLOAD -> SuasanaPet.MENGANTUK
 }
 
-// Hills of the prototype in a 390 x 180 box.
-private fun bukit(data: String): Path = PathParser().parsePathString(data).toPath()
-private val BUKIT_JAUH = bukit("M0 90 62 58 118 82 196 34 268 74 322 48 390 84V180H0Z")
-private val BUKIT_DEKAT = bukit("M0 130 84 96 158 122 236 88 318 118 390 98V180H0Z")
+/** Share of the area's height that the mountains take. */
+private const val BAGIAN_GUNUNG = 0.78f
 
-/** Two rows of hills in the lower part of the area, stretched to its width. */
-internal fun DrawScope.gambarBukit(jauh: Color, dekat: Color) {
-    val bagian = 0.78f
-    val atas = size.height * (1 - bagian)
-    drawContext.canvas.save()
-    drawContext.canvas.translate(0f, atas)
-    scale(size.width / 390f, size.height * bagian / 180f, pivot = Offset.Zero) {
-        drawPath(BUKIT_JAUH, jauh)
-        drawPath(BUKIT_DEKAT, dekat)
-    }
-    drawContext.canvas.restore()
-}
+/** Left, top and width of the cloud as shares of the area, where no screen writes on the sky. */
+private const val AWAN_KIRI = 0.75f
+private const val AWAN_ATAS = 0.44f
+private const val AWAN_LEBAR = 0.2f
 
-/** Sky and hills behind [isi]. */
+/** Sky, a cloud and mountains behind [isi]. The pictures are white; the theme gives them their color. */
 @Composable
 internal fun LatarLanskap(modifier: Modifier = Modifier, isi: @Composable BoxScope.() -> Unit) {
     val (jauh, dekat) = Warna.bukitJauh to Warna.bukitDekat
-    Box(modifier.background(Warna.biru).drawBehind { gambarBukit(jauh, dekat) }, content = isi)
+    // White by day; at night a cloud a little lighter than the sky, not a black one.
+    val awan = if (Warna.surface.luminance() > 0.5f) Warna.surface else lerp(Warna.biru, Color.White, 0.25f)
+    val gunungJauh = ImageBitmap.imageResource(R.drawable.bukit_jauh)
+    val gunungDekat = ImageBitmap.imageResource(R.drawable.bukit_dekat)
+    val gambarAwan = ImageBitmap.imageResource(R.drawable.awan)
+    Box(
+        modifier.background(Warna.biru).drawBehind {
+            val lebarAwan = size.width * AWAN_LEBAR
+            gambarWarna(
+                gambarAwan,
+                awan,
+                Offset(size.width * AWAN_KIRI, size.height * AWAN_ATAS),
+                Size(lebarAwan, lebarAwan * gambarAwan.height / gambarAwan.width),
+            )
+            val tinggiGunung = size.height * BAGIAN_GUNUNG
+            listOf(gunungJauh to jauh, gunungDekat to dekat).forEach { (gambar, warna) ->
+                gambarWarna(gambar, warna, Offset(0f, size.height - tinggiGunung), Size(size.width, tinggiGunung))
+            }
+        },
+        content = isi,
+    )
+}
+
+/** A white shaded picture multiplied by [warna], stretched to [ukuran] at [letak]. */
+internal fun DrawScope.gambarWarna(gambar: ImageBitmap, warna: Color, letak: Offset, ukuran: Size) {
+    drawImage(
+        gambar,
+        dstOffset = IntOffset(letak.x.roundToInt(), letak.y.roundToInt()),
+        dstSize = IntSize(ukuran.width.roundToInt(), ukuran.height.roundToInt()),
+        colorFilter = ColorFilter.tint(warna, BlendMode.Modulate),
+    )
 }
 
 /** Picture with the capybara on one terrace, for pages without a calendar of their own. */
 @Composable
 fun PanggungKapibara(suasana: SuasanaPet, modifier: Modifier = Modifier, lebar: Dp = 150.dp) {
     LatarLanskap(modifier) {
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp).background(Warna.tanah)) {
-            Box(Modifier.fillMaxWidth().height(9.dp).background(Warna.tepiRingan))
-        }
+        val (tanah, tepi) = Warna.tanah to Warna.tepiRingan
+        val rumput = ImageBitmap.imageResource(R.drawable.rumput)
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp).drawBehind {
+                drawRect(tanah)
+                drawRect(tepi, size = Size(size.width, 9.dp.toPx()))
+                val tinggi = 9.dp.toPx()
+                val lebar = tinggi * rumput.width / rumput.height
+                // The picture repeats so the blades keep their shape on any width.
+                var x = 0f
+                while (x < size.width) {
+                    gambarWarna(rumput, tepi, Offset(x, 1.dp.toPx() - tinggi), Size(lebar, tinggi))
+                    x += lebar
+                }
+            },
+        )
         Kapibara(
             suasana,
             Modifier

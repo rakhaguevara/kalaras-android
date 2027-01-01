@@ -35,11 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.engine.angkaJam
@@ -93,6 +97,10 @@ internal fun terasHari(tanggal: LocalDate, nilai: Double, tepi: KategoriBeban, k
 private val ANGKA_SEMPIT = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 20.sp)
 
 private val TEPI = 9.dp
+
+/** Depth of a terrace: its top face rises this far above the value, its side takes this much of the column. */
+private val TEBAL = 6.dp
+private val TINGGI_RUMPUT = 7.dp
 
 /** Room above the tallest terrace, so the capybara always fits. */
 private val RUANG_ATAS = 46.dp
@@ -167,6 +175,7 @@ private fun KolomTeras(
 ) {
     val (tanah, warnaTepi) = Warna.tanah to isi.tepi.tepi()
     val onTanah = if (dipilih) Warna.onPrimary else Warna.onTanah
+    val rumput = ImageBitmap.imageResource(R.drawable.rumput)
     Box(
         modifier
             .fillMaxHeight()
@@ -184,8 +193,15 @@ private fun KolomTeras(
             }
             .drawBehind {
                 val atas = size.height - pita.toPx() - tinggiTanah().toPx()
-                drawRect(tanah, Offset(0f, atas), Size(size.width, size.height - atas))
-                drawRect(warnaTepi, Offset(0f, atas), Size(size.width, TEPI.toPx()))
+                val kaki = size.height - pita.toPx()
+                val tebal = minOf(TEBAL.toPx(), size.width / 4)
+                val muka = size.width - tebal
+                drawRect(tanah, Offset(0f, kaki), Size(size.width, size.height - kaki))
+                gambarBalok(Rect(0f, atas, muka, kaki), tebal, tanah, warnaAtas = warnaTepi)
+                drawRect(warnaTepi, Offset(0f, atas), Size(muka, TEPI.toPx()))
+                val tinggiRumput = TINGGI_RUMPUT.toPx()
+                val alas = atas - tebal / 2
+                gambarWarna(rumput, warnaTepi, Offset(tebal / 2, alas - tinggiRumput), Size(muka, tinggiRumput))
             },
     ) {
         if (isi.tampilNilai && isi.nilai > 0) {
@@ -235,7 +251,8 @@ private fun BoxScope.NilaiTeras(
     val ruang = with(LocalDensity.current) { gaya.lineHeight.toDp() }
     val muat = tinggiTanah() >= TEPI + ruang + 2.dp
     if (!muat && tertutup) return
-    val dasar = tinggiTanah() - if (muat) TEPI + ruang + 2.dp else (-2).dp
+    // A number above a low terrace has to clear the top face; the grass may pass behind it.
+    val dasar = tinggiTanah() + if (muat) -(TEPI + ruang + 2.dp) else TEBAL / 2 + 2.dp
     val tercoret = garis > dasar && garis < dasar + ruang
     if (tercoret && !muat && bawahLabel) return
     val letak = when {
@@ -322,7 +339,7 @@ private fun PejalanTeras(
                 .align(Alignment.BottomStart)
                 .offset {
                     val dasar = tinggiLompat(letak.value, tinggiTanah)
-                    IntOffset(0, -(pita + dasar - 1.dp).roundToPx())
+                    IntOffset(0, -(pita + dasar + TEBAL / 2 - 1.dp).roundToPx())
                 }
                 .size(UKURAN_KAPIBARA)
                 .graphicsLayer { scaleX = hadap }

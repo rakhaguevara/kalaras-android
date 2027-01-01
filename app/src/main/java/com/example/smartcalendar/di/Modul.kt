@@ -44,7 +44,7 @@ private val dataModule = module {
 }
 
 private val viewModelModule = module {
-    viewModel { KerangkaViewModel(get()) }
+    viewModel { KerangkaViewModel(get(), get()) }
     viewModel { BerandaViewModel(get(), get(), get()) }
     viewModel { (tanggal: LocalDate) -> KalenderViewModel(get(), get(), tanggal) }
     viewModel { BebanViewModel(get(), get(), get()) }

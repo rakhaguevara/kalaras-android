@@ -38,6 +38,7 @@ import com.example.smartcalendar.ui.komponen.ikon
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.rentangMinggu
+import com.example.smartcalendar.ui.komponen.timbulBulat
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
@@ -166,6 +167,7 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .timbulBulat(if (dipilih) Warna.primaryContainer else Warna.surface, 12.dp)
                     .clip(Bentuk.lg)
                     .background(if (dipilih) Warna.primaryContainer else Warna.surface)
                     .clickable(role = Role.Tab) {

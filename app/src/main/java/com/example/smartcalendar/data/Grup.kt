@@ -1,5 +1,7 @@
 package com.example.smartcalendar.data
 
+import com.example.smartcalendar.engine.Acara
+import com.example.smartcalendar.engine.KategoriAcara
 import com.example.smartcalendar.engine.Rentang
 
 /** A friend as the group shows them: a name and busy hours, never a title, a place, or a score. */
@@ -28,6 +30,19 @@ data class Ajakan(
     val mencariWaktu: Boolean = false,
 ) {
     val menungguJawabanku: Boolean get() = pengirim != null && jawabanku == null
+
+    /** An answer, or a new time for the user's own invitation. */
+    val perluAku: Boolean get() = menungguJawabanku || (pengirim == null && mencariWaktu)
+
+    /** What the user's own calendar holds for this invitation; null while the user is not coming. */
+    val acaraku: Acara?
+        get() {
+            val ikut = if (pengirim == null) !mencariWaktu else jawabanku == JawabanAjakan.BISA
+            if (!ikut) return null
+            return Acara(idAcara, judul, KategoriAcara.ORGANISASI, waktu.mulai, waktu.selesai)
+        }
+
+    val idAcara: String get() = "acara-$id"
 }
 
 data class Grup(

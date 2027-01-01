@@ -40,6 +40,7 @@ import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.RuangBilah
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.bulanTahun
 import com.example.smartcalendar.ui.komponen.hariSingkat
@@ -120,11 +121,22 @@ private fun KepalaTugas(state: TugasUiState, onEvent: (TugasEvent) -> Unit) {
             .statusBarsPadding()
             .padding(top = 12.dp, bottom = 52.dp),
     ) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Tugas", style = MaterialTheme.typography.headlineLarge, color = Warna.ink)
-                Text(state.dipilih.bulanTahun(), style = MaterialTheme.typography.bodyLarge, color = Warna.onBiruMuted)
-            }
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Tugas",
+                style = MaterialTheme.typography.headlineLarge,
+                color = Warna.ink,
+                modifier = Modifier.weight(1f),
+            )
+            TombolNotifikasi()
+        }
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                state.dipilih.bulanTahun(),
+                style = MaterialTheme.typography.titleMedium,
+                color = Warna.onBiruMuted,
+                modifier = Modifier.weight(1f),
+            )
             IconButton({ onEvent(TugasEvent.GeserMinggu(-1)) }) { Icon(Ikon.Kiri, "Minggu sebelumnya") }
             IconButton({ onEvent(TugasEvent.GeserMinggu(1)) }) { Icon(Ikon.Kanan, "Minggu berikutnya") }
         }

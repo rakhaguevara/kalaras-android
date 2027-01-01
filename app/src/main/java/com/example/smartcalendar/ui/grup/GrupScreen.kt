@@ -36,6 +36,7 @@ import com.example.smartcalendar.ui.RuangBilah
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.BarisSaklar
 import com.example.smartcalendar.ui.komponen.TabTeks
+import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.theme.Warna
@@ -93,25 +94,9 @@ internal fun GrupScreen(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
 @Composable
 private fun KepalaGrup(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
     Column(Modifier.fillMaxWidth().background(Warna.biru).statusBarsPadding().padding(top = 8.dp)) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            ui.daftar.forEach { grup ->
-                val aktif = grup.id == ui.grup?.id
-                Box(
-                    Modifier
-                        .heightIn(min = 48.dp)
-                        .selectable(aktif, role = Role.Tab) { onEvent(GrupEvent.PilihGrup(grup.id)) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        grup.nama,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = if (aktif) Warna.ink else Warna.onBiruMuted,
-                    )
-                }
-            }
+        Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            PilihanGrup(ui, Modifier.weight(1f)) { onEvent(GrupEvent.PilihGrup(it)) }
+            TombolNotifikasi()
         }
         TabTeks(
             listOf(TampilanGrup.HARI to "Hari", TampilanGrup.MINGGU to "Minggu"),
@@ -124,7 +109,29 @@ private fun KepalaGrup(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
 }
 
 @Composable
-private fun PitaHari(ui: GrupUiState, onPilih: (LocalDate) -> Unit) {
+private fun PilihanGrup(ui: GrupUiState, modifier: Modifier, onPilih: (String) -> Unit) {
+    Row(
+        modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        ui.daftar.forEach { grup ->
+            val aktif = grup.id == ui.grup?.id
+            Box(
+                Modifier.heightIn(min = 48.dp).selectable(aktif, role = Role.Tab) { onPilih(grup.id) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    grup.nama,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = if (aktif) Warna.ink else Warna.onBiruMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PitaHari(ui: GrupUiState, onPilih: (LocalDate) -> Unit) {
     Row {
         ui.pekan.forEach { tanggal ->
             val dipilih = tanggal == ui.dipilih

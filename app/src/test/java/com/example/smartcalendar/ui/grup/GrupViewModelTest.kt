@@ -4,6 +4,7 @@ import com.example.smartcalendar.data.JawabanAjakan
 import com.example.smartcalendar.testing.AturanDispatcherUtama
 import com.example.smartcalendar.testing.LingkunganDemo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -57,5 +58,51 @@ class GrupViewModelTest {
         assertEquals(semula.bisa + 1, ajakan("j-dieng").bisa)
         vm.onEvent(GrupEvent.Urungkan)
         assertEquals(semula, ajakan("j-dieng"))
+    }
+
+    private fun acaraDi(id: String) = demo.repo.keadaan.value.kalender.acara.any { it.id == "acara-$id" }
+
+    @Test
+    fun jawabanMenyamakanKalender() {
+        vm.onEvent(GrupEvent.Jawab("j-dieng", JawabanAjakan.BISA))
+        assertTrue(acaraDi("j-dieng"))
+        vm.onEvent(GrupEvent.UbahJawaban("j-dieng"))
+        assertFalse(acaraDi("j-dieng"))
+        vm.onEvent(GrupEvent.Jawab("j-dieng", JawabanAjakan.BISA))
+        vm.onEvent(GrupEvent.Urungkan)
+        assertFalse(acaraDi("j-dieng"))
+    }
+
+    @Test
+    fun notifikasiMenjawabAjakanDariGrupLain() {
+        vm.onEvent(GrupEvent.PilihGrup("g-uiux"))
+        assertTrue(ui.ajakan.isEmpty())
+        assertTrue(ui.notifikasi.any { it.kartu.ajakan.id == "j-dieng" })
+        vm.onEvent(GrupEvent.Jawab("j-dieng", JawabanAjakan.BISA))
+        assertTrue(acaraDi("j-dieng"))
+
+        // A new time for the user's own invitation opens with the free time of its own group.
+        vm.onEvent(GrupEvent.CariWaktuBaru("j-evaluasi"))
+        assertEquals("g-seminar", ui.grup?.id)
+        vm.onEvent(GrupEvent.KirimWaktu)
+        assertTrue(acaraDi("j-evaluasi"))
+    }
+
+    @Test
+    fun acaraBarengMengikutiHariDanMasukKalender() {
+        vm.onEvent(GrupEvent.MulaiAcaraBareng)
+        assertNotNull(ui.formCocok)
+        vm.onEvent(GrupEvent.UbahJudul("Belajar bareng"))
+        vm.onEvent(GrupEvent.PilihHari(ui.pekan[4]))
+        assertEquals("Belajar bareng", ui.formCocok?.judul)
+        vm.onEvent(GrupEvent.PilihGrup("g-uiux"))
+        assertEquals("Belajar bareng", ui.formCocok?.judul)
+
+        vm.onEvent(GrupEvent.KirimAjakan)
+        val terkirim = ui.ajakan.first().ajakan
+        assertEquals("Belajar bareng", terkirim.judul)
+        assertTrue(acaraDi(terkirim.id))
+        vm.onEvent(GrupEvent.Urungkan)
+        assertFalse(acaraDi(terkirim.id))
     }
 }

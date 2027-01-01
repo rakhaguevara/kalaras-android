@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
 import com.example.smartcalendar.ui.komponen.bulanTahun
+import com.example.smartcalendar.ui.komponen.timbulBulat
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
@@ -183,6 +184,7 @@ private fun AngkaTanggal(
                 width = 40.dp,
                 height = 42.dp,
             )
+            .then(if (dipilih) Modifier.timbulBulat(Warna.primary, 10.dp, tebal = 3.dp) else Modifier)
             .clip(Bentuk.md)
             .background(
                 when {

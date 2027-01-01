@@ -23,6 +23,9 @@ internal data class Orang(
 /** An invitation with the user's own event it clashes with; only the user ever sees that title. */
 internal data class KartuAjakan(val ajakan: Ajakan, val bentrokDengan: String?)
 
+/** An invitation outside its group page. */
+internal data class NotifikasiAjakan(val namaGrup: String, val jumlahOrang: Int, val kartu: KartuAjakan)
+
 /** "Ajak grup": a time inside the free band [kosong]. */
 internal data class FormAjakan(
     val kosong: Rentang,
@@ -54,11 +57,16 @@ internal data class GrupUiState(
     /** Time everyone who shares has free, per day. */
     val kosong: Map<LocalDate, List<Rentang>> = emptyMap(),
     val ajakan: List<KartuAjakan> = emptyList(),
+    /** Invitations of every group. */
+    val notifikasi: List<NotifikasiAjakan> = emptyList(),
     val tampilan: TampilanGrup = TampilanGrup.HARI,
     val form: FormAjakan? = null,
     val pilihWaktu: PilihWaktu? = null,
 ) {
     val kosongHariIni: List<Rentang> get() = kosong[dipilih].orEmpty()
+
+    /** The form while its time belongs to the chosen day and group. */
+    val formCocok: FormAjakan? get() = form?.takeIf { it.kosong in kosongHariIni }
     val jumlahBerbagi: Int get() = orang.count { it.sibuk != null }
 }
 
@@ -72,6 +80,9 @@ internal sealed interface GrupEvent {
     /** Tells the title behind one of the user's own blocks. */
     data class LihatMilikku(val blok: Rentang) : GrupEvent
     data class AturBerbagi(val aktif: Boolean) : GrupEvent
+
+    /** Keeps a form open for the chosen day, starting at the first day with a shared free time. */
+    data object MulaiAcaraBareng : GrupEvent
 
     data class BukaForm(val kosong: Rentang) : GrupEvent
     data class UbahJudul(val judul: String) : GrupEvent
@@ -92,5 +103,10 @@ internal sealed interface GrupEvent {
 
 internal sealed interface GrupEfek {
     /** With [bisaUrung] the message offers "Urungkan", which comes back as [GrupEvent.Urungkan]. */
-    data class Pesan(val teks: String, val bisaUrung: Boolean = true) : GrupEfek
+    data class Pesan(
+        val teks: String,
+        val bisaUrung: Boolean = true,
+        /** A new invitation is on its way, so its page can close. */
+        val terkirim: Boolean = false,
+    ) : GrupEfek
 }

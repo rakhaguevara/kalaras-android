@@ -3,7 +3,7 @@
     <string name="widget_deadline_deskripsi">Deadline terdekat</string>
     <string name="widget_kalender_deskripsi">Kalender bulan dan daftar tugas</string>
     <string name="widget_tanggal_deskripsi">Tanggal dan jumlah agenda</string>
-    <string name="widget_beban_deskripsi">Skor beban hari ini</string>
+    <string name="widget_beban_deskripsi">Skor beban hari ini dan pekan ini</string>
     <string name="widget_kalender_nama">Kalender</string>
     <string name="widget_tanggal_nama">Tanggal</string>
     <string name="widget_beban_nama">Beban hari ini</string>
