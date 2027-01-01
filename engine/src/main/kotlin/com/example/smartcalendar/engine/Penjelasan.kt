@@ -38,7 +38,7 @@ fun penjelasanTemplat(hasil: HasilSimulasi, zona: ZoneId): Penjelasan {
  * Sentences opening with a day name (HariBaruOverload) or an event title (BentrokKeras) keep it.
  */
 private fun setelahTitikDua(alasan: Alasan, teks: String): String = when (alasan) {
-    is Alasan.BentrokKeras, is Alasan.HariBaruOverload, is Alasan.SkorHari -> teks
+    is Alasan.BentrokKeras, is Alasan.HariBaruOverload, is Alasan.KapasitasTerlewati, is Alasan.SkorHari -> teks
     else -> teks.replaceFirstChar(Char::lowercase)
 }
 
@@ -59,6 +59,10 @@ fun kalimat(alasan: Alasan, zona: ZoneId): String = when (alasan) {
 
     is Alasan.HariBaruOverload ->
         "${namaHari(alasan.tanggal)} naik dari ${alasan.dari} ke ${alasan.ke}, masuk kategori overload."
+
+    is Alasan.KapasitasTerlewati ->
+        "${namaHari(alasan.tanggal)} jadi ${angkaJam(alasan.jam)} dari ${angkaJam(alasan.kapasitas)} jam, " +
+            "lewat ${angkaJam(alasan.jam - alasan.kapasitas)} jam."
 
     is Alasan.MingguMenjadiRawan ->
         "Minggu ini jadi rawan: skor minggu naik dari ${alasan.dari} ke ${alasan.ke} dengan beberapa hari padat."
@@ -94,13 +98,8 @@ fun jam(waktu: Instant, zona: ZoneId): String {
 }
 
 /** Minutes as hours with a decimal comma: 450 -> "7,5". */
-internal fun angkaJam(menit: Long): String {
-    val jam = menit / 60.0
-    return if (jam % 1.0 ==
-        0.0
-    ) {
-        jam.toLong().toString()
-    } else {
-        String.format(java.util.Locale.ROOT, "%.1f", jam).replace('.', ',')
-    }
-}
+internal fun angkaJam(menit: Long): String = angkaJam(menit / 60.0)
+
+/** Hours with a decimal comma and no trailing ",0": 2.5 -> "2,5", 3.0 -> "3". */
+fun angkaJam(jam: Double): String =
+    String.format(java.util.Locale.ROOT, "%.1f", jam).removeSuffix(".0").replace('.', ',')

@@ -2,7 +2,6 @@ package com.example.smartcalendar.ui.kalender
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -34,15 +32,14 @@ import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.StatusAcara
+import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.engine.kategori
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
-import com.example.smartcalendar.ui.komponen.KartuPermukaan
 import com.example.smartcalendar.ui.komponen.NadaLembut
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.TombolLembut
 import com.example.smartcalendar.ui.komponen.TombolTeks
-import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.ui.komponen.ikon
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
@@ -121,7 +118,12 @@ internal fun SheetDetail(detail: DetailAcara, bentrok: List<Bentrok>, zona: Zone
                     warna = Warna.alert,
                 )
             } else {
-                TombolAcaraAktif(onEvent)
+                TombolTeks(
+                    "Hapus",
+                    { onEvent(KalenderEvent.MintaHapus) },
+                    Modifier.fillMaxWidth(),
+                    warna = Warna.alert,
+                )
             }
         }
     }
@@ -198,7 +200,7 @@ private fun KepalaDetail(kejadian: Acara, onTutup: () -> Unit) {
             Text(
                 kejadian.kategori.label,
                 modifier = Modifier
-                    .clip(Bentuk.pil)
+                    .clip(Bentuk.sm)
                     .background(warnaKategori.isi)
                     .padding(
                         horizontal = 12.dp,
@@ -213,12 +215,12 @@ private fun KepalaDetail(kejadian: Acara, onTutup: () -> Unit) {
             IconButton(
                 onClick = onTutup,
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(Bentuk.md)
                     .background(Warna.surface)
                     .border(
                         1.dp,
                         Warna.outline,
-                        CircleShape,
+                        Bentuk.md,
                     ),
             ) {
                 Icon(
@@ -260,67 +262,6 @@ private fun DaftarBentrok(bentrok: List<Bentrok>, idKejadian: String, zona: Zone
                 zona,
             ),
         )
-    }
-}
-
-@Composable
-private fun TombolAcaraAktif(onEvent: (KalenderEvent) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        KartuPermukaan(
-            modifier = Modifier
-                .weight(1f)
-                .clickable { onEvent(KalenderEvent.TutupDetail) },
-            padding = 14.dp,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "✎",
-                    color = Warna.onSurfaceMuted,
-                )
-
-                Spacer(Modifier.width(8.dp))
-
-                Text(
-                    "Ubah acara",
-                    color = Warna.ink,
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clip(Bentuk.pil)
-                .background(Warna.alertContainer)
-                .clickable { onEvent(KalenderEvent.MintaHapus) }
-                .padding(
-                    horizontal = 14.dp,
-                    vertical = 14.dp,
-                ),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Ikon.Hapus,
-                contentDescription = null,
-                tint = Warna.alert,
-                modifier = Modifier.size(18.dp),
-            )
-
-            Spacer(Modifier.width(8.dp))
-
-            Text(
-                "Hapus",
-                color = Warna.alert,
-            )
-        }
     }
 }
 

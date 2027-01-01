@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
@@ -13,8 +14,20 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Where the user is in the entry flow. */
-data class Sesi(val onboardingSelesai: Boolean, val sudahMasuk: Boolean, val pengingatAktif: Boolean = false)
+/** [PERANGKAT] follows the dark mode setting of the phone. */
+enum class Tema { PERANGKAT, TERANG, GELAP }
+
+/** Where the user is in the entry flow, plus the settings kept on this phone. */
+data class Sesi(
+    val onboardingSelesai: Boolean,
+    val sudahMasuk: Boolean,
+    val pengingatAktif: Boolean = false,
+    val petTampil: Boolean = true,
+    val tema: Tema = Tema.PERANGKAT,
+    /** Blank until the user fills them in. */
+    val nama: String = "",
+    val prodi: String = "",
+)
 
 /** Small app-level flags that survive a restart. */
 interface PreferensiRepository {
@@ -27,6 +40,12 @@ interface PreferensiRepository {
     suspend fun masuk()
 
     suspend fun aturPengingat(aktif: Boolean)
+
+    suspend fun aturPet(tampil: Boolean)
+
+    suspend fun aturTema(tema: Tema)
+
+    suspend fun simpanIdentitas(nama: String, prodi: String)
 
     /** Task ids already notified, so each task is reminded once. */
     suspend fun sudahDiingatkan(): Set<String>
@@ -41,6 +60,10 @@ private val Context.preferensi by preferencesDataStore("preferensi")
 private val ONBOARDING_SELESAI = booleanPreferencesKey("onboarding_selesai")
 private val SUDAH_MASUK = booleanPreferencesKey("sudah_masuk")
 private val PENGINGAT_AKTIF = booleanPreferencesKey("pengingat_aktif")
+private val PET_TAMPIL = booleanPreferencesKey("pet_tampil")
+private val TEMA = stringPreferencesKey("tema")
+private val NAMA = stringPreferencesKey("nama")
+private val PRODI = stringPreferencesKey("prodi")
 private val SUDAH_DIINGATKAN = stringSetPreferencesKey("sudah_diingatkan")
 
 class PreferensiDataStore(private val context: Context) : PreferensiRepository {
@@ -48,7 +71,15 @@ class PreferensiDataStore(private val context: Context) : PreferensiRepository {
     override val sesi: Flow<Sesi> = context.preferensi.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
         .map {
-            Sesi(it[ONBOARDING_SELESAI] ?: false, it[SUDAH_MASUK] ?: false, it[PENGINGAT_AKTIF] ?: false)
+            Sesi(
+                onboardingSelesai = it[ONBOARDING_SELESAI] ?: false,
+                sudahMasuk = it[SUDAH_MASUK] ?: false,
+                pengingatAktif = it[PENGINGAT_AKTIF] ?: false,
+                petTampil = it[PET_TAMPIL] ?: true,
+                tema = Tema.entries.find { tema -> tema.name == it[TEMA] } ?: Tema.PERANGKAT,
+                nama = it[NAMA].orEmpty(),
+                prodi = it[PRODI].orEmpty(),
+            )
         }
 
     override suspend fun selesaikanOnboarding() = simpan { it[ONBOARDING_SELESAI] = true }
@@ -57,6 +88,15 @@ class PreferensiDataStore(private val context: Context) : PreferensiRepository {
 
     override suspend fun aturPengingat(aktif: Boolean) = simpan { it[PENGINGAT_AKTIF] = aktif }
 
+    override suspend fun aturPet(tampil: Boolean) = simpan { it[PET_TAMPIL] = tampil }
+
+    override suspend fun aturTema(tema: Tema) = simpan { it[TEMA] = tema.name }
+
+    override suspend fun simpanIdentitas(nama: String, prodi: String) = simpan {
+        it[NAMA] = nama
+        it[PRODI] = prodi
+    }
+
     override suspend fun sudahDiingatkan(): Set<String> =
         context.preferensi.data.first()[SUDAH_DIINGATKAN].orEmpty()
 
@@ -64,12 +104,8 @@ class PreferensiDataStore(private val context: Context) : PreferensiRepository {
         it[SUDAH_DIINGATKAN] = it[SUDAH_DIINGATKAN].orEmpty() + tugasId
     }
 
-    override suspend fun keluar() = simpan {
-        it[ONBOARDING_SELESAI] = false
-        it[SUDAH_MASUK] = false
-        it[PENGINGAT_AKTIF] = false
-        it.remove(SUDAH_DIINGATKAN)
-    }
+    // Nothing of this user may stay behind for the next one on the same phone.
+    override suspend fun keluar() = simpan { it.clear() }
 
     private suspend fun simpan(ubah: (MutablePreferences) -> Unit) {
         try {

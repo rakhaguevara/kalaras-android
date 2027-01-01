@@ -3,8 +3,11 @@ package com.example.smartcalendar.data.demo
 import com.example.smartcalendar.data.Persona
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.AturanUlang
+import com.example.smartcalendar.engine.EngineConfig
 import com.example.smartcalendar.engine.Kalender
 import com.example.smartcalendar.engine.KategoriAcara
+import com.example.smartcalendar.engine.LangkahTugas
+import com.example.smartcalendar.engine.Prioritas
 import com.example.smartcalendar.engine.TingkatCheckin
 import com.example.smartcalendar.engine.Tugas
 import java.time.DayOfWeek
@@ -24,6 +27,9 @@ data class SkenarioDemo(
     /** Example sentences shown as chips on the add screen; each has a stored extract-event response. */
     val contohKalimat: List<String>,
 )
+
+/** The demo week is week 11 of a 16-week semester, so the semester map and the review have data. */
+private const val MINGGU_SEBELUM_DEMO = 10L
 
 /**
  * Demo calendars, built relative to the Monday of the demo week so they never go stale.
@@ -55,7 +61,8 @@ object DataDemo {
             selesai: String,
             lokasi: String?,
         ): Acara {
-            val pertama = hari.minOf { it.value } - 1
+            val pertama = hari.minOf { it.value } - 1 - MINGGU_SEBELUM_DEMO.toInt() * 7
+            val akhirSemester = awal.plusWeeks(EngineConfig.MINGGU_SEMESTER - MINGGU_SEBELUM_DEMO).minusDays(1)
             return Acara(
                 id,
                 judul,
@@ -63,7 +70,7 @@ object DataDemo {
                 t(pertama, mulai),
                 t(pertama, selesai),
                 lokasi,
-                aturanUlang = AturanUlang(hari),
+                aturanUlang = AturanUlang(hari, sampai = akhirSemester),
             )
         }
 
@@ -76,6 +83,21 @@ object DataDemo {
             selesai: String,
             lokasi: String?,
         ) = Acara(id, judul, kategori, t(hari, mulai), t(hari, selesai), lokasi)
+
+        /** A work block the user already accepted for a task. */
+        fun blok(tugasId: String, judul: String, hari: Int, mulai: String, selesai: String) = Acara(
+            "$tugasId-blok",
+            judul,
+            KategoriAcara.TUGAS,
+            t(hari, mulai),
+            t(hari, selesai),
+            tugasId = tugasId,
+        )
+
+        /** [jawaban] ends yesterday, oldest first, on the 1 to 5 scale. */
+        fun riwayatCheckin(vararg jawaban: Int) = jawaban.reversed().withIndex().associate { (mundur, nilai) ->
+            awal.minusDays(mundur + 1L) to TingkatCheckin.entries[nilai - 1]
+        }
 
         fun aktivis() = SkenarioDemo(
             kalender = Kalender(
@@ -136,17 +158,43 @@ object DataDemo {
                     ),
                     sekali("a-panitia", "Kepanitiaan seminar", KategoriAcara.ORGANISASI, 3, "16:00", "17:30", SEKRE),
                     sekali("a-futsal", "Futsal", KategoriAcara.PRIBADI, 5, "16:00", "18:00", "GOR Kampus"),
+                    blok("a-laporan", "Laporan praktikum", 0, "16:30", "18:30"),
+                    blok("a-esai", "Esai Pendidikan Kewarganegaraan", 5, "09:00", "11:00"),
                 ),
                 tugas = listOf(
-                    Tugas("a-laporan", "Laporan praktikum", t(4, "07:00"), 2.0, 3.0),
-                    Tugas("a-esai", "Esai Pendidikan Kewarganegaraan", t(7, "23:59"), 5.0, 8.0),
+                    Tugas(
+                        "a-laporan",
+                        "Laporan praktikum",
+                        t(4, "07:00"),
+                        2.0,
+                        3.0,
+                        prioritas = Prioritas.TINGGI,
+                        mataKuliah = "Praktikum Pemrograman",
+                        langkah = listOf(
+                            LangkahTugas("a-laporan-1", "Rapikan hasil percobaan", selesai = true),
+                            LangkahTugas("a-laporan-2", "Tulis pembahasan"),
+                            LangkahTugas("a-laporan-3", "Kesimpulan dan format"),
+                        ),
+                    ),
+                    Tugas(
+                        "a-esai",
+                        "Esai Pendidikan Kewarganegaraan",
+                        t(7, "23:59"),
+                        5.0,
+                        8.0,
+                        mataKuliah = "Kewarganegaraan",
+                    ),
+                    Tugas(
+                        "a-erd",
+                        "Rancang ERD perpustakaan",
+                        t(9, "13:00"),
+                        prioritas = Prioritas.RENDAH,
+                        mataKuliah = "Basis Data",
+                    ),
                 ),
             ),
-            // Two heavy days before the demo week, so one more "kewalahan" shows the support advice.
-            checkin = mapOf(
-                awal.minusDays(1) to TingkatCheckin.KEWALAHAN,
-                awal.minusDays(2) to TingkatCheckin.KEWALAHAN,
-            ),
+            // Two heavy days before the demo week, so one more "berat" shows the support advice.
+            checkin = riwayatCheckin(2, 2, 3, 2, 3, 2, 3, 2, 2, 3, 3, 4, 4),
             contohKalimat = listOf(KALIMAT_UKM, KALIMAT_FUTSAL),
         )
 
@@ -192,7 +240,14 @@ object DataDemo {
                     sekali("k-klien", "Rapat klien desain", KategoriAcara.KERJA, 4, "13:00", "14:00", "Daring"),
                 ),
                 tugas = listOf(
-                    Tugas("k-laporan-klien", "Laporan keuangan klien", t(4, "17:00"), 3.0, 4.0),
+                    Tugas(
+                        "k-laporan-klien",
+                        "Laporan keuangan klien",
+                        t(4, "17:00"),
+                        3.0,
+                        4.0,
+                        prioritas = Prioritas.TINGGI,
+                    ),
                     Tugas("k-tugas-akuntansi", "Tugas Pengantar Akuntansi", t(8, "09:00"), 2.0, 4.0),
                 ),
             ),

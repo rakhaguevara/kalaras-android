@@ -47,7 +47,7 @@ internal fun KartuPenjelasan(penjelasan: Penjelasan) {
         Text(
             "Penjelasan AI",
             modifier = Modifier
-                .clip(Bentuk.pil)
+                .clip(Bentuk.sm)
                 .background(Warna.surface.copy(alpha = 0.75f))
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelLarge,

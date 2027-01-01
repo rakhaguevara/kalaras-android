@@ -12,9 +12,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.smartcalendar.data.Tema
 import com.example.smartcalendar.ui.KerangkaAplikasi
 import com.example.smartcalendar.ui.KerangkaViewModel
 import com.example.smartcalendar.ui.theme.KalarasTheme
+import com.example.smartcalendar.ui.theme.PaletGelap
+import com.example.smartcalendar.ui.theme.PaletTerang
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /** Long enough for the logo animation (400 ms) to finish, counted from process start. */
@@ -24,18 +33,32 @@ class MainActivity : ComponentActivity() {
     private val kerangka: KerangkaViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Light only (DESIGN-PWA: dark mode is not part of the demo), so system bar icons stay dark.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-        )
         super.onCreate(savedInstanceState)
-        // The theme's logo belongs to the splash only, not behind the screens.
-        window.setBackgroundDrawableResource(R.color.latar)
         setContent {
-            KalarasTheme { KerangkaAplikasi() }
+            val state by kerangka.state.collectAsStateWithLifecycle()
+            // shortcut: the splash itself follows the phone, not this choice; use setSplashScreenTheme if that matters.
+            val gelap = when (state.sesi?.tema) {
+                Tema.TERANG -> false
+                Tema.GELAP -> true
+                Tema.PERANGKAT, null -> isSystemInDarkTheme()
+            }
+            LaunchedEffect(gelap) { aturJendela(gelap) }
+            KalarasTheme(gelap) { KerangkaAplikasi() }
         }
         tahanLayarPembuka()
+    }
+
+    /** System bar icons and the color behind the screens follow the theme chosen in the app. */
+    private fun aturJendela(gelap: Boolean) {
+        val bilah = if (gelap) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(bilah, bilah)
+        // Also replaces the theme's logo, which belongs to the splash only.
+        val palet = if (gelap) PaletGelap else PaletTerang
+        window.setBackgroundDrawable(palet.background.toArgb().toDrawable())
     }
 
     /** Keeps the splash up until the session is read and, on a cold start, the logo animation is done. */

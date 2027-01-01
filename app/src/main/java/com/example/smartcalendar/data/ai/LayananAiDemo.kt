@@ -8,8 +8,6 @@ import kotlinx.serialization.KSerializer
 
 /** Demo mode: no network, answers from [AiTersimpan] (PTD-Mobile 6.3 and 10). */
 class LayananAiDemo(private val tersimpan: () -> AiTersimpan) : LayananAi {
-    override val modeDemo = true
-
     override suspend fun ekstrakAcara(teks: String) =
         jawab(ExtractEventResponse.serializer(), tersimpan().ekstrakAcara(teks))?.let(::validasiExtractEvent)
 

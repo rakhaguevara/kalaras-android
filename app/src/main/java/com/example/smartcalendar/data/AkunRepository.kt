@@ -8,6 +8,7 @@ import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.PhoneAuthProvider
@@ -28,6 +29,9 @@ interface AkunRepository {
     suspend fun masukKode(idVerifikasi: String, kode: String): String?
 
     fun keluar()
+
+    /** Deletes the Firebase account. Demo mode has none, which counts as success. */
+    suspend fun hapusAkun(): String?
 }
 
 class AkunFirebase(private val auth: FirebaseAuth) : AkunRepository {
@@ -52,6 +56,8 @@ class AkunFirebase(private val auth: FirebaseAuth) : AkunRepository {
 
     override fun keluar() = auth.signOut()
 
+    override suspend fun hapusAkun() = coba { auth.currentUser?.delete()?.await() }
+
     private suspend fun coba(
         salah: String = "Email atau kata sandi salah.",
         aksi: suspend () -> Unit,
@@ -65,6 +71,9 @@ class AkunFirebase(private val auth: FirebaseAuth) : AkunRepository {
     }
 
     private fun pesan(galat: FirebaseException, salah: String): String = when (galat) {
+        // Firebase refuses to delete an account whose last login is too old.
+        is FirebaseAuthRecentLoginRequiredException -> "Keluar dulu, masuk lagi, lalu ulangi hapus akun."
+
         // Checked first: it is a subclass of the invalid credentials exception.
         is FirebaseAuthWeakPasswordException -> "Kata sandi terlalu lemah."
 

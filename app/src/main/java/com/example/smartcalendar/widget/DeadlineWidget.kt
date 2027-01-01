@@ -11,7 +11,6 @@ import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.StatusTugas
 import com.example.smartcalendar.pengingat.tenggatTeks
-import com.example.smartcalendar.ui.theme.Warna
 
 /** The nearest unfinished deadline and whether it has a work slot. */
 class DeadlineWidget : WidgetKalaras() {
@@ -26,7 +25,7 @@ class DeadlineWidget : WidgetKalaras() {
             if (tugas == null) {
                 Teks("Tidak ada tenggat yang menunggu.")
             } else {
-                Teks(tugas.judul, ukuran = 16.sp, warna = Warna.ink, tebal = true)
+                Teks(tugas.judul, ukuran = 16.sp, warna = warna { ink }, tebal = true)
                 Teks(tugas.tenggatTeks(jam.zona))
                 val berslot = kalender.acaraAktif.any { it.tugasId == tugas.id }
                 Teks(if (berslot) "Sudah ada slot kerja." else "Belum ada slot kerja.")

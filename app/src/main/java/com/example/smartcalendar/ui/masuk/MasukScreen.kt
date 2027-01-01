@@ -2,7 +2,6 @@ package com.example.smartcalendar.ui.masuk
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,15 +25,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.R
+import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.komponen.PanggungKapibara
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -91,7 +91,7 @@ internal fun MasukScreen(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
 // Halaman masuk
 @Composable
 private fun HalamanMasuk(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
-    Image(painterResource(R.drawable.maskot_sapa), contentDescription = null, modifier = Modifier.height(140.dp))
+    PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(180.dp).clip(Bentuk.lg), lebar = 120.dp)
     Judul("Masuk")
     KolomEmail(state.email, onEvent)
     KolomSandi("Kata sandi", state.sandi, { onEvent(MasukEvent.IsiSandi(it)) }, onSelesai = {

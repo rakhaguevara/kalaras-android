@@ -16,9 +16,13 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-internal class KalenderViewModel(private val repo: KalenderRepository, private val jam: Jam) :
+internal class KalenderViewModel(
+    private val repo: KalenderRepository,
+    private val jam: Jam,
+    tanggal: LocalDate = jam.hariIni(),
+) :
     BaseViewModel<KalenderUiState, KalenderEvent, KalenderEfek>(
-        hitung(repo.keadaan.value, PilihanKalender(dipilih = jam.hariIni()), jam),
+        hitung(repo.keadaan.value, PilihanKalender(dipilih = tanggal), jam),
     ) {
 
     init {

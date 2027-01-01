@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -93,14 +90,14 @@ private fun KepalaImpor(onTutup: () -> Unit) {
     ) {
         Text(
             "Impor jadwal",
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
 
         Text(
             "Pembacaan AI",
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(Bentuk.sm)
                 .background(Warna.primaryContainer)
                 .padding(horizontal = 12.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -143,7 +140,7 @@ private fun KartuPilihBerkas(impor: FormImpor, onEvent: (KalenderEvent) -> Unit)
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = Icons.Outlined.Image,
+                imageVector = Ikon.Poster,
                 contentDescription = "Ikon unggah gambar",
                 tint = Warna.onSurfaceMuted,
                 modifier = Modifier.size(32.dp),
@@ -167,7 +164,7 @@ private fun KartuPilihBerkas(impor: FormImpor, onEvent: (KalenderEvent) -> Unit)
             Button(
                 onClick = { onEvent(KalenderEvent.PilihGambarKrs) },
                 enabled = !impor.tabGambar || impor.setujuKirim,
-                shape = Bentuk.pil,
+                shape = Bentuk.md,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Warna.primary,
                     contentColor = Warna.onPrimary,
@@ -176,7 +173,7 @@ private fun KartuPilihBerkas(impor: FormImpor, onEvent: (KalenderEvent) -> Unit)
                 ),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Image,
+                    imageVector = Ikon.Poster,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                 )
@@ -207,7 +204,7 @@ private fun KartuPersetujuan(impor: FormImpor, onEvent: (KalenderEvent) -> Unit)
                 )
 
                 Text(
-                    "Saya menyetujui gambar KRS dikirim ke layanan AI hanya untuk ekstraksi jadwal dan tidak disimpan di log server.",
+                    "Saya setuju gambar KRS dikirim ke layanan AI hanya untuk dibaca jadwalnya.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Warna.onSurfaceMuted,
                 )
@@ -228,7 +225,7 @@ private fun TombolImpor(onTutup: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 44.dp),
-            shape = Bentuk.pil,
+            shape = Bentuk.md,
             colors = ButtonDefaults.buttonColors(
                 disabledContainerColor = Warna.primary.copy(alpha = 0.45f),
                 disabledContentColor = Warna.onPrimary,

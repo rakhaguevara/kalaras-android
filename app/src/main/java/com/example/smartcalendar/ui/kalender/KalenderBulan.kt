@@ -119,7 +119,7 @@ private fun KepalaBulan(namaBulan: String) {
         )
 
         Text(
-            "Pekan dimulai Senin",
+            "Minggu dimulai Senin",
             style = MaterialTheme.typography.bodySmall,
             color = Warna.onSurfaceMuted,
         )

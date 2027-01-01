@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,6 +26,7 @@ import com.example.smartcalendar.ui.komponen.teks
 import com.example.smartcalendar.ui.komponen.warnaInput
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.ui.theme.warna
 import java.time.LocalDate
 
 @Composable
@@ -51,8 +48,6 @@ internal fun ColumnScope.TahapPeriksa(ui: TambahUiState, onEvent: (TambahEvent) 
         shape = Bentuk.md,
         colors = warnaInput(),
     )
-
-    CatatanPrivasi()
 
     val sesiPratinjau = ui.sesiPratinjau
 
@@ -115,34 +110,6 @@ internal fun ColumnScope.TahapPeriksa(ui: TambahUiState, onEvent: (TambahEvent) 
 }
 
 @Composable
-private fun CatatanPrivasi() {
-    KartuPermukaan(
-        modifier = Modifier.fillMaxWidth(),
-        padding = 14.dp,
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Lock,
-                contentDescription = "Privasi",
-                tint = Warna.onSurfaceMuted,
-                modifier = Modifier.size(18.dp),
-            )
-
-            Text(
-                text = "Hanya teks kalimat yang dikirim untuk " +
-                    "diekstrak menjadi draf. Hasil tidak masuk " +
-                    "kalender sebelum kamu menyetujuinya.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Warna.onSurfaceMuted,
-            )
-        }
-    }
-}
-
-@Composable
 private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
     KartuPermukaan(
         modifier = Modifier.fillMaxWidth(),
@@ -167,16 +134,14 @@ private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
                     Text(
                         text = kategori.label,
                         modifier = Modifier
-                            .clip(CircleShape)
-                            .background(
-                                Warna.tintPeach.first,
-                            )
+                            .clip(Bentuk.sm)
+                            .background(kategori.warna().isi)
                             .padding(
                                 horizontal = 10.dp,
                                 vertical = 5.dp,
                             ),
                         style = MaterialTheme.typography.labelMedium,
-                        color = Warna.caution,
+                        color = Warna.ink,
                     )
                 }
             }
@@ -204,27 +169,5 @@ private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
 
 @Composable
 private fun JudulLokasi() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "⌖  Lokasi kegiatan",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelLarge,
-            color = Warna.onPrimaryContainer,
-        )
-
-        Text(
-            text = "Opsional",
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(Warna.cautionContainer)
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 4.dp,
-                ),
-            style = MaterialTheme.typography.labelSmall,
-            color = Warna.onCautionContainer,
-        )
-    }
+    Text("Lokasi (opsional)", style = MaterialTheme.typography.labelLarge, color = Warna.onSurface)
 }

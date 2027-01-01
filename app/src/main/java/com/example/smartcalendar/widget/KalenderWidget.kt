@@ -38,7 +38,6 @@ import com.example.smartcalendar.pengingat.tenggatTeks
 import com.example.smartcalendar.ui.komponen.bulanTahun
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.tanggal
-import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
 
 private val TAMPIL_TUGAS = booleanPreferencesKey("tampil_tugas")
@@ -71,11 +70,11 @@ private fun Tab(teks: String, dipilih: Boolean, tugas: Boolean, modifier: Glance
         modifier
             .height(36.dp)
             .cornerRadius(18.dp)
-            .background(if (dipilih) Warna.primaryContainer else Warna.surface)
+            .background(warna { if (dipilih) primaryContainer else surface })
             .clickable(actionRunCallback<GantiHalaman>(actionParametersOf(KUNCI_TUGAS to tugas))),
         contentAlignment = Alignment.Center,
     ) {
-        Teks(teks, warna = if (dipilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted, tebal = true, baris = 1)
+        Teks(teks, warna = warna { if (dipilih) onPrimaryContainer else onSurfaceMuted }, tebal = true, baris = 1)
     }
 }
 
@@ -95,7 +94,7 @@ private fun Bulan(keadaan: Keadaan, jam: Jam) {
     Teks(
         hariIni.bulanTahun(),
         ukuran = 15.sp,
-        warna = Warna.ink,
+        warna = warna { ink },
         tebal = true,
         modifier = GlanceModifier.padding(top = 8.dp, bottom = 4.dp),
     )
@@ -123,19 +122,19 @@ private fun SelTanggal(tanggal: LocalDate?, hariIni: Boolean, adaAcara: Boolean,
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (tanggal == null) return@Column
         Box(
-            GlanceModifier.size(22.dp).cornerRadius(11.dp).background(if (hariIni) Warna.primary else Warna.surface),
+            GlanceModifier.size(22.dp).cornerRadius(11.dp).background(warna { if (hariIni) primary else surface }),
             contentAlignment = Alignment.Center,
         ) {
             Teks(
                 tanggal.dayOfMonth.toString(),
                 ukuran = 12.sp,
-                warna = if (hariIni) Warna.onPrimary else Warna.ink,
+                warna = warna { if (hariIni) onPrimary else ink },
                 tengah = true,
                 baris = 1,
             )
         }
         // Dot under days that have something scheduled.
-        Box(GlanceModifier.size(4.dp).cornerRadius(2.dp).background(if (adaAcara) Warna.primary else Warna.surface)) {}
+        Box(GlanceModifier.size(4.dp).cornerRadius(2.dp).background(warna { if (adaAcara) primary else surface })) {}
     }
 }
 
@@ -145,7 +144,7 @@ private fun AgendaHariIni(keadaan: Keadaan, jam: Jam) {
     val agenda = ekspansi(keadaan.kalender.acaraAktif, hari, hari, jam.zona).sortedBy { it.mulai }.take(3)
     Column(GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
         if (agenda.isEmpty()) Teks("Hari ini kosong.")
-        agenda.forEach { Teks("${it.mulai.jamTeks(jam.zona)}  ${it.judul}", warna = Warna.ink, baris = 1) }
+        agenda.forEach { Teks("${it.mulai.jamTeks(jam.zona)}  ${it.judul}", warna = warna { ink }, baris = 1) }
     }
 }
 
@@ -160,7 +159,7 @@ private fun DaftarTugas(keadaan: Keadaan, jam: Jam) {
     LazyColumn(GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
         items(tugas) {
             Column(GlanceModifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Teks(it.judul, ukuran = 14.sp, warna = Warna.ink, tebal = true, baris = 1)
+                Teks(it.judul, ukuran = 14.sp, warna = warna { ink }, tebal = true, baris = 1)
                 Teks(it.tenggatTeks(jam.zona), ukuran = 12.sp, baris = 1)
             }
         }

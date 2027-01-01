@@ -55,4 +55,28 @@ object EngineConfig {
     const val TAMBAHAN_LUMAYAN_PENUH = 8
     const val TAMBAHAN_KEWALAHAN = 15
     const val HARI_KEWALAHAN_BERTURUT = 3
+
+    // Baseline check-in pribadi (PRD 7.3), asumsi awal
+    const val BASELINE_HARI = 14L
+    const val BASELINE_ISIAN_TERBARU = 3
+    const val BASELINE_MIN_ISIAN = 7
+    const val BASELINE_SELISIH = 1.0
+
+    /** Asumsi: the pet is fresh up to this share of the capacity. */
+    const val BATAS_PET_SEGAR = 0.75
+
+    // Review dan semester (PRD 7.12), asumsi awal
+    const val USUL_KAPASITAS_MIN_ACARA = 5
+    const val USUL_KAPASITAS_BATAS = 0.8
+    const val USUL_KAPASITAS_TERENDAH = 4.0
+    const val MINGGU_SEMESTER = 16L
+
+    // Grup (PRD FR-76): busy hours are rounded out to this grid, so nobody can count another person's events
+    const val GRID_SIBUK_MENIT = 30L
+    val KOSONG_BERSAMA_MIN: Duration = Duration.ofHours(1)
+    const val KOSONG_BERSAMA_ORANG_MIN = 2
+
+    /** Asumsi: how far ahead, and how many, other times are offered for an invitation that clashes. */
+    const val CARI_WAKTU_LAIN_HARI = 14L
+    const val WAKTU_LAIN_MAKS = 3
 }

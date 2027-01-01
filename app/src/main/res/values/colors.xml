@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sama dengan Warna di ui/theme/Color.kt; layar pembuka tampil sebelum Compose jalan. -->
+<!-- Sama dengan PaletTerang di ui/theme/Color.kt; layar pembuka tampil sebelum Compose jalan. -->
 <resources>
-    <color name="latar">#F4F1EF</color>
+    <color name="latar">#F4F6FA</color>
 </resources>

@@ -183,6 +183,12 @@ fun permintaanPenjelasan(hasil: HasilSimulasi, zona: ZoneId): ExplainResultReque
                     put("ke", item.ke)
                 }
 
+                is Alasan.KapasitasTerlewati -> {
+                    put("tanggal", item.tanggal.toString())
+                    put("jam", item.jam)
+                    put("kapasitas", item.kapasitas)
+                }
+
                 is Alasan.SkorHari -> {
                     put("tanggal", item.tanggal.toString())
                     put("dari", item.dari)

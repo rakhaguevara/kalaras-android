@@ -36,6 +36,10 @@ sealed interface Alasan {
         override val kode get() = "HARI_BARU_OVERLOAD"
     }
 
+    data class KapasitasTerlewati(val tanggal: LocalDate, val jam: Double, val kapasitas: Double) : Alasan {
+        override val kode get() = "KAPASITAS_TERLEWATI"
+    }
+
     data class MingguMenjadiRawan(val dari: Int, val ke: Int) : Alasan {
         override val kode get() = "MINGGU_RAWAN"
     }
@@ -112,6 +116,9 @@ fun simulasi(
     val hariBaruOverload = sesudah.harian.zip(sebelum.harian)
         .filter { (lama, baru) -> lama.kategori == KategoriBeban.OVERLOAD && baru.kategori != KategoriBeban.OVERLOAD }
         .map { (lama, baru) -> Alasan.HariBaruOverload(lama.tanggal, baru.skor, lama.skor) }
+    val kapasitasTerlewati = sesudah.harian.zip(sebelum.harian)
+        .filter { (baru, lama) -> baru.totalJam > profil.kapasitasJam && lama.totalJam <= profil.kapasitasJam }
+        .map { (baru, _) -> Alasan.KapasitasTerlewati(baru.tanggal, baru.totalJam, profil.kapasitasJam) }
     val menjadiRawan = sesudah.rawan && !sebelum.rawan
     val naikMingguan = sesudah.skor - sebelum.skor > EngineConfig.BATAS_KENAIKAN_MINGGUAN
 
@@ -136,7 +143,8 @@ fun simulasi(
         (keras.isNotEmpty() && slot.isEmpty()) || menjadiRawan || hariBaruOverload.size >= 2 ->
             Keputusan.PERTIMBANGKAN_ULANG
 
-        keras.isNotEmpty() || lunak.isNotEmpty() || hariBaruOverload.size == 1 || naikMingguan ->
+        keras.isNotEmpty() || lunak.isNotEmpty() || hariBaruOverload.size == 1 || naikMingguan ||
+            kapasitasTerlewati.isNotEmpty() ->
             Keputusan.BISA_DENGAN_SYARAT
 
         else -> Keputusan.AMAN
@@ -149,6 +157,7 @@ fun simulasi(
         }
         if (menjadiRawan) add(Alasan.MingguMenjadiRawan(sebelum.skor, sesudah.skor))
         addAll(hariBaruOverload)
+        addAll(kapasitasTerlewati)
         lunak.forEach { baru ->
             when (baru) {
                 is Bentrok.JedaKurang -> add(
@@ -186,6 +195,7 @@ internal fun cariSlotAlternatif(
     berslot: Set<String>,
     profil: ProfilKapasitas,
     sekarang: Instant,
+    cocok: (mulai: Instant, selesai: Instant) -> Boolean = { _, _ -> true },
 ): List<SlotAlternatif> {
     val zona = profil.zona
     val durasi = target.durasi
@@ -199,7 +209,7 @@ internal fun cariSlotAlternatif(
         val batasAkhir = tgl.pada(EngineConfig.JAM_SLOT_AKHIR, zona)
         generateSequence(tgl.pada(EngineConfig.JAM_SLOT_MULAI, zona)) { it.plus(langkah) }
             .takeWhile { !it.plus(durasi).isAfter(batasAkhir) }
-            .filter { !it.isBefore(sekarang) && it != target.mulai }
+            .filter { !it.isBefore(sekarang) && it != target.mulai && cocok(it, it.plus(durasi)) }
             .mapNotNull { mulai ->
                 val calon = target.copy(mulai = mulai, selesai = mulai.plus(durasi))
                 val acara = sekitar + calon

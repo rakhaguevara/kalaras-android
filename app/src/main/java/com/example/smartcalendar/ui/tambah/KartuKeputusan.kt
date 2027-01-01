@@ -89,7 +89,7 @@ private fun KartuRingkasanKeputusan(hasil: HasilSimulasi, ringkasan: String?) {
             Text(
                 "Perkiraan",
                 modifier = Modifier
-                    .clip(Bentuk.pil)
+                    .clip(Bentuk.sm)
                     .background(Warna.surface)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelMedium,

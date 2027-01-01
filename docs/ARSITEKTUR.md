@@ -7,7 +7,7 @@ Hanya ada dua modul.
 ```
 engine/    hitungan: bentrok, skor, poin, penyusunan jadwal (Kotlin murni)
 app/       aplikasinya
-  ui/        satu folder per layar: kalender, beban, tambah, tugas, profil
+  ui/        satu folder per layar: beranda, kalender, beban, tambah, tugas, grup, profil
     komponen/  komponen dan format yang dipakai bersama
     theme/     warna, tipografi, bentuk
   data/      sumber data: repository, AI, jam, data demo
@@ -43,7 +43,7 @@ Mulai dari layar terkecil, profil:
 3. `ui/profil/ProfilScreen.kt`: bagaimana digambar.
 4. `data/KalenderRepository.kt`: dari mana datanya.
 5. `di/Modul.kt`: bagaimana semuanya disambung.
-6. `ui/KerangkaAplikasi.kt`: navigasi antarlayar.
+6. `ui/KerangkaAplikasi.kt`: navigasi antarlayar; bilah bawahnya di `ui/BilahNavigasi.kt`.
 
 Setelah itu baca `tambah`, fitur inti aplikasi: kalimat, draf, hitung dampak (`engine/Simulasi.kt`), lalu kartu keputusan.
 

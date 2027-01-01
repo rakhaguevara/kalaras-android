@@ -1,183 +1,206 @@
 package com.example.smartcalendar.ui.tugas
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.R
+import com.example.smartcalendar.engine.Tugas
+import com.example.smartcalendar.engine.awalMinggu
+import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.RuangBilah
+import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Ikon
-import com.example.smartcalendar.ui.komponen.KakiStatus
-import com.example.smartcalendar.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.ui.komponen.LencanaAi
-import com.example.smartcalendar.ui.komponen.TombolLembut
-import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
-import com.example.smartcalendar.ui.komponen.angkaJam
-import com.example.smartcalendar.ui.komponen.jamTeks
+import com.example.smartcalendar.ui.komponen.bulanTahun
+import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.panjang
-import com.example.smartcalendar.ui.komponen.tanggal
-import com.example.smartcalendar.ui.theme.StatusPadat
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
-import java.time.ZoneId
+import java.time.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
+/** What another screen asked this tab to do when it opened. */
+internal sealed interface PermintaanTugas {
+    data object Baru : PermintaanTugas
+    data class Buka(val id: String) : PermintaanTugas
+}
+
+/** Days lie on an arc around Thursday: each step away hangs lower and leans further. */
+private const val TENGAH_PEKAN = 3
+private val TURUN = 3.4.dp
+private const val MIRING = 3f
+
 @Composable
-fun TugasRoute(onPecah: (String) -> Unit, onBacaPoster: () -> Unit) {
+internal fun TugasRoute(
+    permintaan: PermintaanTugas?,
+    onPermintaanSelesai: () -> Unit,
+    onPecah: (String) -> Unit,
+    tampilkanPesan: TampilkanPesan,
+) {
     val vm: TugasViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
-    TugasScreen(state, vm::onEvent, onPecah, onBacaPoster)
+    KumpulkanEfek(vm.efek) { efek ->
+        when (efek) {
+            is TugasEfek.Pesan -> tampilkanPesan(efek.teks) { vm.onEvent(TugasEvent.Urungkan) }
+        }
+    }
+    LaunchedEffect(permintaan) {
+        when (permintaan) {
+            PermintaanTugas.Baru -> vm.onEvent(TugasEvent.BukaForm())
+            is PermintaanTugas.Buka -> vm.onEvent(TugasEvent.TujuTugas(permintaan.id))
+            null -> return@LaunchedEffect
+        }
+        onPermintaanSelesai()
+    }
+    TugasScreen(state, vm::onEvent, onPecah)
 }
 
 @Composable
-internal fun TugasScreen(
-    state: TugasUiState,
-    onEvent: (TugasEvent) -> Unit,
-    onPecah: (String) -> Unit,
-    onBacaPoster: () -> Unit,
-) {
+internal fun TugasScreen(state: TugasUiState, onEvent: (TugasEvent) -> Unit, onPecah: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KepalaTugas(state, onEvent)
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            GarisWaktu(state, onEvent, onPecah)
+            BelumDijadwalkan(state, onEvent, onPecah)
+            TugasSelesai(state.selesai, onEvent)
+            RuangBilah()
+        }
+    }
+    state.form?.let { LembarFormTugas(it, onEvent) }
+    state.cari?.let { LembarCariWaktu(it, state.zona, onEvent) }
+}
+
+/** Title, week arrows, and the seven days on an arc that ends in a curved edge. */
+@Composable
+private fun KepalaTugas(state: TugasUiState, onEvent: (TugasEvent) -> Unit) {
+    val warnaKepala = Warna.biru
+    val warnaHalaman = Warna.background
     Column(
         Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Tugas", style = MaterialTheme.typography.headlineLarge)
-        KartuBacaPoster(onBacaPoster)
-        TugasBelumSelesai(state, onEvent, onPecah)
-        TugasSelesai(state.selesai.map { it.judul })
-    }
-
-    state.form?.let { DialogTambahTugas(it, onEvent) }
-}
-
-@Composable
-private fun KartuBacaPoster(onClick: () -> Unit) {
-    KartuPermukaan(Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Ikon.Dokumen, contentDescription = null, tint = Warna.ai, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Baca poster atau guidebook", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Ambil tanggal penting lomba atau acara, lalu pilih mana yang masuk kalender.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Warna.onSurfaceMuted,
+            .fillMaxWidth()
+            .drawBehind {
+                drawRect(warnaKepala)
+                val tinggi = 90.dp.toPx()
+                drawOval(
+                    warnaHalaman,
+                    Offset(-size.width * 0.15f, size.height - tinggi * 0.32f),
+                    Size(size.width * 1.3f, tinggi),
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            LencanaAi("Baru")
+            .statusBarsPadding()
+            .padding(top = 12.dp, bottom = 52.dp),
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Tugas", style = MaterialTheme.typography.headlineLarge, color = Warna.ink)
+                Text(state.dipilih.bulanTahun(), style = MaterialTheme.typography.bodyLarge, color = Warna.onBiruMuted)
+            }
+            IconButton({ onEvent(TugasEvent.GeserMinggu(-1)) }) { Icon(Ikon.Kiri, "Minggu sebelumnya") }
+            IconButton({ onEvent(TugasEvent.GeserMinggu(1)) }) { Icon(Ikon.Kanan, "Minggu berikutnya") }
         }
-    }
-}
-
-/** Items are emitted straight into the screen column, which spaces them. */
-@Composable
-private fun TugasBelumSelesai(state: TugasUiState, onEvent: (TugasEvent) -> Unit, onPecah: (String) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Belum selesai", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        TombolTeks("Tambah tugas", { onEvent(TugasEvent.BukaForm) })
-    }
-    if (state.belum.isEmpty()) {
-        Column(
-            Modifier.fillMaxWidth().padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Image(painterResource(R.drawable.maskot_kopi), contentDescription = null, Modifier.height(160.dp))
-            Text(
-                "Tidak ada tugas yang menunggu.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Warna.onSurfaceMuted,
-            )
-        }
-    }
-    state.belum.forEach { baris ->
-        KartuTugas(
-            baris = baris,
-            zona = state.zona,
-            onPecah = { onPecah(baris.tugas.id) },
-            onSelesai = { onEvent(TugasEvent.Selesaikan(baris.tugas.id)) },
-        )
-    }
-}
-
-@Composable
-private fun TugasSelesai(judul: List<String>) {
-    if (judul.isEmpty()) return
-    Text("Selesai", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
-    judul.forEach {
-        Text(
-            it,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Warna.onSurfaceMuted,
-            textDecoration = TextDecoration.LineThrough,
-        )
-    }
-}
-
-@Composable
-private fun KartuTugas(baris: BarisTugas, zona: ZoneId, onPecah: () -> Unit, onSelesai: () -> Unit) {
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(baris.tugas.judul, style = MaterialTheme.typography.titleMedium)
-            Text(
-                keteranganTenggat(baris, zona),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Warna.onSurfaceMuted,
-            )
-            StatusWaktuKerja(baris)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val labelPecah = if (baris.jamTerjadwal > 0) "Susun ulang" else "Pecah dan jadwalkan"
-                TombolLembut(labelPecah, onPecah, Modifier.weight(1f))
-                TombolSekunder("Selesai", onSelesai, ikon = Ikon.Centang)
+            val awal = awalMinggu(state.dipilih)
+            repeat(7) { urutan ->
+                val tanggal = awal.plusDays(urutan.toLong())
+                val jarak = urutan - TENGAH_PEKAN
+                UbinHari(
+                    tanggal,
+                    dipilih = tanggal == state.dipilih,
+                    hariIni = tanggal == state.hariIni,
+                    onClick = { onEvent(TugasEvent.PilihHari(tanggal)) },
+                    modifier = Modifier.weight(1f).offset(y = TURUN * (jarak * jarak)).rotate(jarak * MIRING),
+                )
             }
         }
     }
 }
 
-private fun keteranganTenggat(baris: BarisTugas, zona: ZoneId): String {
-    val tugas = baris.tugas
-    val tenggat = "Tenggat ${tugas.deadline.tanggal(zona).panjang()}, ${tugas.deadline.jamTeks(zona)}"
-    val min = tugas.estimasiJamMin ?: return tenggat
-    val maks = tugas.estimasiJamMaks ?: return tenggat
-    return "$tenggat · perkiraan ${angkaJam(min)}–${angkaJam(maks)} jam"
+@Composable
+private fun UbinHari(
+    tanggal: LocalDate,
+    dipilih: Boolean,
+    hariIni: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val warnaTeks = if (dipilih) Warna.onPrimary else Warna.onSurface
+    Column(
+        modifier
+            .clip(Bentuk.md)
+            .background(if (dipilih) Warna.primary else Warna.surface)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                selected = dipilih
+                contentDescription = tanggal.panjang() + if (hariIni) ", hari ini" else ""
+            }
+            .heightIn(min = 72.dp)
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            "${tanggal.dayOfMonth}",
+            style = MaterialTheme.typography.headlineMedium,
+            color = warnaTeks,
+            textDecoration = if (hariIni) TextDecoration.Underline else null,
+        )
+        Text(
+            tanggal.hariSingkat(),
+            style = MaterialTheme.typography.labelSmall,
+            color = warnaTeks,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
 }
 
 @Composable
-private fun StatusWaktuKerja(baris: BarisTugas) {
-    when {
-        baris.jamTerjadwal > 0 -> Text(
-            "${angkaJam(baris.jamTerjadwal)} jam kerja sudah terjadwal.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Warna.safe,
-        )
-
-        baris.tanpaSlotDekat -> KakiStatus(
-            StatusPadat,
-            Ikon.Segitiga,
-            "Tenggat kurang dari 48 jam dan belum ada waktu kerja.",
-        )
+private fun TugasSelesai(selesai: List<Tugas>, onEvent: (TugasEvent) -> Unit) {
+    if (selesai.isEmpty()) return
+    Text("Selesai", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 28.dp))
+    selesai.forEach { tugas ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tugas.judul,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Warna.onSurfaceMuted,
+                textDecoration = TextDecoration.LineThrough,
+                modifier = Modifier.weight(1f),
+            )
+            TombolTeks("Hapus", { onEvent(TugasEvent.Hapus(tugas.id)) }, warna = Warna.onSurfaceMuted)
+        }
     }
 }

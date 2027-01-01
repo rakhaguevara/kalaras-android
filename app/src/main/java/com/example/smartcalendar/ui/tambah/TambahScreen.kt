@@ -6,21 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,23 +22,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.mvvm.KumpulkanEfek
-import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.KepalaLembar
 import com.example.smartcalendar.ui.komponen.KerangkaAi
-import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.komponen.Memuat
+import com.example.smartcalendar.ui.komponen.Pegangan
+import com.example.smartcalendar.ui.komponen.TabTeks
 import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
-fun TambahRoute(onSelesai: (String?) -> Unit) {
-    val vm: TambahViewModel = koinViewModel()
+fun TambahRoute(tempel: Boolean, onSelesai: (String?) -> Unit) {
+    val vm: TambahViewModel = koinViewModel {
+        parametersOf(if (tempel) TabInput.TEMPEL_WA else TabInput.KALIMAT)
+    }
     val state by vm.state.collectAsStateWithLifecycle()
     KumpulkanEfek(vm.efek) { efek ->
         when (efek) {
@@ -76,18 +73,13 @@ internal fun TambahScreen(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
                     .fillMaxWidth()
                     .fillMaxHeight(0.92f)
                     .align(Alignment.BottomCenter)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 28.dp,
-                            topEnd = 28.dp,
-                        ),
-                    )
+                    .clip(Bentuk.lembar)
                     .background(Warna.surface)
                     .imePadding(),
             ) {
-                PeganganDialog(Modifier.align(Alignment.CenterHorizontally))
+                Pegangan()
 
-                KepalaTambah(kembali)
+                KepalaLembar("Tambah kegiatan", kembali)
 
                 TabPilihanInput(ui, onEvent)
 
@@ -118,59 +110,12 @@ internal fun TambahScreen(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
 }
 
 @Composable
-private fun PeganganDialog(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .padding(top = 10.dp)
-            .size(
-                width = 40.dp,
-                height = 5.dp,
-            )
-            .clip(CircleShape)
-            .background(
-                Warna.outlineStrong.copy(alpha = 0.35f),
-            ),
-    )
-}
-
-@Composable
-private fun KepalaTambah(onTutup: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = 20.dp,
-                end = 12.dp,
-                top = 12.dp,
-                bottom = 8.dp,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "Tambah kegiatan",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = Warna.ink,
-        )
-
-        IconButton(onClick = onTutup) {
-            Icon(
-                imageVector = Ikon.Tutup,
-                contentDescription = "Tutup",
-                tint = Warna.onSurfaceMuted,
-            )
-        }
-    }
-}
-
-@Composable
 private fun TabPilihanInput(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
-    KontrolSegmen(
+    TabTeks(
         pilihan = TabInput.entries.map { it to it.label },
         terpilih = ui.tab,
         onPilih = { onEvent(TambahEvent.PilihTab(it)) },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        modifier = Modifier.padding(horizontal = 20.dp),
     )
 }
 

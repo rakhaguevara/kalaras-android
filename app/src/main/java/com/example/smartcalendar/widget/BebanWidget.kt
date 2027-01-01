@@ -3,6 +3,7 @@ package com.example.smartcalendar.widget
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
@@ -22,8 +23,7 @@ import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.analisisMinggu
 import com.example.smartcalendar.ui.komponen.label
-import com.example.smartcalendar.ui.theme.Warna
-import com.example.smartcalendar.ui.theme.warna
+import com.example.smartcalendar.ui.theme.status
 
 /** Round widget: today's load score with its band word, the same number the app shows. */
 class BebanWidget : WidgetKalaras() {
@@ -38,14 +38,22 @@ class BebanWidget : WidgetKalaras() {
             Box(
                 GlanceModifier
                     .size(diameter)
-                    .background(ImageProvider(R.drawable.widget_bulat))
+                    .background(
+                        ImageProvider(R.drawable.widget_bulat),
+                        colorFilter = ColorFilter.tint(warna { surface }),
+                    )
                     .clickable(actionStartActivity<MainActivity>()),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Teks("Hari ini", ukuran = 11.sp, baris = 1)
-                    Teks(rincian.skor.toString(), ukuran = 32.sp, warna = Warna.ink, tebal = true)
-                    Teks(rincian.kategori.label, warna = rincian.kategori.warna().aksen, tebal = true, baris = 1)
+                    Teks(rincian.skor.toString(), ukuran = 32.sp, warna = warna { ink }, tebal = true)
+                    Teks(
+                        rincian.kategori.label,
+                        warna = warna { status(rincian.kategori).aksen },
+                        tebal = true,
+                        baris = 1,
+                    )
                 }
             }
         }

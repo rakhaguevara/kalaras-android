@@ -8,7 +8,6 @@ internal enum class TahapBaca { AWAL, MEMBACA, TINJAU, GAGAL }
 
 internal data class BacaUiState(
     val tahap: TahapBaca = TahapBaca.AWAL,
-    val modeDemo: Boolean = true,
     val zona: ZoneId,
     val hariIni: LocalDate,
     val hasil: HasilBacaDokumen? = null,

@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,19 +76,20 @@ internal fun TabFilter(ui: KalenderUiState, onPilih: (Filter) -> Unit) {
 
             Row(
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(Bentuk.md)
                     .background(
                         if (aktif) Warna.primaryContainer else Warna.surface,
                     )
                     .border(
                         width = 1.dp,
                         color = if (aktif) Warna.primary else Warna.outline,
-                        shape = CircleShape,
+                        shape = Bentuk.md,
                     )
                     .clickable(role = Role.Tab) {
                         onPilih(nilai)
                     }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -128,11 +129,11 @@ internal fun NavigasiMinggu(ui: KalenderUiState, onGeser: (Int) -> Unit, onHariI
             Text(
                 rentangMinggu(ui.awal),
                 style = MaterialTheme.typography.bodySmall,
-                color = Warna.onPrimaryMuted,
+                color = Warna.onJadwalMuted,
             )
         }
 
-        TombolTeks("Hari ini", onHariIni, warna = Warna.primaryContainer)
+        TombolTeks("Hari ini", onHariIni, warna = Warna.onJadwalMuted)
 
         IconButton(onClick = { onGeser(-1) }) {
             Icon(
@@ -197,7 +198,7 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
                                 Modifier.border(
                                     1.5.dp,
                                     Warna.primary,
-                                    CircleShape,
+                                    Bentuk.sm,
                                 )
                             } else {
                                 Modifier
@@ -226,7 +227,7 @@ internal fun PenandaBeban(rincian: RincianSkor) {
 
     Row(
         Modifier
-            .clip(Bentuk.pil)
+            .clip(Bentuk.sm)
             .background(status.wadah)
             .padding(horizontal = 5.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,

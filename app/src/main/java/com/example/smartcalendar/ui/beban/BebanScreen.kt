@@ -1,82 +1,64 @@
 package com.example.smartcalendar.ui.beban
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.ui.komponen.KontrolSegmen
+import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.RuangBilah
+import com.example.smartcalendar.ui.TampilkanPesan
+import com.example.smartcalendar.ui.komponen.Pegangan
+import com.example.smartcalendar.ui.komponen.TabTeks
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun BebanRoute() {
+internal fun BebanRoute(onKapasitas: () -> Unit, tampilkanPesan: TampilkanPesan) {
     val vm: BebanViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
-    BebanScreen(state, vm::onEvent)
+    KumpulkanEfek(vm.efek) { efek ->
+        when (efek) {
+            is BebanEfek.Pesan -> tampilkanPesan(efek.teks) { vm.onEvent(BebanEvent.Urungkan) }
+        }
+    }
+    BebanScreen(state, vm::onEvent, onKapasitas)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            text = "Analisis beban",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        Text(
-            text = "Estimasi kapasitas harian (8 jam/hari), peta semester, dan review realisasi",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Warna.onSurfaceMuted,
-        )
-
-        KontrolSegmen(
-            pilihan = listOf(
+internal fun BebanScreen(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, onKapasitas: () -> Unit) {
+    // Each view draws its own sky, with the tabs at the top of it.
+    val tab: @Composable () -> Unit = {
+        TabTeks(
+            listOf(
                 TabBeban.MINGGU to "Minggu ini",
                 TabBeban.SEMESTER to "Semester",
                 TabBeban.REVIEW to "Review",
             ),
-            terpilih = ui.tab,
-            onPilih = { onEvent(BebanEvent.PilihTab(it)) },
-            modifier = Modifier.fillMaxWidth(),
+            ui.tab,
+            { onEvent(BebanEvent.PilihTab(it)) },
+            Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 8.dp),
         )
-
-        when (ui.tab) {
-            TabBeban.MINGGU -> IsiMinggu(ui, onEvent)
-
-            TabBeban.SEMESTER -> {
-                KartuPetaSemester()
-            }
-
-            TabBeban.REVIEW -> {
-                KartuReviewMingguan()
-            }
-        }
     }
-
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        when (ui.tab) {
+            TabBeban.MINGGU -> IsiMinggu(ui, onEvent, onKapasitas, tab)
+            TabBeban.SEMESTER -> IsiSemester(ui, onEvent, tab)
+            TabBeban.REVIEW -> IsiReview(ui, onEvent, tab)
+        }
+        RuangBilah()
+    }
     LembarRincian(ui, onEvent)
 }
 
@@ -90,6 +72,8 @@ private fun LembarRincian(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
                 skipPartiallyExpanded = true,
             ),
             containerColor = Warna.surface,
+            shape = Bentuk.lembar,
+            dragHandle = { Pegangan() },
         ) {
             SheetRincian(
                 hari = hari,
@@ -97,39 +81,4 @@ private fun LembarRincian(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
             )
         }
     }
-}
-
-@Composable
-private fun IsiMinggu(ui: BebanUiState, onEvent: (BebanEvent) -> Unit) {
-    KartuSkorPekan(ui)
-
-    KartuPetaMingguan(
-        ui = ui,
-        tanggalDipilih = ui.tanggalDipilih,
-        onPilihHari = { onEvent(BebanEvent.PilihHari(it)) },
-        onMingguSebelumnya = { onEvent(BebanEvent.GeserMinggu(-1)) },
-        onMingguBerikutnya = { onEvent(BebanEvent.GeserMinggu(1)) },
-    )
-
-    ui.hariDipilih?.let { hari ->
-        KartuRincianHari(
-            hari = hari,
-            ui = ui,
-            onBukaRincian = { onEvent(BebanEvent.BukaRincian(hari.tanggal)) },
-        )
-    }
-
-    if (ui.hariPerhatian.isNotEmpty()) {
-        KartuHariPerhatian(
-            hari = ui.hariPerhatian,
-            onPilih = { onEvent(BebanEvent.PilihHari(it)) },
-        )
-    }
-
-    KartuCheckin(
-        ui = ui,
-        onCheckin = { onEvent(BebanEvent.Checkin(it)) },
-    )
-
-    KartuProfilKomitmen()
 }

@@ -10,10 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.ui.komponen.KartuMap
 import com.example.smartcalendar.ui.komponen.RingkasanSkor
 import com.example.smartcalendar.ui.komponen.TombolSekunder
-import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.ui.theme.Warna
 
 @Composable
@@ -43,7 +43,7 @@ internal fun HeaderKalender(minggu: String, ringkasan: String) {
 @Composable
 internal fun RingkasanMinggu(ui: KalenderUiState, onAnalisis: () -> Unit) {
     KartuMap(
-        judul = "Beban pekan ini",
+        judul = "Beban minggu ini",
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         sudut = { TombolSekunder("Lihat analisis", onAnalisis) },
     ) {

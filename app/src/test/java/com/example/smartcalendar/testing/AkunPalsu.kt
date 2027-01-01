@@ -22,6 +22,8 @@ class AkunPalsu : AkunRepository {
         panggilan += "keluar"
     }
 
+    override suspend fun hapusAkun() = catat("hapus akun")
+
     private fun catat(isi: String): String? {
         panggilan += isi
         return galat

@@ -17,23 +17,23 @@ class PoinTest {
     @Test
     fun checkinMenambahPoin() {
         assertEquals(Poin(40, KategoriBeban.RINGAN), hitungPoin(40, null))
-        assertEquals(Poin(40, KategoriBeban.RINGAN), hitungPoin(40, TingkatCheckin.LEGA))
-        assertEquals(Poin(50, KategoriBeban.PADAT), hitungPoin(42, TingkatCheckin.LUMAYAN_PENUH))
-        assertEquals(Poin(75, KategoriBeban.OVERLOAD), hitungPoin(60, TingkatCheckin.KEWALAHAN))
+        assertEquals(Poin(40, KategoriBeban.RINGAN), hitungPoin(40, TingkatCheckin.RINGAN))
+        assertEquals(Poin(50, KategoriBeban.PADAT), hitungPoin(42, TingkatCheckin.SEDANG))
+        assertEquals(Poin(75, KategoriBeban.OVERLOAD), hitungPoin(60, TingkatCheckin.BERAT))
     }
 
     @Test
     fun poinDibatasiSeratus() {
-        assertEquals(100, hitungPoin(95, TingkatCheckin.KEWALAHAN).nilai)
+        assertEquals(100, hitungPoin(95, TingkatCheckin.BERAT).nilai)
     }
 
     @Test
     fun saranDukunganSetelahTigaHariKewalahan() {
-        val k = TingkatCheckin.KEWALAHAN
+        val k = TingkatCheckin.BERAT
         assertTrue(perluSaranDukungan(listOf(k, k, k)))
         assertFalse(perluSaranDukungan(listOf(k, k)))
         assertFalse(perluSaranDukungan(listOf(k, null, k)))
-        assertFalse(perluSaranDukungan(listOf(TingkatCheckin.LEGA, k, k, k)))
+        assertFalse(perluSaranDukungan(listOf(TingkatCheckin.RINGAN, k, k, k)))
     }
 
     @Test

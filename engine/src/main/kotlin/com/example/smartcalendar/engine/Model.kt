@@ -37,6 +37,10 @@ data class Acara(
 
 enum class StatusTugas { BELUM, SELESAI }
 
+enum class Prioritas { TINGGI, SEDANG, RENDAH }
+
+data class LangkahTugas(val id: String, val judul: String, val selesai: Boolean = false)
+
 data class Tugas(
     val id: String,
     val judul: String,
@@ -44,6 +48,9 @@ data class Tugas(
     val estimasiJamMin: Double? = null,
     val estimasiJamMaks: Double? = null,
     val status: StatusTugas = StatusTugas.BELUM,
+    val prioritas: Prioritas = Prioritas.SEDANG,
+    val mataKuliah: String? = null,
+    val langkah: List<LangkahTugas> = emptyList(),
 )
 
 /** Everything the engine reads. Drafts in [acara] are ignored by every calculation. */

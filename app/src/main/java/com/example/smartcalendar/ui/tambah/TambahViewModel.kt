@@ -13,9 +13,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal class TambahViewModel(private val repo: KalenderRepository, private val ai: LayananAi, private val jam: Jam) :
+internal class TambahViewModel(
+    private val repo: KalenderRepository,
+    private val ai: LayananAi,
+    private val jam: Jam,
+    tab: TabInput = TabInput.KALIMAT,
+) :
     BaseViewModel<TambahUiState, TambahEvent, TambahEfek>(
         TambahUiState(
+            tab = tab,
             contoh = repo.keadaan.value.contohKalimat,
             zona = jam.zona,
             hariIni = jam.hariIni(),

@@ -2,8 +2,10 @@ package com.example.smartcalendar.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -18,6 +20,7 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
@@ -32,7 +35,10 @@ import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.KalenderRepository
 import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.data.PreferensiRepository
-import com.example.smartcalendar.ui.theme.Warna
+import com.example.smartcalendar.data.Tema
+import com.example.smartcalendar.ui.theme.Palet
+import com.example.smartcalendar.ui.theme.PaletGelap
+import com.example.smartcalendar.ui.theme.PaletTerang
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
@@ -54,10 +60,12 @@ abstract class WidgetKalaras :
         provideContent {
             val sesi by preferensi.sesi.collectAsState(initial = null)
             val keadaan by repo.keadaan.collectAsState()
-            when {
-                sesi == null -> Unit
-                sesi?.sudahMasuk != true -> BelumMasuk()
-                else -> Isi(keadaan, jam)
+            CompositionLocalProvider(LocalTema provides (sesi?.tema ?: Tema.PERANGKAT)) {
+                when {
+                    sesi == null -> Unit
+                    sesi?.sudahMasuk != true -> BelumMasuk()
+                    else -> Isi(keadaan, jam)
+                }
             }
         }
     }
@@ -74,11 +82,21 @@ private fun BelumMasuk() {
     }
 }
 
-/** White rounded surface that opens the app when tapped. */
+private val LocalTema = staticCompositionLocalOf { Tema.PERANGKAT }
+
+/** A palette color for a widget: fixed to the theme chosen in the app, or switched by the launcher. */
+@Composable
+internal fun warna(pilih: Palet.() -> Color): ColorProvider = when (LocalTema.current) {
+    Tema.PERANGKAT -> ColorProvider(day = PaletTerang.pilih(), night = PaletGelap.pilih())
+    Tema.TERANG -> ColorProvider(PaletTerang.pilih())
+    Tema.GELAP -> ColorProvider(PaletGelap.pilih())
+}
+
+/** Rounded surface that opens the app when tapped. */
 internal val KARTU: GlanceModifier
     @Composable get() = GlanceModifier
         .fillMaxSize()
-        .background(Warna.surface)
+        .background(warna { surface })
         .cornerRadius(20.dp)
         .clickable(actionStartActivity<MainActivity>())
 
@@ -86,7 +104,7 @@ internal val KARTU: GlanceModifier
 internal fun Teks(
     teks: String,
     ukuran: TextUnit = 13.sp,
-    warna: Color = Warna.onSurfaceMuted,
+    warna: ColorProvider = warna { onSurfaceMuted },
     tebal: Boolean = false,
     tengah: Boolean = false,
     modifier: GlanceModifier = GlanceModifier,
@@ -96,7 +114,7 @@ internal fun Teks(
         teks,
         modifier = modifier,
         style = TextStyle(
-            color = ColorProvider(warna),
+            color = warna,
             fontSize = ukuran,
             fontWeight = if (tebal) FontWeight.Bold else FontWeight.Normal,
             textAlign = if (tengah) TextAlign.Center else TextAlign.Start,

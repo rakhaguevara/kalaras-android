@@ -5,11 +5,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -18,29 +27,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.mvvm.KumpulkanEfek
+import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KartuJadwal
-import com.example.smartcalendar.ui.komponen.KontrolSegmen
+import com.example.smartcalendar.ui.komponen.TabTeks
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.rentangMinggu
 import java.time.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun KalenderRoute(
+    tanggal: LocalDate,
+    onKembali: () -> Unit,
     onAnalisis: () -> Unit,
-    onTambahKegiatan: () -> Unit = {},
-    onTempelWhatsApp: () -> Unit = {},
+    /** True to paste a WhatsApp message. */
+    onTambahKegiatan: (Boolean) -> Unit,
     onImportDokumen: (Array<String>) -> Unit,
 ) {
-    val vm: KalenderViewModel = koinViewModel()
+    val vm: KalenderViewModel = koinViewModel { parametersOf(tanggal) }
     val state by vm.state.collectAsStateWithLifecycle()
     KumpulkanEfek(vm.efek) { efek ->
         when (efek) {
             KalenderEfek.BukaPemilihGambar -> onImportDokumen(arrayOf("image/*"))
         }
     }
-    KalenderScreen(state, vm::onEvent, onAnalisis, onTambahKegiatan, onTempelWhatsApp)
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali") }
+            Text("Kalender", style = MaterialTheme.typography.titleLarge)
+        }
+        KalenderScreen(state, vm::onEvent, onAnalisis, onTambahKegiatan)
+    }
 }
 
 @Composable
@@ -48,11 +67,13 @@ internal fun KalenderScreen(
     ui: KalenderUiState,
     onEvent: (KalenderEvent) -> Unit,
     onAnalisis: () -> Unit,
-    onTambahKegiatan: () -> Unit,
-    onTempelWhatsApp: () -> Unit,
+    onTambahKegiatan: (Boolean) -> Unit,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(
+            top = 8.dp,
+            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -67,7 +88,7 @@ internal fun KalenderScreen(
         }
 
         item {
-            AksiCepat(onEvent, onTambahKegiatan, onTempelWhatsApp)
+            AksiCepat(onEvent, onTambahKegiatan)
         }
 
         item {
@@ -91,7 +112,7 @@ internal fun KalenderScreen(
 }
 
 @Composable
-private fun AksiCepat(onEvent: (KalenderEvent) -> Unit, onTambahKegiatan: () -> Unit, onTempelWhatsApp: () -> Unit) {
+private fun AksiCepat(onEvent: (KalenderEvent) -> Unit, onTambahKegiatan: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -102,12 +123,12 @@ private fun AksiCepat(onEvent: (KalenderEvent) -> Unit, onTambahKegiatan: () -> 
     ) {
         TombolUtama(
             teks = "Tambah kegiatan",
-            onClick = onTambahKegiatan,
+            onClick = { onTambahKegiatan(false) },
         )
 
         TombolSekunder(
             teks = "Tempel WhatsApp",
-            onClick = onTempelWhatsApp,
+            onClick = { onTambahKegiatan(true) },
         )
 
         TombolSekunder(
@@ -201,7 +222,7 @@ private fun LazyListScope.kontenTampilan(ui: KalenderUiState, onEvent: (Kalender
 
 @Composable
 private fun PilihanTampilan(terpilih: Tampilan, onEvent: (KalenderEvent) -> Unit) {
-    KontrolSegmen(
+    TabTeks(
         pilihan = listOf(
             Tampilan.HARI to "Hari",
             Tampilan.MINGGU to "Minggu",
@@ -209,9 +230,7 @@ private fun PilihanTampilan(terpilih: Tampilan, onEvent: (KalenderEvent) -> Unit
         ),
         terpilih = terpilih,
         onPilih = { onEvent(KalenderEvent.UbahTampilan(it)) },
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
+        modifier = Modifier.padding(horizontal = 16.dp),
     )
 }
 

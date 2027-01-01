@@ -1,67 +1,38 @@
 package com.example.smartcalendar.ui.beban
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.engine.KategoriBeban
-import com.example.smartcalendar.engine.kategori
-import com.example.smartcalendar.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.theme.Warna
-import com.example.smartcalendar.ui.theme.warna
 
 @Composable
-internal fun KartuBeban(content: @Composable () -> Unit) {
-    KartuPermukaan(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
-    }
-}
-
-@Composable
-internal fun ChipStatus(skor: Int, kategori: KategoriBeban) {
-    val warna = kategori.warna()
-
+internal fun JudulBeban(teks: String) {
     Text(
-        text = "$skor ${kategori.label}",
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(warna.wadah)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        color = warna.teks,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
+        teks,
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.padding(top = 32.dp, bottom = 12.dp),
     )
 }
 
 @Composable
 internal fun BarisLabelNilai(judul: String, isi: String) {
+    HorizontalDivider(color = Warna.outline)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            judul,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall,
-            color = Warna.onSurfaceMuted,
-        )
-
-        Text(
-            isi,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-        )
+        Text(judul, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(isi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
     }
 }

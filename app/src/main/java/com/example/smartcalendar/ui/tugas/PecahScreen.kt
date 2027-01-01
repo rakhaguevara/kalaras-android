@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.engine.BlokKerja
 import com.example.smartcalendar.engine.HasilPenyusunan
 import com.example.smartcalendar.engine.KategoriAcara
+import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.BlokAi
 import com.example.smartcalendar.ui.komponen.Ikon
@@ -43,7 +43,6 @@ import com.example.smartcalendar.ui.komponen.Memuat
 import com.example.smartcalendar.ui.komponen.TombolLembut
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
-import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.ui.komponen.durasiTeks
 import com.example.smartcalendar.ui.komponen.garisPutus
 import com.example.smartcalendar.ui.komponen.jamTeks
@@ -154,7 +153,7 @@ private fun DaftarLangkah(ui: PecahUiState, onEvent: (PecahEvent) -> Unit) {
     when (ui.sumber) {
         SumberLangkah.AI -> BlokAi("Langkah dari AI") {
             Text(
-                "Durasi adalah perkiraan, diambil dari titik tengah rentang. Ubah atau hapus sebelum disusun." +
+                "Durasinya perkiraan. Ubah atau hapus sebelum disusun." +
                     (ui.catatanAi?.let { " $it" } ?: ""),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Warna.onAiContainer,
@@ -162,7 +161,7 @@ private fun DaftarLangkah(ui: PecahUiState, onEvent: (PecahEvent) -> Unit) {
         }
 
         SumberLangkah.CADANGAN -> Text(
-            "AI belum bisa memecah kegiatan ini. Ini langkah umum dengan durasi awal; sesuaikan sebelum disusun.",
+            "AI belum bisa memecah kegiatan ini. Ini langkah umum, sesuaikan dulu sebelum disusun.",
             style = MaterialTheme.typography.bodyMedium,
             color = Warna.onCautionContainer,
             modifier = Modifier.fillMaxWidth().clip(Bentuk.md).background(Warna.cautionContainer).padding(12.dp),
@@ -174,7 +173,7 @@ private fun DaftarLangkah(ui: PecahUiState, onEvent: (PecahEvent) -> Unit) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(28.dp).clip(CircleShape).background(Warna.surfaceAlt),
+                        Modifier.size(28.dp).clip(Bentuk.sm).background(Warna.surfaceAlt),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text("${baris.langkah.urutan}", style = MaterialTheme.typography.labelLarge)

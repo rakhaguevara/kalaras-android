@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,13 +24,13 @@ import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
+import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.engine.kategori
 import com.example.smartcalendar.ui.komponen.ChipBeban
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KartuJadwal
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
-import com.example.smartcalendar.ui.komponen.angkaJam
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
@@ -158,13 +157,14 @@ internal fun DaftarTimeline(
 /** Blue rail on the left, with a dot where an event starts. */
 @Composable
 private fun BarisRel(titik: Boolean, isi: @Composable () -> Unit) {
+    val warna = Warna.biru
     Box(
         Modifier
             .fillMaxWidth()
             .drawBehind {
                 val x = 6.dp.toPx()
-                drawLine(Warna.biru, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
-                if (titik) drawCircle(Warna.biru, radius = 6.dp.toPx(), center = Offset(x, 24.dp.toPx()))
+                drawLine(warna, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+                if (titik) drawCircle(warna, radius = 6.dp.toPx(), center = Offset(x, 24.dp.toPx()))
             }
             .padding(start = 24.dp, bottom = 8.dp),
     ) { isi() }
@@ -214,7 +214,7 @@ internal fun GarisSekarang(jam: String) {
             style = MaterialTheme.typography.labelSmall,
             color = Warna.onNowLine,
             modifier = Modifier
-                .clip(Bentuk.pil)
+                .clip(Bentuk.sm)
                 .background(Warna.nowLine)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )
@@ -271,7 +271,7 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
         Text(
             acara.mulai.jamTeks(zona),
             modifier = Modifier
-                .clip(Bentuk.pil)
+                .clip(Bentuk.sm)
                 .background(Warna.primary)
                 .padding(horizontal = 10.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -301,7 +301,7 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
         Text(
             acara.kategori.label,
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(Bentuk.sm)
                 .background(warnaKategori.isi)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelMedium,
@@ -374,13 +374,13 @@ private fun KartuAcaraTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onC
                     rentangJam(acara.mulai, acara.selesai, zona),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Warna.primaryContainer,
+                    color = Warna.onJadwalMuted,
                 )
 
                 Text(
                     acara.kategori.label,
                     modifier = Modifier
-                        .clip(Bentuk.pil)
+                        .clip(Bentuk.sm)
                         .background(warnaKategori.isi)
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,
@@ -394,7 +394,7 @@ private fun KartuAcaraTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onC
                 Text(
                     labelLokasi(lokasi),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Warna.onPrimaryMuted,
+                    color = Warna.onJadwalMuted,
                 )
             }
 

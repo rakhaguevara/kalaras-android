@@ -5,7 +5,9 @@ import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.KalenderRepository
 import com.example.smartcalendar.data.ai.LayananAi
 import com.example.smartcalendar.engine.HasilPenyusunan
+import com.example.smartcalendar.engine.LangkahTugas
 import com.example.smartcalendar.engine.StatusAcara
+import com.example.smartcalendar.engine.StatusTugas
 import com.example.smartcalendar.engine.langkahGenerik
 import com.example.smartcalendar.engine.susunJadwal
 import com.example.smartcalendar.mvvm.BaseViewModel
@@ -122,6 +124,10 @@ internal class PecahViewModel(
                 it.keAcaraDraf(repo.idBaru("blok"), tugas.id).copy(status = StatusAcara.AKTIF)
             },
         )
+        // Finished steps stay; the accepted ones become the task's checklist.
+        val langkah = tugas.langkah.filter { it.selesai } +
+            ui.langkah.map { LangkahTugas(it.langkah.id, it.langkah.judul) }
+        repo.simpanTugas(listOf(tugas.copy(langkah = langkah, status = StatusTugas.BELUM)))
         ubah { it.copy(tersimpan = true) }
         kirim(PecahEfek.Selesai("${rencana.blok.size} blok kerja masuk kalender."))
     }

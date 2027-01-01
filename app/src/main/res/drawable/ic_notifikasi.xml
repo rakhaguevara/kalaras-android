@@ -1,11 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status bar icon: Android keeps only the alpha, so it is one white silhouette. -->
+<!-- Ikon bilah status: Android hanya memakai alpha, jadi bentuknya siluet putih. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M7,2h2v2h6V2h2v2h2a2,2 0,0 1,2 2v13a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V6a2,2 0,0 1,2 -2h2zM5,10v9h14v-9z" />
+    <group
+        android:scaleX="0.2"
+        android:scaleY="0.2"
+        android:translateX="0.0"
+        android:translateY="3.3">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M24 62h11v24h-11z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M70 62h11v24h-11z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34 64h11v22h-11z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M60 64h11v22h-11z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M10 42C12 26 30 20 50 22L74 18 78 66C60 74 28 74 14 68 8 62 8 52 10 42Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M62 18 68 8 78 9 80 16 104 21 110 30V43L104 49H78L62 46ZM82 24h6v5h-6z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M74 5a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M82 -3 90 -7 88 0Z" />
+    </group>
 </vector>

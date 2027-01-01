@@ -58,30 +58,14 @@ internal fun TombolTahap(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
     }
 }
 
-/** Buttons of the writing stage. */
 @Composable
 private fun TombolTulis(ui: TambahUiState, onEvent: (TambahEvent) -> Unit) {
-    if (ui.tab == TabInput.TEMPEL_WA) {
-        TombolUtama(
-            teks = "Ekstrak pesan jadi draf",
-            onClick = { onEvent(TambahEvent.Ekstrak) },
-            modifier = Modifier.fillMaxWidth(),
-            aktif = ui.teks.isNotBlank(),
-        )
-    } else {
-        TombolUtama(
-            "Cek dampak di jadwal",
-            { onEvent(TambahEvent.Ekstrak) },
-            Modifier.fillMaxWidth(),
-            aktif = ui.teks.isNotBlank(),
-        )
-
-        TombolSekunder(
-            "Ubah teks masukan",
-            { onEvent(TambahEvent.IsiManual) },
-            Modifier.fillMaxWidth(),
-        )
-    }
+    TombolUtama(
+        "Jadikan draf",
+        { onEvent(TambahEvent.Ekstrak) },
+        Modifier.fillMaxWidth(),
+        aktif = ui.teks.isNotBlank(),
+    )
 }
 
 @Composable

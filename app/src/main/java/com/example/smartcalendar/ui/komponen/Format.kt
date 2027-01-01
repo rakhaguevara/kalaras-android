@@ -3,7 +3,11 @@ package com.example.smartcalendar.ui.komponen
 import com.example.smartcalendar.engine.KategoriAcara
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.Keputusan
+import com.example.smartcalendar.engine.Prioritas
+import com.example.smartcalendar.engine.StatusTugas
+import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.engine.TingkatCheckin
+import com.example.smartcalendar.engine.Tugas
 import com.example.smartcalendar.engine.jam
 import com.example.smartcalendar.engine.namaHari
 import java.time.DayOfWeek
@@ -46,6 +50,10 @@ fun LocalDate.panjangLengkap(): String =
 fun LocalDate.bulanTahun(): String =
     format(DateTimeFormatter.ofPattern("MMMM yyyy", LOKAL)).replaceFirstChar { it.uppercase(LOKAL) }
 
+/** "Desember" */
+fun LocalDate.bulan(): String =
+    format(DateTimeFormatter.ofPattern("MMMM", LOKAL)).replaceFirstChar { it.uppercase(LOKAL) }
+
 /** "14–20 Des 2026" or "28 Des – 3 Jan 2027" */
 fun rentangMinggu(awal: LocalDate): String {
     val akhir = awal.plusDays(6)
@@ -62,19 +70,24 @@ fun Instant.jamTeks(zona: ZoneId): String = jam(this, zona)
 
 fun rentangJam(mulai: Instant, selesai: Instant, zona: ZoneId) = "${jam(mulai, zona)}–${jam(selesai, zona)}"
 
-fun LocalTime.teks(): String = String.format(Locale.ROOT, "%02d.%02d", hour, minute)
+/** "Jum 18 Des, 16.00" */
+fun Instant.hariJamTeks(zona: ZoneId): String =
+    tanggal(zona).let { "${it.hariSingkat()} ${it.pendek()}" } + ", ${jamTeks(zona)}"
 
-/** Hours with a decimal comma and no trailing ",0": 2.5 -> "2,5", 3.0 -> "3". */
-fun angkaJam(jam: Double): String {
-    val bulat = Math.round(jam * 10) / 10.0
-    return if (bulat % 1.0 ==
-        0.0
-    ) {
-        bulat.toLong().toString()
-    } else {
-        String.format(Locale.ROOT, "%.1f", bulat).replace('.', ',')
-    }
+/** "Tenggat Jum 18 Des", or "Lewat tenggat" with the same day. */
+fun Tugas.tenggatTeks(zona: ZoneId, sekarang: Instant): String {
+    val hari = deadline.tanggal(zona).let { "${it.hariSingkat()} ${it.pendek()}" }
+    return if (status == StatusTugas.BELUM && !deadline.isAfter(sekarang)) "Lewat tenggat $hari" else "Tenggat $hari"
 }
+
+val Prioritas.label: String
+    get() = when (this) {
+        Prioritas.TINGGI -> "Tinggi"
+        Prioritas.SEDANG -> "Sedang"
+        Prioritas.RENDAH -> "Rendah"
+    }
+
+fun LocalTime.teks(): String = String.format(Locale.ROOT, "%02d.%02d", hour, minute)
 
 /** Duration in words, exact to the minute: 1.25 -> "1 jam 15 menit", 0.75 -> "45 menit". */
 fun durasiTeks(jam: Double): String {
@@ -104,6 +117,13 @@ val KategoriBeban.label: String
         KategoriBeban.OVERLOAD -> "Overload"
     }
 
+val SuasanaPet.label: String
+    get() = when (this) {
+        SuasanaPet.SEGAR -> "segar"
+        SuasanaPet.BIASA -> "biasa"
+        SuasanaPet.MENGANTUK -> "mengantuk"
+    }
+
 val Keputusan.label: String
     get() = when (this) {
         Keputusan.AMAN -> "Aman"
@@ -113,13 +133,12 @@ val Keputusan.label: String
 
 val TingkatCheckin.label: String
     get() = when (this) {
-        TingkatCheckin.LEGA -> "Lega"
-        TingkatCheckin.LUMAYAN_PENUH -> "Lumayan penuh"
-        TingkatCheckin.KEWALAHAN -> "Kewalahan"
+        TingkatCheckin.SANGAT_RINGAN -> "Sangat ringan"
+        TingkatCheckin.RINGAN -> "Ringan"
+        TingkatCheckin.SEDANG -> "Biasa"
+        TingkatCheckin.BERAT -> "Berat"
+        TingkatCheckin.SANGAT_BERAT -> "Sangat berat"
     }
-
-/** "7.0": always one decimal, for the load breakdown. */
-fun jamSatuDesimal(jam: Double): String = String.format(Locale.US, "%.1f", jam)
 
 /** "28 Des – 3 Jan": no year, fits the week card. */
 fun rentangMingguTanpaTahun(awal: LocalDate): String = "${awal.pendek()} – ${awal.plusDays(6).pendek()}"

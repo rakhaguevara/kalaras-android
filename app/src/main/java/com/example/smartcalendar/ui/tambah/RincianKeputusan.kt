@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +52,7 @@ internal fun KartuPerbandingan(hasil: HasilSimulasi) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "Perbandingan sebelum dan sesudah (mesin aturan)",
+                "Sebelum dan sesudah",
                 style = MaterialTheme.typography.titleMedium,
             )
 
@@ -94,7 +95,7 @@ internal fun KartuAlasan(hasil: HasilSimulasi, zona: ZoneId) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Alasan berbasis angka",
+                "Alasan",
                 style = MaterialTheme.typography.titleMedium,
                 color = Warna.onSurfaceMuted,
             )
@@ -143,7 +144,7 @@ private fun RingkasanSkor(judul: String, skor: Int, skorSebelum: Int? = null, mo
                 val perubahan = skor - skorSebelum
 
                 Text(
-                    "${if (perubahan >= 0) "+" else ""}$perubahan poin vs sebelumnya",
+                    "${if (perubahan >= 0) "+" else ""}$perubahan poin dari sebelumnya",
                     style = MaterialTheme.typography.bodySmall,
                     color = Warna.onSurfaceMuted,
                 )
@@ -173,6 +174,8 @@ private fun BarisAlasan(ikon: ImageVector, warna: Color, teks: String) {
     }
 }
 
+@Composable
+@ReadOnlyComposable
 private fun ikonAlasan(a: Alasan): Pair<ImageVector, Color> = when (a) {
     is Alasan.BentrokKeras,
     is Alasan.HariBaruOverload,
@@ -226,7 +229,8 @@ private fun BarisPerubahanHari(sebelumnya: RincianSkor, sesudah: RincianSkor) {
         )
 
         Text(
-            "→",
+            "jadi",
+            style = MaterialTheme.typography.bodySmall,
             color = Warna.onSurfaceMuted,
         )
 

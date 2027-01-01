@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Warna.biru -->
+<!-- Warna.biru, bukitJauh, bukitDekat, tanah, tepiRingan -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#739CD2"
-        android:pathData="M0,0h108v108h-108z" />
+        android:fillColor="#CFDEFB"
+        android:pathData="M0 0h108v108h-108z" />
+    <path
+        android:fillColor="#B4CBF6"
+        android:pathData="M0 58L20 46 36 54 60 36 82 52 98 44 108 52V108H0Z" />
+    <path
+        android:fillColor="#93B3F0"
+        android:pathData="M0 68L26 58 50 66 74 55 108 68V108H0Z" />
+    <path
+        android:fillColor="#1F3263"
+        android:pathData="M0 74h108v34h-108z" />
+    <path
+        android:fillColor="#5B8DF5"
+        android:pathData="M0 74h108v5h-108z" />
 </vector>

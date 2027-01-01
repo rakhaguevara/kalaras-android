@@ -17,7 +17,7 @@ internal class BacaDokumenViewModel(
     private val ai: LayananAi,
     private val jam: Jam,
 ) : BaseViewModel<BacaUiState, BacaEvent, BacaEfek>(
-    BacaUiState(modeDemo = ai.modeDemo, zona = jam.zona, hariIni = jam.hariIni()),
+    BacaUiState(zona = jam.zona, hariIni = jam.hariIni()),
 ) {
     override fun tangani(event: BacaEvent) = when (event) {
         BacaEvent.BacaContoh -> bacaContoh()

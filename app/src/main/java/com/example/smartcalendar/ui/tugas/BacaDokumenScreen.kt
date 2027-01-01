@@ -1,6 +1,5 @@
 package com.example.smartcalendar.ui.tugas
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,19 +31,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.R
 import com.example.smartcalendar.data.ai.JenisTanggal
 import com.example.smartcalendar.data.ai.TanggalPenting
+import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.BlokAi
 import com.example.smartcalendar.ui.komponen.ChipPilih
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KerangkaAi
-import com.example.smartcalendar.ui.komponen.TombolSekunder
+import com.example.smartcalendar.ui.komponen.PanggungKapibara
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.teks
@@ -133,35 +131,24 @@ internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit,
 
 @Composable
 private fun Awal(ui: BacaUiState, onContoh: () -> Unit) {
-    Image(
-        painterResource(R.drawable.maskot_baca),
-        contentDescription = null,
-        modifier = Modifier.fillMaxWidth().height(140.dp),
-    )
-    Text("Dari poster ke tanggal penting", style = MaterialTheme.typography.headlineMedium)
+    PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(160.dp).clip(Bentuk.lg), lebar = 100.dp)
+    Text("Ambil tanggal dari poster", style = MaterialTheme.typography.headlineMedium)
     Text(
-        "AI membaca nama acara dan tanggal penting (pendaftaran, pengumpulan, final) " +
-            "beserta sumber dan tingkat keyakinannya. " +
-            "Kamu meninjau dan memilih; tidak ada yang masuk kalender sebelum dipilih.",
+        "AI mencari tanggal pendaftaran, pengumpulan, dan final. Kamu yang memilih mana yang disimpan.",
         style = MaterialTheme.typography.bodyMedium,
         color = Warna.onSurfaceMuted,
     )
     if (ui.tahap == TahapBaca.GAGAL) {
         Text(
-            "Poster belum bisa dibaca. Coba lagi, atau tambah tenggat secara manual dari layar Tugas.",
+            "Poster belum bisa dibaca. Coba lagi, atau tambah tugasnya sendiri.",
             style = MaterialTheme.typography.bodyMedium,
             color = Warna.onCautionContainer,
             modifier = Modifier.fillMaxWidth().clip(Bentuk.md).background(Warna.cautionContainer).padding(12.dp),
         )
     }
     TombolUtama("Pakai poster contoh", onContoh, Modifier.fillMaxWidth())
-    TombolSekunder("Pilih gambar atau PDF", {}, Modifier.fillMaxWidth(), ikon = Ikon.Dokumen, aktif = false)
     Text(
-        if (ui.modeDemo) {
-            "Unggah berkas butuh koneksi ke layanan AI dan belum aktif di mode demo. Poster contoh memakai respons tersimpan."
-        } else {
-            "Gambar atau PDF dikirim ke layanan AI hanya untuk dibaca, lalu tidak disimpan."
-        },
+        "Untuk sekarang hanya poster contoh yang bisa dibaca.",
         style = MaterialTheme.typography.bodySmall,
         color = Warna.onSurfaceMuted,
     )

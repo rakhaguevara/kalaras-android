@@ -16,7 +16,6 @@ import com.example.smartcalendar.data.Keadaan
 import com.example.smartcalendar.engine.ekspansi
 import com.example.smartcalendar.ui.komponen.bulanTahun
 import com.example.smartcalendar.ui.komponen.panjang
-import com.example.smartcalendar.ui.theme.Warna
 
 /** Shaped like a desk calendar page: colored binding on top, big date below. */
 class TanggalWidget : WidgetKalaras() {
@@ -27,12 +26,12 @@ class TanggalWidget : WidgetKalaras() {
 
         Column(KARTU, horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
-                GlanceModifier.fillMaxWidth().background(Warna.primary).padding(vertical = 6.dp),
+                GlanceModifier.fillMaxWidth().background(warna { primary }).padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Teks(hari.bulanTahun(), warna = Warna.onPrimary, tebal = true, baris = 1)
+                Teks(hari.bulanTahun(), warna = warna { onPrimary }, tebal = true, baris = 1)
             }
-            Teks(hari.dayOfMonth.toString(), ukuran = 40.sp, warna = Warna.ink, tebal = true)
+            Teks(hari.dayOfMonth.toString(), ukuran = 40.sp, warna = warna { ink }, tebal = true)
             // "Senin, 28 Desember" -> "Senin"
             Teks(hari.panjang().substringBefore(','), baris = 1)
             Teks(if (agenda == 0) "Kosong" else "$agenda agenda", ukuran = 12.sp, baris = 1)
