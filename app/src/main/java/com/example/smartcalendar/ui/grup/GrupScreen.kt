@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -39,6 +40,7 @@ import com.example.smartcalendar.ui.komponen.TabTeks
 import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.panjang
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import java.time.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
@@ -93,7 +95,7 @@ internal fun GrupScreen(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
 
 @Composable
 private fun KepalaGrup(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Warna.biru).statusBarsPadding().padding(top = 8.dp)) {
+    Column(Modifier.fillMaxWidth().background(Warna.langit).statusBarsPadding().padding(top = 8.dp)) {
         Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             PilihanGrup(ui, Modifier.weight(1f)) { onEvent(GrupEvent.PilihGrup(it)) }
             TombolNotifikasi()
@@ -123,7 +125,7 @@ private fun PilihanGrup(ui: GrupUiState, modifier: Modifier, onPilih: (String) -
                 Text(
                     grup.nama,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = if (aktif) Warna.ink else Warna.onBiruMuted,
+                    color = if (aktif) Warna.ink else Warna.onLangitMuted,
                 )
             }
         }
@@ -132,15 +134,17 @@ private fun PilihanGrup(ui: GrupUiState, modifier: Modifier, onPilih: (String) -
 
 @Composable
 internal fun PitaHari(ui: GrupUiState, onPilih: (LocalDate) -> Unit) {
-    Row {
+    Row(Modifier.padding(horizontal = 4.dp).padding(bottom = 8.dp)) {
         ui.pekan.forEach { tanggal ->
             val dipilih = tanggal == ui.dipilih
             val warna = if (dipilih) Warna.onPrimary else Warna.ink
             Column(
                 Modifier
                     .weight(1f)
-                    .then(if (dipilih) Modifier.background(Warna.primary) else Modifier)
                     .clickable(role = Role.Button) { onPilih(tanggal) }
+                    .padding(horizontal = 3.dp)
+                    .clip(Bentuk.sm)
+                    .then(if (dipilih) Modifier.background(Warna.primary) else Modifier)
                     .semantics(mergeDescendants = true) {
                         selected = dipilih
                         contentDescription = tanggal.panjang() + if (tanggal == ui.hariIni) ", hari ini" else ""

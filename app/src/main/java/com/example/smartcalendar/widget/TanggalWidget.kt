@@ -28,12 +28,12 @@ class TanggalWidget : WidgetKalaras() {
 
         Langit {
             Column(GlanceModifier.padding(start = 14.dp, top = 10.dp)) {
-                Teks("${namaHari(hari)}, ${hari.bulan()}", ukuran = 12.sp, warna = warna { onBiruMuted }, baris = 1)
-                Judul(hari.dayOfMonth.toString(), ukuran = 46)
+                Teks("${namaHari(hari)}, ${hari.bulan()}", ukuran = 12.sp, warna = warna { onLangitMuted }, baris = 1)
+                Judul(hari.dayOfMonth.toString(), ukuran = 38)
             }
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Bottom) {
                 Box(GlanceModifier.fillMaxWidth().padding(end = 8.dp), contentAlignment = Alignment.BottomEnd) {
-                    KapibaraWidget(keadaanPet(keadaan.kalender, hari, keadaan.profil).suasana)
+                    LarasWidget(keadaanPet(keadaan.kalender, hari, keadaan.profil).suasana)
                 }
                 Tanah(30.dp) {
                     Teks(

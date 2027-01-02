@@ -22,6 +22,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -41,7 +42,8 @@ import com.example.smartcalendar.ui.komponen.LingkaranOrang
 import com.example.smartcalendar.ui.komponen.hariSingkat
 import com.example.smartcalendar.ui.komponen.panjang
 import com.example.smartcalendar.ui.komponen.rentangJam
-import com.example.smartcalendar.ui.komponen.timbul
+import com.example.smartcalendar.ui.komponen.timbulBulat
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import java.time.Instant
 import java.time.LocalDate
@@ -50,7 +52,11 @@ import java.time.ZoneId
 private const val JAM_AWAL = 7
 private const val JAM_AKHIR = 22
 private val TINGGI_JAM = 36.dp
-private val SELA = 3.dp
+private val SELA = 8.dp
+
+/** Taken off the top and bottom of every block and band, so neighbours in time never touch. */
+private val RENGGANG = 3.dp
+private val TEBAL_SIBUK = 3.dp
 
 @Composable
 internal fun IsiHari(ui: GrupUiState, onEvent: (GrupEvent) -> Unit) {
@@ -92,7 +98,7 @@ private fun KepalaOrang(ui: GrupUiState, lebarJam: Dp) {
                         "${orang.nama}, " + if (jam == null) "belum berbagi" else "${angkaJam(jam)} jam sibuk"
                 },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 LingkaranOrang(orang.inisial, aku = orang.aku)
                 Text(
@@ -125,19 +131,25 @@ private fun KolomJam(ui: GrupUiState, lebarJam: Dp, onEvent: (GrupEvent) -> Unit
             val kiri = lebarJam + lebar * urutan
             val sibuk = orang.sibuk?.get(ui.dipilih)
             if (sibuk == null) {
-                Box(Modifier.offset(x = kiri).size(lebar - SELA, maxHeight).background(Warna.surfaceAlt))
+                val latar = Modifier.offset(x = kiri).size(lebar - SELA, maxHeight)
+                Box(latar.clip(Bentuk.sm).background(Warna.surfaceAlt))
             }
             sibuk.orEmpty().forEach { blok ->
                 val kotak = Modifier
-                    .offset(kiri, letak(blok.mulai))
-                    .size(lebar - SELA, letak(blok.selesai) - letak(blok.mulai))
+                    .offset(kiri, letak(blok.mulai) + RENGGANG)
+                    .size(
+                        lebar - SELA,
+                        (letak(blok.selesai) - letak(blok.mulai) - RENGGANG * 2 - TEBAL_SIBUK).coerceAtLeast(8.dp),
+                    )
                 BlokSibuk(orang, blok, zona, kotak) { onEvent(GrupEvent.LihatMilikku(blok)) }
             }
         }
+        // The band stops before the columns at the end that share nothing.
+        val terbuka = ui.orang.indexOfLast { it.sibuk != null } + 1
         ui.kosongHariIni.forEach { kosong ->
             val kotak = Modifier
-                .offset(lebarJam, letak(kosong.mulai))
-                .size(maxWidth - lebarJam, letak(kosong.selesai) - letak(kosong.mulai))
+                .offset(lebarJam, letak(kosong.mulai) + RENGGANG)
+                .size(lebar * terbuka - SELA, letak(kosong.selesai) - letak(kosong.mulai) - RENGGANG * 2)
             PitaKosong(rentangJam(kosong.mulai, kosong.selesai, zona), kotak) { onEvent(GrupEvent.BukaForm(kosong)) }
         }
         ui.orang.forEachIndexed { urutan, orang ->
@@ -172,9 +184,12 @@ private fun GarisJam(jam: Int, atas: Dp, lebarJam: Dp) {
 @Composable
 private fun BlokSibuk(orang: Orang, blok: Rentang, zona: ZoneId, modifier: Modifier, onLihat: () -> Unit) {
     val keterangan = "${orang.nama} sibuk ${rentangJam(blok.mulai, blok.selesai, zona)}"
+    val warna = if (orang.aku) Warna.primary else Warna.teman
     Box(
         modifier
-            .timbul(if (orang.aku) Warna.primary else Warna.teman, tebal = 3.dp)
+            .timbulBulat(warna, 8.dp, tebal = TEBAL_SIBUK)
+            .clip(Bentuk.sm)
+            .background(warna)
             // Only the user's own hours have something to tell.
             .then(if (orang.aku) Modifier.clickable(role = Role.Button, onClick = onLihat) else Modifier)
             .semantics { contentDescription = keterangan },
@@ -185,6 +200,7 @@ private fun BlokSibuk(orang: Orang, blok: Rentang, zona: ZoneId, modifier: Modif
 private fun PitaKosong(teks: String, modifier: Modifier, onAjak: () -> Unit) {
     Box(
         modifier
+            .clip(Bentuk.sm)
             .background(Warna.kosongBersama)
             .clickable(onClickLabel = "Ajak grup", role = Role.Button, onClick = onAjak),
         contentAlignment = Alignment.Center,
@@ -244,8 +260,8 @@ private fun Kunci(warna: Color, teks: String) {
 internal fun IsiPekan(ui: GrupUiState, onPilih: (LocalDate) -> Unit) {
     val lebarNama = 62.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     Text("Jam sibuk minggu ini", style = MaterialTheme.typography.headlineLarge)
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Spacer(Modifier.width(lebarNama))
             ui.pekan.forEach { tanggal ->
                 Column(
@@ -284,7 +300,7 @@ internal fun IsiPekan(ui: GrupUiState, onPilih: (LocalDate) -> Unit) {
 private fun BarisOrang(orang: Orang, pekan: List<LocalDate>, lebarNama: Dp) = BarisPekan(orang.nama, lebarNama) {
     if (orang.sibuk == null) {
         Box(
-            Modifier.weight(1f).heightIn(min = 44.dp).background(Warna.surfaceAlt),
+            Modifier.weight(1f).heightIn(min = 44.dp).clip(Bentuk.sm).background(Warna.surfaceAlt),
             contentAlignment = Alignment.Center,
         ) {
             Text("Belum berbagi", style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted)
@@ -295,8 +311,8 @@ private fun BarisOrang(orang: Orang, pekan: List<LocalDate>, lebarNama: Dp) = Ba
         val jam = orang.jamSibuk(tanggal) ?: 0.0
         val (latar, teks) = when {
             jam == 0.0 -> Warna.surface to Warna.onSurfaceMuted
-            jam <= 3 -> Warna.biruMuda to Warna.ink
-            jam <= 5 -> Warna.biru to Warna.ink
+            jam <= 3 -> Warna.langitMuda to Warna.ink
+            jam <= 5 -> Warna.langit to Warna.ink
             else -> Warna.tanah to Warna.onTanah
         }
         SelJam(jam, latar, teks, Modifier.weight(1f))
@@ -305,7 +321,7 @@ private fun BarisOrang(orang: Orang, pekan: List<LocalDate>, lebarNama: Dp) = Ba
 
 @Composable
 private fun BarisPekan(nama: String, lebarNama: Dp, isi: @Composable RowScope.() -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(nama, style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(lebarNama))
         isi()
     }
@@ -313,7 +329,7 @@ private fun BarisPekan(nama: String, lebarNama: Dp, isi: @Composable RowScope.()
 
 @Composable
 private fun SelJam(jam: Double, latar: Color, teks: Color, modifier: Modifier) {
-    Box(modifier.heightIn(min = 44.dp).background(latar), contentAlignment = Alignment.Center) {
+    Box(modifier.heightIn(min = 44.dp).clip(Bentuk.sm).background(latar), contentAlignment = Alignment.Center) {
         Text(
             angkaJam(jam),
             style = MaterialTheme.typography.titleLarge,

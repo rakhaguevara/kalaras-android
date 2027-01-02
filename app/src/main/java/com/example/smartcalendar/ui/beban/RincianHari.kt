@@ -1,5 +1,9 @@
 package com.example.smartcalendar.ui.beban
 
+import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.komponen.timbulBulat
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,7 +113,9 @@ private fun BilahBagian(skor: Int, bagian: List<BagianSkor>) {
         Modifier
             .fillMaxWidth()
             .height(34.dp)
-            .background(Warna.biruMuda)
+            .timbulBulat(Warna.outline, 16.dp, 4.dp)
+            .clip(Bentuk.md)
+            .background(Warna.langitMuda)
             .clearAndSetSemantics { contentDescription = "Skor $skor dari 100" },
     ) {
         bagian.filter { it.poin > 0 }.forEach {
@@ -126,7 +132,7 @@ private fun BarisBagian(bagian: BagianSkor) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(12.dp).background(bagian.warna))
+        Box(Modifier.size(14.dp).clip(CircleShape).background(bagian.warna))
         Column(Modifier.weight(1f)) {
             Text(bagian.judul, style = MaterialTheme.typography.titleMedium)
             Text(bagian.keterangan, style = MaterialTheme.typography.bodyMedium, color = Warna.onSurfaceMuted)

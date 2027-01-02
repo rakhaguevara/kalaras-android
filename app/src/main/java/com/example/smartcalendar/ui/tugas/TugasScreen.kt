@@ -5,8 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -40,6 +42,8 @@ import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.RuangBilah
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.LatarLanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
 import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.bulanTahun
@@ -104,57 +108,60 @@ internal fun TugasScreen(state: TugasUiState, onEvent: (TugasEvent) -> Unit, onP
 /** Title, week arrows, and the seven days on an arc that ends in a curved edge. */
 @Composable
 private fun KepalaTugas(state: TugasUiState, onEvent: (TugasEvent) -> Unit) {
-    val warnaKepala = Warna.biru
     val warnaHalaman = Warna.background
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                drawRect(warnaKepala)
-                val tinggi = 90.dp.toPx()
-                drawOval(
-                    warnaHalaman,
-                    Offset(-size.width * 0.15f, size.height - tinggi * 0.32f),
-                    Size(size.width * 1.3f, tinggi),
-                )
-            }
-            .statusBarsPadding()
-            .padding(top = 12.dp, bottom = 52.dp),
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Tugas",
-                style = MaterialTheme.typography.headlineLarge,
-                color = Warna.ink,
-                modifier = Modifier.weight(1f),
-            )
-            TombolNotifikasi()
-        }
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                state.dipilih.bulanTahun(),
-                style = MaterialTheme.typography.titleMedium,
-                color = Warna.onBiruMuted,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton({ onEvent(TugasEvent.GeserMinggu(-1)) }) { Icon(Ikon.Kiri, "Minggu sebelumnya") }
-            IconButton({ onEvent(TugasEvent.GeserMinggu(1)) }) { Icon(Ikon.Kanan, "Minggu berikutnya") }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+    LatarLanskap(Pemandangan.RINJANI, Modifier.fillMaxWidth()) {
+        // Drawn by the column, so the curve lies over the picture.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val tinggi = 90.dp.toPx()
+                    drawOval(
+                        warnaHalaman,
+                        Offset(-size.width * 0.15f, size.height - tinggi * 0.32f),
+                        Size(size.width * 1.3f, tinggi),
+                    )
+                }
+                .statusBarsPadding()
+                .padding(top = 12.dp, bottom = 52.dp),
         ) {
-            val awal = awalMinggu(state.dipilih)
-            repeat(7) { urutan ->
-                val tanggal = awal.plusDays(urutan.toLong())
-                val jarak = urutan - TENGAH_PEKAN
-                UbinHari(
-                    tanggal,
-                    dipilih = tanggal == state.dipilih,
-                    hariIni = tanggal == state.hariIni,
-                    onClick = { onEvent(TugasEvent.PilihHari(tanggal)) },
-                    modifier = Modifier.weight(1f).offset(y = TURUN * (jarak * jarak)).rotate(jarak * MIRING),
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Tugas",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Warna.ink,
+                    modifier = Modifier.weight(1f),
                 )
+                TombolNotifikasi()
+            }
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    state.dipilih.bulanTahun(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Warna.onLangitMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton({ onEvent(TugasEvent.GeserMinggu(-1)) }) { Icon(Ikon.Kiri, "Minggu sebelumnya") }
+                IconButton({ onEvent(TugasEvent.GeserMinggu(1)) }) { Icon(Ikon.Kanan, "Minggu berikutnya") }
+            }
+            // The gap lowers the picture, so its birds pass between the month and the days.
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val awal = awalMinggu(state.dipilih)
+                repeat(7) { urutan ->
+                    val tanggal = awal.plusDays(urutan.toLong())
+                    val jarak = urutan - TENGAH_PEKAN
+                    UbinHari(
+                        tanggal,
+                        dipilih = tanggal == state.dipilih,
+                        hariIni = tanggal == state.hariIni,
+                        onClick = { onEvent(TugasEvent.PilihHari(tanggal)) },
+                        modifier = Modifier.weight(1f).offset(y = TURUN * (jarak * jarak)).rotate(jarak * MIRING),
+                    )
+                }
             }
         }
     }

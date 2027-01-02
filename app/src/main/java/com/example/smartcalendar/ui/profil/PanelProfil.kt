@@ -25,17 +25,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.data.Persona
 import com.example.smartcalendar.data.Tema
 import com.example.smartcalendar.engine.EngineConfig
-import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.ui.komponen.BarisSaklar
 import com.example.smartcalendar.ui.komponen.ChipPilih
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KepalaLembar
 import com.example.smartcalendar.ui.komponen.KontrolSegmen
 import com.example.smartcalendar.ui.komponen.Memuat
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.PanggungLaras
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -123,8 +123,8 @@ private fun IsiTema(terpilih: Tema, onEvent: (ProfilEvent) -> Unit) {
 
 @Composable
 private fun IsiPet(tampil: Boolean, onEvent: (ProfilEvent) -> Unit) {
-    PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(180.dp).clip(Bentuk.lg))
-    BarisSaklar("Tampilkan kapibara", "Ikut lelah saat harimu penuh", tampil) { onEvent(ProfilEvent.AturPet(it)) }
+    PanggungLaras(R.drawable.laras_menyapa, Modifier.fillMaxWidth().height(200.dp).clip(Bentuk.lg), 150.dp)
+    BarisSaklar("Tampilkan Laras", "Ikut lelah saat harimu penuh", tampil) { onEvent(ProfilEvent.AturPet(it)) }
 }
 
 @Composable

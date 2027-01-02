@@ -52,6 +52,7 @@ import com.example.smartcalendar.ui.kalender.KalenderRoute
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.LocalLonceng
 import com.example.smartcalendar.ui.komponen.Lonceng
+import com.example.smartcalendar.ui.komponen.waktuLangit
 import com.example.smartcalendar.ui.masuk.MasukRoute
 import com.example.smartcalendar.ui.onboarding.OnboardingScreen
 import com.example.smartcalendar.ui.profil.ProfilRoute
@@ -158,8 +159,12 @@ private fun Halaman(jumlahNotifikasi: Int) {
             PetaLayar(nav, tampilkanPesan, titipan, bukaTugas)
         }
         if (tujuanAktif != null) {
-            // Every tab starts with this sky colour; scrolled content must not run under the clock.
-            Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Warna.biru))
+            // The colour each tab starts with; scrolled content must not run under the clock.
+            val langit = when (tujuanAktif.rute) {
+                RuteGrup -> Warna.langit
+                else -> waktuLangit().langit
+            }
+            Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(langit))
             BilahNavigasi(
                 TUJUAN,
                 tujuanAktif,

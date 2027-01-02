@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sama dengan PaletGelap di ui/theme/Color.kt; layar pembuka tampil sebelum Compose jalan. -->
 <resources>
-    <color name="latar">#0F1726</color>
+    <color name="latar">#1B1410</color>
 </resources>

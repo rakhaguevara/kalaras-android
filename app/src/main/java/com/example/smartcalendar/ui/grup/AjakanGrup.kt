@@ -39,12 +39,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.data.Ajakan
 import com.example.smartcalendar.data.JawabanAjakan
 import com.example.smartcalendar.engine.Rentang
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KepalaLembar
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.Pengatur
 import com.example.smartcalendar.ui.komponen.TombolSekunder
@@ -103,6 +105,7 @@ internal fun IsiAjakan(
             )
         }
         Kursi(ajakan, jumlahOrang)
+        if (ajakan.bisa >= jumlahOrang) Laras(R.drawable.laras_terharu, Modifier.fillMaxWidth().height(130.dp))
         kartu.bentrokDengan?.let {
             KakiStatus(StatusPadat, Ikon.Segitiga, "Bertabrakan dengan $it. Hanya kamu yang melihat ini.")
         }
@@ -123,7 +126,7 @@ private fun TandaStatus(mencariWaktu: Boolean) {
         if (mencariWaktu) "Mencari waktu" else "Menunggu jawaban",
         style = MaterialTheme.typography.labelMedium,
         color = teks,
-        modifier = Modifier.clip(Bentuk.sm).background(latar).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier = Modifier.clip(Bentuk.xs).background(latar).padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 

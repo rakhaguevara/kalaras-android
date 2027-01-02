@@ -15,7 +15,7 @@ internal enum class Panel(val judul: String) {
     IDENTITAS("Profil"),
     TEMA("Tema"),
     PENGINGAT("Pengingat dan widget"),
-    PET("Kapibara"),
+    PET("Laras"),
     CONTOH("Data contoh"),
     DATA("Data dan privasi"),
     SKOR("Cara hitung skor"),

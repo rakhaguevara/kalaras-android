@@ -38,6 +38,7 @@ import com.example.smartcalendar.ui.komponen.BlokAi
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.GerakLaras
 import com.example.smartcalendar.ui.komponen.KerangkaAi
 import com.example.smartcalendar.ui.komponen.Memuat
 import com.example.smartcalendar.ui.komponen.TombolLembut
@@ -142,7 +143,7 @@ internal fun PecahScreen(ui: PecahUiState, onEvent: (PecahEvent) -> Unit, onKemb
             )
 
             when {
-                ui.memuat -> KerangkaAi("AI sedang memecah kegiatan…", baris = 4)
+                ui.memuat -> KerangkaAi("AI sedang memecah kegiatan…", baris = 4, gerak = GerakLaras.KOKI)
                 ui.hasil == null -> DaftarLangkah(ui, onEvent)
                 else -> HasilSusun(ui.hasil, ui)
             }

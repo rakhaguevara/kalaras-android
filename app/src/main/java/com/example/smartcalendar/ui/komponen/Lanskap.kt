@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,16 +34,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,14 +67,13 @@ import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.SuasanaPet
 import com.example.smartcalendar.engine.angkaJam
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.tepi
 import java.time.LocalDate
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import kotlin.math.sin
 
 /** One terrace. [tampilNilai] is off when the columns are too narrow for a number. */
 internal data class Teras(
@@ -93,17 +100,24 @@ internal fun terasHari(tanggal: LocalDate, nilai: Double, tepi: KategoriBeban, k
     keterangan = "${tanggal.panjang()}, $keterangan",
 )
 
-/** Sixteen columns leave about 20 dp for a week number. */
-private val ANGKA_SEMPIT = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 20.sp)
+/** Sixteen columns are about 25 dp wide; two digits stay apart at 14 sp. */
+private val ANGKA_SEMPIT = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 14.sp)
 
 private val TEPI = 9.dp
 
-/** Depth of a terrace: its top face rises this far above the value, its side takes this much of the column. */
-private val TEBAL = 6.dp
-private val TINGGI_RUMPUT = 7.dp
+/** The tufts on the grass, and the small lift of whatever is written just above a terrace. */
+private val TINGGI_PUCUK = 5.dp
 
-/** Room above the tallest terrace, so the capybara always fits. */
-private val RUANG_ATAS = 46.dp
+private val UKURAN_LARAS = 68.dp
+
+/** Room above the tallest terrace, so Laras always fits. */
+private val RUANG_ATAS = 56.dp
+
+/** What the terraces leave free for Laras when the height of the land is chosen. */
+private val CADANGAN = 46.dp
+
+/** Keeps the words above the birds, the sun and the moon of the picture. */
+private val RUANG_LANGIT = 40.dp
 private val GERAK = tween<Float>(420, easing = FastOutSlowInEasing)
 private const val LANGKAH_MS = 190
 private const val JALAN_MAKS_MS = 720
@@ -114,6 +128,7 @@ private const val JALAN_MAKS_MS = 720
  */
 @Composable
 internal fun Lanskap(
+    pemandangan: Pemandangan,
     teras: List<Teras>,
     dipilih: Int?,
     batas: BatasLanskap,
@@ -124,20 +139,22 @@ internal fun Lanskap(
     onPilih: ((Int) -> Unit)? = null,
     kepala: @Composable () -> Unit,
 ) {
-    LatarLanskap(modifier.fillMaxWidth()) {
+    // The day strip and the land grow with the text, so the numbers stay clear of the limit.
+    val besarHuruf = LocalDensity.current.fontScale.coerceIn(1f, 2f)
+    val pita = 62.dp * besarHuruf
+    LatarLanskap(pemandangan, modifier.fillMaxWidth(), dasar = pita) {
         Column {
             kepala()
-            // The day strip and the land grow with the text, so the numbers stay clear of the limit.
-            val besarHuruf = LocalDensity.current.fontScale.coerceIn(1f, 2f)
-            val pita = 54.dp * besarHuruf
-            val tinggiPenuh = (tinggi - 54.dp - RUANG_ATAS) * besarHuruf
+            Spacer(Modifier.height(RUANG_LANGIT))
+            val tinggiPenuh = (tinggi - 54.dp - CADANGAN) * besarHuruf
             BoxWithConstraints(Modifier.fillMaxWidth().height(pita + tinggiPenuh + RUANG_ATAS)) {
                 val lebarKolom = maxWidth / teras.size
                 val skala = tinggiPenuh / maksimum.toFloat()
                 val puncak = teras.map { petak ->
                     animateFloatAsState(petak.nilai.toFloat(), GERAK, label = "teras")
                 }
-                val labelKiri = dipilih != null && dipilih >= teras.size * 0.7
+                // The label takes the half Laras is not standing in.
+                val labelKiri = dipilih != null && dipilih >= teras.size / 2
                 Row(Modifier.fillMaxSize()) {
                     teras.forEachIndexed { urutan, isi ->
                         KolomTeras(
@@ -175,7 +192,6 @@ private fun KolomTeras(
 ) {
     val (tanah, warnaTepi) = Warna.tanah to isi.tepi.tepi()
     val onTanah = if (dipilih) Warna.onPrimary else Warna.onTanah
-    val rumput = ImageBitmap.imageResource(R.drawable.rumput)
     Box(
         modifier
             .fillMaxHeight()
@@ -194,35 +210,39 @@ private fun KolomTeras(
             .drawBehind {
                 val atas = size.height - pita.toPx() - tinggiTanah().toPx()
                 val kaki = size.height - pita.toPx()
-                val tebal = minOf(TEBAL.toPx(), size.width / 4)
-                val muka = size.width - tebal
-                drawRect(tanah, Offset(0f, kaki), Size(size.width, size.height - kaki))
-                gambarBalok(Rect(0f, atas, muka, kaki), tebal, tanah, warnaAtas = warnaTepi)
-                drawRect(warnaTepi, Offset(0f, atas), Size(muka, TEPI.toPx()))
-                val tinggiRumput = TINGGI_RUMPUT.toPx()
-                val alas = atas - tebal / 2
-                gambarWarna(rumput, warnaTepi, Offset(tebal / 2, alas - tinggiRumput), Size(muka, tinggiRumput))
+                drawRect(tanah.sisiGelap(), Offset(0f, kaki), Size(size.width, size.height - kaki))
+                val celah = minOf(3.dp.toPx(), size.width / 8)
+                // The last pixels of a block hide behind the day strip, so only its top looks round.
+                translate(celah, atas) {
+                    clipRect(0f, -TINGGI_PUCUK.toPx(), size.width - celah * 2, kaki - atas) {
+                        val ukuran = Size(size.width - celah * 2, kaki - atas + SUDUT_TANAH.toPx())
+                        gambarTanah(tanah, warnaTepi, TEPI.toPx(), ukuran)
+                    }
+                }
             },
     ) {
         if (isi.tampilNilai && isi.nilai > 0) {
             NilaiTeras(isi.nilai, tinggiTanah, pita, garis, tertutup = dipilih, bawahLabel = bawahLabel)
         }
+        // Orange, not primary: brown would disappear on the brown strip.
+        val tulisan = if (dipilih) Warna.onJeruk else onTanah
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(pita)
-                .then(if (dipilih) Modifier.background(Warna.primary) else Modifier),
+                .padding(horizontal = 3.dp, vertical = 6.dp)
+                .then(if (dipilih) Modifier.clip(Bentuk.sm).background(Warna.jeruk) else Modifier),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             if (isi.hari != null) {
-                Text(isi.hari, style = MaterialTheme.typography.labelSmall, color = onTanah, maxLines = 1)
+                Text(isi.hari, style = MaterialTheme.typography.labelSmall, color = tulisan, maxLines = 1)
             }
             Text(
                 isi.angka,
                 style = MaterialTheme.typography.titleLarge,
-                color = onTanah,
+                color = tulisan,
                 maxLines = 1,
                 autoSize = if (isi.hari == null) ANGKA_SEMPIT else null,
             )
@@ -252,7 +272,7 @@ private fun BoxScope.NilaiTeras(
     val muat = tinggiTanah() >= TEPI + ruang + 2.dp
     if (!muat && tertutup) return
     // A number above a low terrace has to clear the top face; the grass may pass behind it.
-    val dasar = tinggiTanah() + if (muat) -(TEPI + ruang + 2.dp) else TEBAL / 2 + 2.dp
+    val dasar = tinggiTanah() + if (muat) -(TEPI + ruang + 2.dp) else TINGGI_PUCUK
     val tercoret = garis > dasar && garis < dasar + ruang
     if (tercoret && !muat && bawahLabel) return
     val letak = when {
@@ -299,9 +319,11 @@ private fun BoxScope.GarisBatas(
         color = Warna.onPrimaryContainer,
         modifier = Modifier
             .align(if (labelKiri) Alignment.BottomStart else Alignment.BottomEnd)
-            .offset { IntOffset(0, -(pita + skala * nilai).roundToPx()) }
-            .background(Warna.biru)
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .offset { IntOffset(0, -(pita + skala * nilai + 4.dp).roundToPx()) }
+            .padding(horizontal = 8.dp)
+            .clip(Bentuk.xs)
+            .background(Warna.langit)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -328,29 +350,65 @@ private fun PejalanTeras(
         Modifier
             .offset {
                 val tempat = letak.value
-                val x = lebarKolom * (tempat + 0.5f) - UKURAN_KAPIBARA.width / 2
+                val x = lebarKolom * (tempat + 0.5f) - UKURAN_LARAS / 2
                 IntOffset(x.roundToPx(), 0)
             }
             .fillMaxHeight(),
     ) {
-        Kapibara(
-            penghuni.suasana,
-            Modifier
-                .align(Alignment.BottomStart)
-                .offset {
-                    val dasar = tinggiLompat(letak.value, tinggiTanah)
-                    IntOffset(0, -(pita + dasar + TEBAL / 2 - 1.dp).roundToPx())
-                }
-                .size(UKURAN_KAPIBARA)
-                .graphicsLayer { scaleX = hadap }
-                .clickable(MutableInteractionSource(), indication = null, onClick = penghuni.onTekan)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = penghuni.keterangan
-                },
-            ayun = { 16f * sin(2 * PI * letak.value).toFloat() },
-        )
+        val diri = Modifier
+            .align(Alignment.BottomStart)
+            .offset {
+                val dasar = tinggiLompat(letak.value, tinggiTanah)
+                IntOffset(0, -(pita + dasar - UKURAN_LARAS * BAWAH_KAKI).roundToPx())
+            }
+            .size(UKURAN_LARAS)
+            .clickable(MutableInteractionSource(), indication = null, onClick = penghuni.onTekan)
+            .semantics {
+                role = Role.Button
+                contentDescription = penghuni.keterangan
+            }
+        when {
+            // Walking is drawn side on, facing right; flipped for the way back.
+            letak.isRunning -> BingkaiLaras(R.drawable.laras_jalan, diri.graphicsLayer { scaleX = hadap }) {
+                (letak.value * BINGKAI_PER_HARI).toInt().mod(JUMLAH_BINGKAI)
+            }
+            penghuni.suasana == SuasanaPet.SEGAR -> LarasBergerak(GerakLaras.KEDIP, diri)
+            else -> Laras(penghuni.suasana.gambar(), diri)
+        }
     }
+}
+
+private const val BINGKAI_PER_HARI = 4
+private const val JUMLAH_BINGKAI = 6
+private val SUDUT_TANAH = 10.dp
+
+/**
+ * A chunk of ground: round top corners, one darker band down its right side, and a scalloped grass cap of
+ * [tinggiRumput] with two tufts. Drawn from the origin.
+ */
+internal fun DrawScope.gambarTanah(tanah: Color, rumput: Color, tinggiRumput: Float, ukuran: Size = size) {
+    val sudut = CornerRadius(minOf(SUDUT_TANAH.toPx(), ukuran.width / 4))
+    val bongkah = Path().apply {
+        addRoundRect(RoundRect(Rect(Offset.Zero, ukuran), topLeft = sudut, topRight = sudut))
+    }
+    clipPath(bongkah) {
+        drawRect(tanah, size = ukuran)
+        val sisi = minOf(5.dp.toPx(), ukuran.width / 6)
+        drawRect(tanah.sisiGelap(), Offset(ukuran.width - sisi, 0f), Size(sisi, ukuran.height))
+        drawRect(rumput, size = Size(ukuran.width, tinggiRumput))
+        // Round drips of grass over the dirt, spread evenly on any width.
+        val jarak = 13.dp.toPx()
+        val jumlah = (ukuran.width / jarak).roundToInt().coerceAtLeast(2)
+        repeat(jumlah) { urutan ->
+            val pusat = Offset(ukuran.width * (urutan + 0.5f) / jumlah, tinggiRumput - 1.dp.toPx())
+            drawCircle(rumput, if (urutan % 2 == 0) 4.dp.toPx() else 2.5.dp.toPx(), pusat)
+        }
+    }
+    val x = ukuran.width * 0.3f
+    val ujung = Offset(x, 1.dp.toPx())
+    val garis = 3.dp.toPx()
+    drawLine(rumput, ujung, Offset(x - 3.dp.toPx(), -3.dp.toPx()), garis, StrokeCap.Round)
+    drawLine(rumput, ujung, Offset(x + 3.dp.toPx(), -4.dp.toPx()), garis, StrokeCap.Round)
 }
 
 /** Ground height at a place between two terraces, with a hop over the higher one. */

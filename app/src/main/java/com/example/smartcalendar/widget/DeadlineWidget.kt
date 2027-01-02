@@ -25,11 +25,12 @@ import com.example.smartcalendar.engine.Prioritas
 import com.example.smartcalendar.engine.StatusTugas
 import com.example.smartcalendar.pengingat.tenggatTeks
 import com.example.smartcalendar.ui.komponen.label
+import com.example.smartcalendar.ui.theme.catatan
 
 /** Height from which the priority also fits above the title. */
 private val TINGGI_PRIORITAS = 140.dp
 
-/** The nearest unfinished deadline and whether it has a work slot, on a sticky note like the ones on Beranda. */
+/** The nearest unfinished deadline and whether it has a work slot, on a note colored by priority. */
 class DeadlineWidget : WidgetKalaras() {
     @Composable
     override fun Isi(keadaan: Keadaan, jam: Jam) {
@@ -38,12 +39,13 @@ class DeadlineWidget : WidgetKalaras() {
             .filter { it.status == StatusTugas.BELUM && it.deadline.isAfter(jam.sekarang()) }
             .minByOrNull { it.deadline }
 
-        Box(kartu { catatanTempel[0].first }, contentAlignment = Alignment.TopCenter) {
+        val prioritas = tugas?.prioritas ?: Prioritas.RENDAH
+        Box(kartu { catatan(prioritas).kertas }, contentAlignment = Alignment.TopCenter) {
             Image(
                 ImageProvider(R.drawable.selotip),
                 contentDescription = null,
                 GlanceModifier.size(64.dp, 20.dp),
-                colorFilter = ColorFilter.tint(warna { catatanTempel[0].second }),
+                colorFilter = ColorFilter.tint(warna { catatan(prioritas).selotip }),
             )
             Column(GlanceModifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp)) {
                 if (tugas == null) {

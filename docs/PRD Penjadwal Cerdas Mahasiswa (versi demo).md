@@ -28,7 +28,7 @@ Satu ide dan satu logika produk dipakai pada dua produk yang dibangun terpisah. 
 | Bentuk | Progressive Web App: mobile-first untuk ponsel, tetap nyaman di laptop untuk juri | Aplikasi Android native |
 | Cakupan fitur | Tahap 1, dipotong sesuai tabel di bawah | Tahap 1 lebih dulu; selanjutnya mengikuti kebutuhan tugas akhir |
 | Acuan teknologi | PTD-PWA | PTD-Mobile |
-| Acuan desain | DESIGN-PWA (ponsel) dan DESIGN-Web (laptop dan desktop) | DESIGN-ANDROID (warna, gaya, maskot, aset 3D); huruf dan bentuk mengikuti DESIGN-PWA |
+| Acuan desain | DESIGN-PWA (ponsel) dan DESIGN-Web (laptop dan desktop) | DESIGN-ANDROID (warna, huruf, bentuk, dan maskot Laras) |
 
 Aturan Hacking Day mengikat versi PWA: produk fungsional hanya boleh dikembangkan selama sesi berlangsung. Karena itu, kode, migrasi basis data, fungsi server, dan data uji tidak dipindahkan di antara kedua produk. Rincian kepatuhan ada di PTD-PWA (bagian 2 dan 14).
 
@@ -64,7 +64,7 @@ Fitur di bawah hanya untuk aplikasi Android (tugas akhir). Versi PWA tidak berub
 | Pengingat deadline | Notifikasi lokal (bukan push) untuk tugas yang mendekati tenggat tanpa slot kerja; diaktifkan pengguna | |
 | Widget layar utama | Beban, Tanggal, Deadline, dan Kalender | |
 | Tema | Ikuti HP, terang, atau gelap | |
-| Maskot dan aset | Kapibara, gunung, awan, dan rumput dari model 3D; bar jadwal dan map tugas bertampilan 3D. Suasana kapibara mengikuti jam terisi, bisa disembunyikan, dan tidak mengubah angka | |
+| Maskot dan aset | Laras si kapibara dalam gaya datar di seluruh aplikasi (onboarding, beranda, keputusan, keadaan kosong, ikon). Suasananya mengikuti jam terisi, bisa disembunyikan, dan tidak mengubah angka | |
 
 Grup mengubah batas lingkup semula ("kalender bersama antaranggota") khusus di Android: yang dibagikan hanya jam sibuk, tidak ada peran admin atau pengurus.
 
@@ -89,7 +89,7 @@ Aplikasi berjalan dengan data demo dan respons AI tersimpan. Perubahan jadwal hi
 | F14 | Demo | Tab Review di Beban, termasuk usulan kapasitas; tanpa AI |
 | F15 | Demo | Tempel pesan; respons tersimpan |
 | F16 | Demo | Hanya poster contoh; PDF belum |
-| F17 | Selesai | Poin, check-in, nasihat templat, dan kapibara |
+| F17 | Selesai | Poin, check-in, nasihat templat, dan Laras |
 
 ### Dokumen terkait
 
@@ -539,7 +539,6 @@ Kode sengaja dibuat ringkas agar mudah dibaca: dua modul, dengan pola MVVM satu 
 | Pengingat deadline | `app`, `pengingat` |
 | Widget layar utama | `app`, `widget` |
 | Akses data dan AI (antarmuka dan implementasi) | `app`, `data` |
-| Model 3D dan pembuat gambar aset | `aset3d` (di luar modul Gradle) |
 
 Ketentuan yang menjaga prinsip produk:
 
@@ -642,3 +641,4 @@ Hal berikut belum diputuskan dan perlu dijawab sebelum pengerjaan Tahap 1 pada v
 | 29 Desember 2026 | Bagian Struktur kode (versi Android) ditambahkan: pembagian modul dan pola MVVM; rincian teknis di PTD-Mobile bagian 4. |
 | 29 Desember 2026 | Struktur kode Android diringkas dari sebelas modul menjadi dua (`app` dan `engine`); pola MVVM tetap. |
 | 2 Januari 2027 | Versi Android: bagian Tambahan versi Android (Beranda, Grup, akun, pengingat, widget, tema, aset 3D) dan keadaan tiap fitur ditambahkan; acuan desain Android dicatat; struktur kode disesuaikan. |
+| 2 Januari 2027 | Tampilan Android dirombak mengikuti maskot Laras; aset 3D digantikan ilustrasi datar. Perilaku dan aturan produk tidak berubah. |

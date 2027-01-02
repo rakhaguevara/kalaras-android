@@ -35,6 +35,7 @@ import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.BatasLanskap
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
 import com.example.smartcalendar.ui.komponen.Pengatur
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
 import com.example.smartcalendar.ui.komponen.TombolNotifikasi
@@ -91,6 +92,7 @@ internal fun ProfilScreen(state: ProfilUiState, onEvent: (ProfilEvent) -> Unit) 
 private fun KepalaProfil(state: ProfilUiState, onBuka: (Panel) -> Unit) {
     val kapasitas = state.profil.kapasitasJam
     Lanskap(
+        Pemandangan.PAPUA,
         teras = state.harian.map { hari ->
             val lewat = hari.tanggal in state.hariLewat
             terasHari(
@@ -105,7 +107,7 @@ private fun KepalaProfil(state: ProfilUiState, onBuka: (Panel) -> Unit) {
         maksimum = maxOf(JAM_PENUH, kapasitas + 1, state.harian.maxOf { it.totalJam }),
         tinggi = 178.dp,
         penghuni = if (state.sesi.petTampil) {
-            PenghuniLanskap(state.pet.suasana, "Kapibara ${state.pet.suasana.label}. Atur kapibara") {
+            PenghuniLanskap(state.pet.suasana, "Laras ${state.pet.suasana.label}. Atur Laras") {
                 onBuka(Panel.PET)
             }
         } else {
@@ -123,7 +125,7 @@ private fun KepalaProfil(state: ProfilUiState, onBuka: (Panel) -> Unit) {
                 TombolNotifikasi(Modifier.offset(x = 12.dp))
             }
             if (state.sesi.prodi.isNotBlank()) {
-                Text(state.sesi.prodi, style = MaterialTheme.typography.bodyLarge, color = Warna.onBiruMuted)
+                Text(state.sesi.prodi, style = MaterialTheme.typography.bodyLarge, color = Warna.onLangitMuted)
             }
             Text(
                 if (state.hariLewat.isEmpty()) {

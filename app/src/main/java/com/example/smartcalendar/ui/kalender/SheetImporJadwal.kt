@@ -97,7 +97,7 @@ private fun KepalaImpor(onTutup: () -> Unit) {
         Text(
             "Pembacaan AI",
             modifier = Modifier
-                .clip(Bentuk.sm)
+                .clip(Bentuk.xs)
                 .background(Warna.primaryContainer)
                 .padding(horizontal = 12.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,

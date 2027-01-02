@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar widget saat temanya mengikuti HP. -->
+    <item name="pemandangan_widget" type="drawable">@drawable/pemandangan_jawa_siang</item>
+</resources>

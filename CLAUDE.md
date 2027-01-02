@@ -4,7 +4,7 @@ Aplikasi Android native untuk Kalaras (Penjadwal Cerdas Mahasiswa). Acuan di `do
 - `PTD-Mobile.md`: satu-satunya acuan teknologi. Bila PRD menyebut tech stack lain, PTD yang berlaku.
 - `PRD Penjadwal Cerdas Mahasiswa (versi demo).md`: perilaku produk, rumus skor, aturan keputusan.
 - `KALARAS-KONTEKS.md`: keputusan terbaru pemilik proyek.
-- `DESIGN-PWA.md`: token desain PWA; tipografi, bentuk, dan warna statusnya juga dipakai di Android.
+- `DESIGN-PWA.md`: token desain PWA; Android tidak lagi mengikutinya (lihat DESIGN-ANDROID).
 - `DESIGN-ANDROID.md`: warna Android, arah gaya, maskot, dan larangan AI slop. Baca sebelum mengubah tampilan atau teks layar.
 
 Proyek ini **tidak boleh** dipakai untuk Hacking Day Hackvidia (versi lomba adalah PWA terpisah).

@@ -3,6 +3,7 @@ package com.example.smartcalendar.pengingat
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -36,6 +37,7 @@ fun tampilkanPengingat(context: Context, tugas: Tugas, zona: ZoneId): Boolean {
     )
     val notifikasi = NotificationCompat.Builder(context, SALURAN)
         .setSmallIcon(R.drawable.ic_notifikasi)
+        .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.laras_dukung))
         .setContentTitle("${tugas.judul} belum punya jadwal")
         .setContentText("Tenggat ${tugas.tenggatTeks(zona)}.")
         .setContentIntent(buka)

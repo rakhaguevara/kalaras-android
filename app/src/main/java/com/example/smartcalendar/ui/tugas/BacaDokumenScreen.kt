@@ -36,13 +36,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smartcalendar.data.ai.JenisTanggal
 import com.example.smartcalendar.data.ai.TanggalPenting
-import com.example.smartcalendar.engine.SuasanaPet
+import com.example.smartcalendar.R
 import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.komponen.BlokAi
 import com.example.smartcalendar.ui.komponen.ChipPilih
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KerangkaAi
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.PanggungLaras
 import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.panjang
@@ -133,7 +133,8 @@ internal fun BacaDokumenScreen(state: BacaUiState, onEvent: (BacaEvent) -> Unit,
 
 @Composable
 private fun Awal(ui: BacaUiState, onContoh: () -> Unit) {
-    PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(160.dp).clip(Bentuk.lg), lebar = 100.dp)
+    val gambar = if (ui.tahap == TahapBaca.GAGAL) R.drawable.laras_gagal else R.drawable.laras_mikir
+    PanggungLaras(gambar, Modifier.fillMaxWidth().height(200.dp).clip(Bentuk.lg), 150.dp)
     Text("Ambil tanggal dari poster", style = MaterialTheme.typography.headlineMedium)
     Text(
         "AI mencari tanggal pendaftaran, pengumpulan, dan final. Kamu yang memilih mana yang disimpan.",

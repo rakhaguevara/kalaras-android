@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -20,10 +21,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.engine.awalMinggu
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.LatarLanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
+import com.example.smartcalendar.ui.komponen.RUANG_PEMANDANGAN
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.komponen.hariSingkat
@@ -40,8 +45,8 @@ import java.time.ZoneId
 internal fun IsiReview(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepala: @Composable () -> Unit) {
     val review = ui.review
     val bisaMaju = review.analisis.awal.plusWeeks(1).isBefore(awalMinggu(ui.hariIni))
-    LatarLanskap(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(bottom = 40.dp)) {
+    LatarLanskap(Pemandangan.BUNGA, Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(bottom = RUANG_PEMANDANGAN)) {
             kepala()
             PindahMinggu(
                 rentangMingguTanpaTahun(review.analisis.awal),
@@ -93,7 +98,7 @@ private fun KartuUsulan(usul: Double, kapasitas: Double, onEvent: (BebanEvent) -
             .padding(top = 16.dp)
             .fillMaxWidth()
             .clip(Bentuk.lg)
-            .background(Warna.biru)
+            .background(Warna.langit)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -158,7 +163,10 @@ private fun BarisRealisasi(acara: Acara, zona: ZoneId, terlaksana: Boolean, onUb
 private fun RingkasanReview(ui: BebanUiState) {
     val review = ui.review
     val harian = review.analisis.harian
+    val seimbang = review.malamTerpotong == 0 && harian.none { it.totalJam > ui.profil.kapasitasJam }
     JudulBeban("Ringkasan")
+    // A medal only for a week that stayed within the limit and kept its sleep.
+    if (seimbang) Laras(R.drawable.laras_medali, Modifier.fillMaxWidth().height(150.dp))
     BarisLabelNilai(
         "Jam terpakai per hari",
         "rata-rata ${angkaJam(harian.sumOf { it.totalJam } / harian.size)} dari ${angkaJam(ui.profil.kapasitasJam)}",

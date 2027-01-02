@@ -7,8 +7,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.example.smartcalendar.engine.KategoriAcara
 import com.example.smartcalendar.engine.KategoriBeban
+import com.example.smartcalendar.engine.Prioritas
 
-/** Color tokens from docs/DESIGN-ANDROID.md, one instance per theme. */
+/** Color tokens from docs/DESIGN-ANDROID.md, taken from the colors of the mascot; one instance per theme. */
 @Immutable
 class Palet(
     val primary: Color,
@@ -16,15 +17,15 @@ class Palet(
     val primaryContainer: Color,
     val onPrimaryContainer: Color,
 
-    /** Schedule card: full blue in light, dimmed in dark so it does not glare. */
+    /** Schedule card: full brown in light, dimmed in dark so it does not glare. */
     val jadwal: Color,
     val onJadwal: Color,
     val onJadwalMuted: Color,
     val ink: Color,
     val onInk: Color,
-    val biru: Color,
-    val onBiruMuted: Color,
-    val biruMuda: Color,
+    val langit: Color,
+    val onLangitMuted: Color,
+    val langitMuda: Color,
     val ai: Color,
     val onAi: Color,
     val aiContainer: Color,
@@ -62,13 +63,15 @@ class Palet(
     val pribadi: WarnaKategori,
     val tugas: WarnaKategori,
 
-    /** Landscape: the sky is [biru], then two rows of hills and the terraces in front. */
-    val bukitJauh: Color,
-    val bukitDekat: Color,
+    /** The dirt terraces in front of the landscape. */
     val tanah: Color,
     val onTanah: Color,
 
-    /** Top edge of a terrace per load band. */
+    /** The orange on Laras's head: the add button. */
+    val jeruk: Color,
+    val onJeruk: Color,
+
+    /** Grass on a terrace per load band. */
     val tepiRingan: Color,
     val tepiPadat: Color,
     val tepiPenuh: Color,
@@ -80,9 +83,17 @@ class Palet(
     val kosongBersama: Color,
     val onKosongBersama: Color,
 
-    /** Paper and tape of the sticky notes on Beranda. */
+    /** Paper and tape of loose notes: week calendar widget and onboarding. */
     val catatanTempel: List<Pair<Color, Color>>,
+
+    /** Task notes, colored by priority. */
+    val catatanTinggi: WarnaCatatan,
+    val catatanSedang: WarnaCatatan,
+    val catatanRendah: WarnaCatatan,
 )
+
+/** One task note: [aksen] writes on the paper and fills the badge, [diAksen] writes on the badge. */
+data class WarnaCatatan(val kertas: Color, val lipatan: Color, val aksen: Color, val selotip: Color, val diAksen: Color)
 
 /** Strong color for the left bar and the quiet fill of an event block. */
 data class WarnaKategori(val garis: Color, val isi: Color)
@@ -91,126 +102,144 @@ data class WarnaKategori(val garis: Color, val isi: Color)
 data class WarnaStatus(val wadah: Color, val teks: Color, val aksen: Color)
 
 val PaletTerang = Palet(
-    primary = Color(0xFF2457D6),
+    primary = Color(0xFF8A4B1F),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDFE8FC),
-    onPrimaryContainer = Color(0xFF1C47B8),
-    jadwal = Color(0xFF2457D6),
+    primaryContainer = Color(0xFFFBE0BD),
+    onPrimaryContainer = Color(0xFF4A2A18),
+    jadwal = Color(0xFF9A5E2B),
     onJadwal = Color(0xFFFFFFFF),
-    onJadwalMuted = Color(0xFFDCE5FA),
-    ink = Color(0xFF131A2B),
-    onInk = Color(0xFFFFFFFF),
-    biru = Color(0xFFCFDEFB),
-    onBiruMuted = Color(0xFF33456B),
-    biruMuda = Color(0xFFE6EDFD),
+    onJadwalMuted = Color(0xFFFFEEDC),
+    ink = Color(0xFF33231A),
+    onInk = Color(0xFFFFF8EE),
+    langit = Color(0xFFFFE7C2),
+    onLangitMuted = Color(0xFF4A3A30),
+    langitMuda = Color(0xFFFCEBD0),
     ai = Color(0xFF6740D0),
     onAi = Color(0xFFFFFFFF),
     aiContainer = Color(0xFFEFE9FD),
     onAiContainer = Color(0xFF35208A),
-    background = Color(0xFFF4F6FA),
+    background = Color(0xFFFFF8EE),
     surface = Color(0xFFFFFFFF),
-    surfaceAlt = Color(0xFFE9EFFC),
-    onSurface = Color(0xFF131A2B),
-    onSurfaceMuted = Color(0xFF4D5A72),
-    outline = Color(0xFFDDE3EE),
-    outlineStrong = Color(0xFF76829A),
-    safe = Color(0xFF1E7A4F),
-    safeContainer = Color(0xFFE3F3EA),
-    onSafeContainer = Color(0xFF124D31),
-    caution = Color(0xFF8A5300),
-    cautionContainer = Color(0xFFFDF0D3),
-    onCautionContainer = Color(0xFF6D4700),
-    alert = Color(0xFFB3261E),
-    alertContainer = Color(0xFFFBE4E1),
-    onAlertContainer = Color(0xFF7A1812),
-    nowLine = Color(0xFFC2571A),
+    surfaceAlt = Color(0xFFF8EDDD),
+    onSurface = Color(0xFF33231A),
+    onSurfaceMuted = Color(0xFF6F5A4B),
+    outline = Color(0xFFEADBC6),
+    outlineStrong = Color(0xFF957E6D),
+    safe = Color(0xFF71951E),
+    safeContainer = Color(0xFFEBF2D3),
+    onSafeContainer = Color(0xFF3E5210),
+    caution = Color(0xFF8A5200),
+    cautionContainer = Color(0xFFFFEFC7),
+    onCautionContainer = Color(0xFF6B4200),
+    alert = Color(0xFFBC0202),
+    alertContainer = Color(0xFFFBE2E2),
+    onAlertContainer = Color(0xFF850101),
+    nowLine = Color(0xFFC25A00),
     onNowLine = Color(0xFFFFFFFF),
-    lewat = Color(0xFFC2571A),
-    tahapSelesai = Color(0xFFD5EBB8),
-    tahapBerjalan = Color(0xFFE2D6F8),
-    tahapAkanDatang = Color(0xFFCBE3FA),
-    kuliah = WarnaKategori(Color(0xFF2457D6), Color(0xFFE3EBFC)),
-    organisasi = WarnaKategori(Color(0xFFC2571A), Color(0xFFFBE9DC)),
-    kerja = WarnaKategori(Color(0xFF0F766E), Color(0xFFDDF1EE)),
-    pribadi = WarnaKategori(Color(0xFF2D7D4F), Color(0xFFE0F1E7)),
-    tugas = WarnaKategori(Color(0xFF8A4FC4), Color(0xFFF0E7FA)),
-    bukitJauh = Color(0xFFB4CBF6),
-    bukitDekat = Color(0xFF93B3F0),
-    tanah = Color(0xFF1F3263),
-    onTanah = Color(0xFFE6EDFD),
-    tepiRingan = Color(0xFF5B8DF5),
-    tepiPadat = Color(0xFFF2B33D),
-    tepiPenuh = Color(0xFFE5533D),
-    teman = Color(0xFF7683A3),
-    kosongBersama = Color(0xFFBFE5C9),
-    onKosongBersama = Color(0xFF124D31),
+    lewat = Color(0xFFC25A00),
+    tahapSelesai = Color(0xFFE3ECBD),
+    tahapBerjalan = Color(0xFFFCE3C2),
+    tahapAkanDatang = Color(0xFFEDE5DA),
+    kuliah = WarnaKategori(Color(0xFF8A4B1F), Color(0xFFF6E3D0)),
+    organisasi = WarnaKategori(Color(0xFF8A3F86), Color(0xFFF5E1F3)),
+    kerja = WarnaKategori(Color(0xFF155E8C), Color(0xFFD9F0FF)),
+    pribadi = WarnaKategori(Color(0xFF587516), Color(0xFFEBF2D3)),
+    tugas = WarnaKategori(Color(0xFFB93636), Color(0xFFF9E4E4)),
+    tanah = Color(0xFF8A5427),
+    onTanah = Color(0xFFFFF3E2),
+    jeruk = Color(0xFFF5931E),
+    onJeruk = Color(0xFF33231A),
+    tepiRingan = Color(0xFF71951E),
+    tepiPadat = Color(0xFFF5B02E),
+    tepiPenuh = Color(0xFFE00000),
+    teman = Color(0xFFBBA999),
+    kosongBersama = Color(0xFFD7E6A8),
+    onKosongBersama = Color(0xFF364709),
     catatanTempel = listOf(
-        Color(0xFFFDE3DF) to Color(0xFFF3B9A8),
-        Color(0xFFDFF0C6) to Color(0xFFB3D68A),
-        Color(0xFFECE2FB) to Color(0xFFC3AEEA),
-        Color(0xFFDCEBFB) to Color(0xFF9FC3EC),
+        Color(0xFFFFEFB8) to Color(0xFFF5C842),
+        Color(0xFFF9DCDC) to Color(0xFFE29A9A),
+        Color(0xFFE3ECBD) to Color(0xFFBDD07F),
+        Color(0xFFEEE5FB) to Color(0xFFCDB9EF),
+    ),
+    catatanTinggi = WarnaCatatan(
+        Color(0xFFFFF0BD), Color(0xFFE7C87A), Color(0xFFBC0202), Color(0xFFD1994F), Color(0xFFFFFFFF),
+    ),
+    catatanSedang = WarnaCatatan(
+        Color(0xFF97D7FF), Color(0xFF6DBDEE), Color(0xFF0E3C62), Color(0xFF4C9FD6), Color(0xFFFFFFFF),
+    ),
+    catatanRendah = WarnaCatatan(
+        Color(0xFFE3ECBD), Color(0xFFBDD07F), Color(0xFF44590F), Color(0xFF71951E), Color(0xFFFFFFFF),
     ),
 )
 
 val PaletGelap = Palet(
-    primary = Color(0xFF8FB0FF),
-    onPrimary = Color(0xFF0B1B3F),
-    primaryContainer = Color(0xFF2A4278),
-    onPrimaryContainer = Color(0xFFDCE6FF),
-    jadwal = Color(0xFF1E2F5C),
-    onJadwal = Color(0xFFEDF1F9),
-    onJadwalMuted = Color(0xFFBCC9E6),
-    ink = Color(0xFFEDF1F9),
-    onInk = Color(0xFF131A2B),
-    biru = Color(0xFF2B4A86),
-    onBiruMuted = Color(0xFFC8D5F2),
-    biruMuda = Color(0xFF22345A),
+    primary = Color(0xFFF0B47A),
+    onPrimary = Color(0xFF3A1F0A),
+    primaryContainer = Color(0xFF5C3A20),
+    onPrimaryContainer = Color(0xFFFFE3C7),
+    jadwal = Color(0xFF6B4122),
+    onJadwal = Color(0xFFF8F1E7),
+    onJadwalMuted = Color(0xFFEED8C0),
+    ink = Color(0xFFF8F1E7),
+    onInk = Color(0xFF241A13),
+    langit = Color(0xFF3B2A1E),
+    onLangitMuted = Color(0xFFE8D5C2),
+    langitMuda = Color(0xFF33241A),
     ai = Color(0xFFBBA4FF),
     onAi = Color(0xFF22104D),
     aiContainer = Color(0xFF2E2653),
     onAiContainer = Color(0xFFDDD2FF),
-    background = Color(0xFF0F1726),
-    surface = Color(0xFF1A2539),
-    surfaceAlt = Color(0xFF25324B),
-    onSurface = Color(0xFFEDF1F9),
-    onSurfaceMuted = Color(0xFFB2BDD2),
-    outline = Color(0xFF303D57),
-    outlineStrong = Color(0xFF8491AB),
-    safe = Color(0xFF7BD3A3),
-    safeContainer = Color(0xFF173B2B),
-    onSafeContainer = Color(0xFFBDEBD1),
+    background = Color(0xFF1B1410),
+    surface = Color(0xFF281E17),
+    surfaceAlt = Color(0xFF3A2C21),
+    onSurface = Color(0xFFF8F1E7),
+    onSurfaceMuted = Color(0xFFCFBEAF),
+    outline = Color(0xFF4A392C),
+    outlineStrong = Color(0xFFA08C7C),
+    safe = Color(0xFFA9C95C),
+    safeContainer = Color(0xFF2B3710),
+    onSafeContainer = Color(0xFFDAEAA8),
     caution = Color(0xFFF2BE5C),
-    cautionContainer = Color(0xFF42310F),
+    cautionContainer = Color(0xFF45330F),
     onCautionContainer = Color(0xFFFBE0AA),
-    alert = Color(0xFFFF9C92),
-    alertContainer = Color(0xFF4F201D),
-    onAlertContainer = Color(0xFFFFD5D0),
-    nowLine = Color(0xFFF0935A),
+    alert = Color(0xFFFF9191),
+    alertContainer = Color(0xFF541414),
+    onAlertContainer = Color(0xFFFFD6D6),
+    nowLine = Color(0xFFF7A15C),
     onNowLine = Color(0xFF2B1204),
-    lewat = Color(0xFFF0935A),
-    tahapSelesai = Color(0xFF2F4A2C),
-    tahapBerjalan = Color(0xFF40355E),
-    tahapAkanDatang = Color(0xFF1D4656),
-    kuliah = WarnaKategori(Color(0xFF8FB0FF), Color(0xFF2B427A)),
-    organisasi = WarnaKategori(Color(0xFFF0935A), Color(0xFF4A2A18)),
-    kerja = WarnaKategori(Color(0xFF5CC9BE), Color(0xFF143E3B)),
-    pribadi = WarnaKategori(Color(0xFF7FCB9D), Color(0xFF1A3D2A)),
-    tugas = WarnaKategori(Color(0xFFC79BF0), Color(0xFF38274F)),
-    bukitJauh = Color(0xFF3B5C9E),
-    bukitDekat = Color(0xFF24407A),
-    tanah = Color(0xFF14203A),
-    onTanah = Color(0xFFDCE5FA),
-    tepiRingan = Color(0xFF8FB0FF),
+    lewat = Color(0xFFF7A15C),
+    tahapSelesai = Color(0xFF35431A),
+    tahapBerjalan = Color(0xFF4D3A22),
+    tahapAkanDatang = Color(0xFF3D342B),
+    kuliah = WarnaKategori(Color(0xFFF0B47A), Color(0xFF5C3A20)),
+    organisasi = WarnaKategori(Color(0xFFE59BE0), Color(0xFF49273F)),
+    kerja = WarnaKategori(Color(0xFF97D7FF), Color(0xFF133B57)),
+    pribadi = WarnaKategori(Color(0xFFA9C95C), Color(0xFF2B3710)),
+    tugas = WarnaKategori(Color(0xFFF29C9C), Color(0xFF4A1B1B)),
+    tanah = Color(0xFF4A2E1C),
+    onTanah = Color(0xFFF6E6D2),
+    jeruk = Color(0xFFF5931E),
+    onJeruk = Color(0xFF33231A),
+    tepiRingan = Color(0xFF8CB030),
     tepiPadat = Color(0xFFF2BE5C),
-    tepiPenuh = Color(0xFFFF8A7A),
-    teman = Color(0xFF5D6C90),
-    kosongBersama = Color(0xFF2C6146),
-    onKosongBersama = Color(0xFFD2F3DF),
+    tepiPenuh = Color(0xFFE00000),
+    teman = Color(0xFF7D6B5D),
+    kosongBersama = Color(0xFF47590F),
+    onKosongBersama = Color(0xFFE4F0BA),
     catatanTempel = listOf(
-        Color(0xFF4C2F33) to Color(0xFF7E5052),
-        Color(0xFF33462D) to Color(0xFF5A7A43),
-        Color(0xFF3D3459) to Color(0xFF6A5596),
-        Color(0xFF26405B) to Color(0xFF416C96),
+        Color(0xFF4A3E1E) to Color(0xFF7A6530),
+        Color(0xFF4A2424) to Color(0xFF864040),
+        Color(0xFF35421A) to Color(0xFF5C7322),
+        Color(0xFF3B3056) to Color(0xFF65548F),
+    ),
+    catatanTinggi = WarnaCatatan(
+        Color(0xFF4A3E1E), Color(0xFF6E5A28), Color(0xFFFFA8A0), Color(0xFF8F7636), Color(0xFF3D0808),
+    ),
+    catatanSedang = WarnaCatatan(
+        Color(0xFF1C4565), Color(0xFF2B5D85), Color(0xFF97D7FF), Color(0xFF4C8FBE), Color(0xFF0A2338),
+    ),
+    catatanRendah = WarnaCatatan(
+        Color(0xFF35421A), Color(0xFF4B5D22), Color(0xFFCEE49C), Color(0xFF71951E), Color(0xFF1C2606),
     ),
 )
 
@@ -222,8 +251,13 @@ val Warna: Palet
     @ReadOnlyComposable
     get() = LocalPalet.current
 
+/** The top edge of the pemandangan_* pictures: morning and evening, midday, night. */
+internal val LangitHangat = Color(0xFFDBB48D)
+internal val LangitSiang = Color(0xFF89DCE9)
+internal val LangitMalam = Color(0xFF16265C)
+
 /** Dims the page behind the open add menu, and the labels written on it; the same in both themes. */
-val WarnaTirai = Color(0xB80D1526)
+val WarnaTirai = Color(0xB81F130B)
 val WarnaDiAtasTirai = Color.White
 
 @Composable
@@ -249,6 +283,12 @@ fun Palet.tepi(kategori: KategoriBeban): Color = when (kategori) {
     KategoriBeban.RINGAN -> tepiRingan
     KategoriBeban.PADAT -> tepiPadat
     KategoriBeban.OVERLOAD -> tepiPenuh
+}
+
+fun Palet.catatan(prioritas: Prioritas): WarnaCatatan = when (prioritas) {
+    Prioritas.TINGGI -> catatanTinggi
+    Prioritas.SEDANG -> catatanSedang
+    Prioritas.RENDAH -> catatanRendah
 }
 
 fun Palet.kategori(kategori: KategoriAcara): WarnaKategori = when (kategori) {

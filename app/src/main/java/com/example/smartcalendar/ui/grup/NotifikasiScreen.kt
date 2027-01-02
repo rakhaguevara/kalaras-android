@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.engine.SuasanaPet
+import com.example.smartcalendar.R
 import com.example.smartcalendar.mvvm.KumpulkanEfek
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Ikon
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.PanggungLaras
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,7 +62,8 @@ internal fun NotifikasiScreen(ui: GrupUiState, onEvent: (GrupEvent) -> Unit, onK
                 .padding(bottom = 24.dp),
         ) {
             if (ui.notifikasi.isEmpty()) {
-                PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(180.dp).clip(Bentuk.lg), 110.dp)
+                val panggung = Modifier.fillMaxWidth().height(200.dp).clip(Bentuk.lg)
+                PanggungLaras(R.drawable.laras_kosong, panggung, 150.dp)
                 Text(
                     "Belum ada ajakan.",
                     style = MaterialTheme.typography.titleMedium,

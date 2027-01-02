@@ -1,36 +1,46 @@
 package com.example.smartcalendar.ui.komponen
 
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,7 +51,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -50,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,13 +74,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.KategoriBeban
 import com.example.smartcalendar.engine.Keputusan
 import com.example.smartcalendar.engine.TingkatCheckin
@@ -86,16 +99,50 @@ import com.example.smartcalendar.ui.theme.warna
 
 // Buttons
 
+private val RADIUS_TOMBOL = 16.dp
+private val TEBAL_TOMBOL = 4.dp
+
+/** A chunky button: it stands on a darker edge and sinks onto it while pressed. */
 @Composable
-fun TombolUtama(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, aktif: Boolean = true) {
+private fun TombolTebal(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    aktif: Boolean,
+    isi: Color,
+    warnaTeks: Color,
+    tepi: Color = isi.sisiGelap(),
+    garis: BorderStroke? = null,
+    konten: @Composable RowScope.() -> Unit,
+) {
+    val sentuhan = remember { MutableInteractionSource() }
+    val ditekan by sentuhan.collectIsPressedAsState()
+    val turun by animateDpAsState(if (ditekan) TEBAL_TOMBOL else 0.dp, tween(70), label = "tombol")
     Button(
         onClick = onClick,
         enabled = aktif,
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = Bentuk.md,
-        colors = ButtonDefaults.buttonColors(containerColor = Warna.primary, contentColor = Warna.onPrimary),
+        modifier = modifier
+            .padding(bottom = TEBAL_TOMBOL)
+            .offset { IntOffset(0, turun.roundToPx()) }
+            .drawBehind {
+                if (!aktif) return@drawBehind
+                val letak = Offset(0f, (TEBAL_TOMBOL - turun).toPx())
+                drawRoundRect(tepi, letak, size, CornerRadius(RADIUS_TOMBOL.toPx()))
+            }
+            .heightIn(min = 48.dp),
+        shape = RoundedCornerShape(RADIUS_TOMBOL),
+        border = garis,
+        colors = ButtonDefaults.buttonColors(containerColor = isi, contentColor = warnaTeks),
         contentPadding = PaddingValues(horizontal = 20.dp),
-    ) { Text(teks, style = MaterialTheme.typography.labelLarge) }
+        interactionSource = sentuhan,
+        content = konten,
+    )
+}
+
+@Composable
+fun TombolUtama(teks: String, onClick: () -> Unit, modifier: Modifier = Modifier, aktif: Boolean = true) {
+    TombolTebal(onClick, modifier, aktif, Warna.primary, Warna.onPrimary) {
+        Text(teks, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 enum class NadaLembut { KUNING, LEMBUT }
@@ -110,16 +157,11 @@ fun TombolLembut(
 ) {
     val isi = when (nada) {
         NadaLembut.KUNING -> Warna.primaryContainer
-        NadaLembut.LEMBUT -> Warna.biruMuda
+        NadaLembut.LEMBUT -> Warna.langitMuda
     }
-    Button(
-        onClick = onClick,
-        enabled = aktif,
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = Bentuk.md,
-        colors = ButtonDefaults.buttonColors(containerColor = isi, contentColor = Warna.ink),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-    ) { Text(teks, style = MaterialTheme.typography.labelLarge) }
+    TombolTebal(onClick, modifier, aktif, isi, Warna.ink, tepi = Warna.outline) {
+        Text(teks, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Composable
@@ -130,15 +172,8 @@ fun TombolSekunder(
     ikon: ImageVector? = null,
     aktif: Boolean = true,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = aktif,
-        modifier = modifier.heightIn(min = 44.dp),
-        shape = Bentuk.md,
-        border = BorderStroke(1.dp, if (aktif) Warna.outlineStrong else Warna.outline),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Warna.surface, contentColor = Warna.onSurface),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    ) {
+    val garis = BorderStroke(2.dp, Warna.outline)
+    TombolTebal(onClick, modifier, aktif, Warna.surface, Warna.onSurface, tepi = Warna.outline, garis = garis) {
         if (ikon != null) {
             Icon(ikon, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
@@ -165,15 +200,16 @@ fun KartuPermukaan(
 ) {
     Box(
         modifier
+            .alas(Warna.outline, 20.dp, 3.dp)
             .clip(Bentuk.lg)
             .background(Warna.surface)
-            .border(1.dp, Warna.outline, Bentuk.lg)
+            .border(2.dp, Warna.outline, Bentuk.lg)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(padding),
     ) { isi() }
 }
 
-/** Dark blue surface for the schedule; text and icons inside default to [Palet.onJadwal]. */
+/** Brown surface for the schedule; text and icons inside default to [Palet.onJadwal]. */
 @Composable
 fun KartuJadwal(
     modifier: Modifier = Modifier,
@@ -183,7 +219,7 @@ fun KartuJadwal(
 ) {
     Box(
         modifier
-            .timbulBulat(Warna.jadwal, 12.dp)
+            .timbulBulat(Warna.jadwal, 20.dp)
             .clip(Bentuk.lg)
             .background(Warna.jadwal)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
@@ -214,12 +250,12 @@ private val TEBAL_MAP = 6.dp
 fun KartuMap(
     judul: String,
     modifier: Modifier = Modifier,
-    warna: Color = Warna.biru,
+    warna: Color = Warna.langit,
     sudut: @Composable () -> Unit,
     isi: @Composable ColumnScope.() -> Unit,
 ) {
     val belakang = lerp(warna, Color.Black, 0.14f)
-    val sisi = lerp(warna, Color.Black, 0.3f)
+    val sisi = warna.sisiGelap()
     val kertas = Warna.surface
     Column(modifier.padding(bottom = TEBAL_MAP)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -232,13 +268,13 @@ fun KartuMap(
                     .background(belakang)
                     .padding(start = 14.dp, end = 14.dp + LERENG, top = 7.dp, bottom = 7.dp),
             )
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { sudut() }
+            Box(Modifier.weight(1f).padding(bottom = 10.dp), contentAlignment = Alignment.CenterEnd) { sudut() }
         }
         Column(
             Modifier
                 .fillMaxWidth()
                 .drawBehind {
-                    val lengkung = CornerRadius(12.dp.toPx())
+                    val lengkung = CornerRadius(20.dp.toPx())
                     val bibir = 12.dp.toPx()
                     // Back, paper, then the front flap lifted off its own thickness.
                     drawRoundRect(belakang, size = Size(size.width, bibir * 3), cornerRadius = lengkung)
@@ -259,7 +295,7 @@ fun KartuMap(
     }
 }
 
-/** Week score with its band, one line of context, and the capybara; goes inside [KartuMap]. */
+/** Week score with its band, one line of context, and Laras; goes inside [KartuMap]. */
 @Composable
 fun RingkasanSkor(skor: Int, keterangan: String) {
     val kategori = kategori(skor)
@@ -267,23 +303,37 @@ fun RingkasanSkor(skor: Int, keterangan: String) {
         Text("$skor", style = MaterialTheme.typography.displayMedium, color = Warna.ink)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ChipBeban(skor, kategori, tampilkanSkor = false)
-            Text(keterangan, style = MaterialTheme.typography.bodyMedium, color = Warna.onBiruMuted)
+            Text(keterangan, style = MaterialTheme.typography.bodyMedium, color = Warna.onLangitMuted)
         }
-        Kapibara(kategori.suasana(), Modifier.size(UKURAN_KAPIBARA * 1.4f))
+        Laras(kategori.gambar(), Modifier.size(96.dp))
     }
 }
 
-/** Initials of a person; the user is [aku]. Decorative: the name is always written next to it. */
+// shortcut: avatars of the demo friends by initials, until members pick and save their own.
+private val AVATAR = mapOf(
+    "DN" to R.drawable.avatar_hijab,
+    "AL" to R.drawable.avatar_kacamata,
+    "SR" to R.drawable.avatar_ekor_kuda,
+    "BM" to R.drawable.avatar_hoodie,
+    "ND" to R.drawable.avatar_bob,
+)
+
+/** A person's picture, or their initials; the user is [aku]. Decorative: the name is always next to it. */
 @Composable
 fun LingkaranOrang(inisial: String, modifier: Modifier = Modifier, aku: Boolean = false) {
     Box(
         modifier
-            .size(36.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .background(if (aku) Warna.primary else Warna.primaryContainer)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
+        val avatar = AVATAR[inisial].takeUnless { aku }
+        if (avatar != null) {
+            Image(painterResource(avatar), contentDescription = null, Modifier.fillMaxSize().padding(top = 3.dp))
+            return@Box
+        }
         Text(
             inisial,
             style = MaterialTheme.typography.labelMedium,
@@ -319,7 +369,7 @@ fun Keputusan.ikon(): ImageVector = when (this) {
 fun ChipBeban(skor: Int, kategori: KategoriBeban, modifier: Modifier = Modifier, tampilkanSkor: Boolean = true) {
     val warna = kategori.warna()
     Row(
-        modifier.clip(Bentuk.sm).background(warna.wadah).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier.clip(Bentuk.xs).background(warna.wadah).padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(kategori.ikon(), contentDescription = null, tint = warna.aksen, modifier = Modifier.size(14.dp))
@@ -365,7 +415,7 @@ fun KakiStatus(
 @Composable
 fun LencanaAi(teks: String = "AI", modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(Bentuk.sm).background(Warna.ai).padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier.clip(Bentuk.xs).background(Warna.ai).padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Ikon.Kilau, contentDescription = null, tint = Warna.onAi, modifier = Modifier.size(12.dp))
@@ -402,15 +452,16 @@ fun Memuat(teks: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** "AI sedang menyusun" skeleton, instead of a bare spinner. */
+/** "AI sedang menyusun" skeleton with Laras at work, instead of a bare spinner. */
 @Composable
-fun KerangkaAi(teks: String = "AI sedang menyusun…", baris: Int = 3) {
+fun KerangkaAi(teks: String = "AI sedang menyusun…", baris: Int = 3, gerak: GerakLaras = GerakLaras.MIKIR) {
     val denyut by rememberInfiniteTransition(label = "kerangka").animateFloat(
         initialValue = 0.35f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
         label = "denyut",
     )
+    LarasBergerak(gerak, Modifier.fillMaxWidth().height(170.dp).wrapContentWidth().aspectRatio(1f))
     BlokAi(teks) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LinearProgressIndicator(Modifier.fillMaxWidth(), color = Warna.ai)
@@ -460,7 +511,7 @@ fun <T> KontrolSegmen(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.clip(Bentuk.md).background(Warna.surface).border(1.dp, Warna.outline, Bentuk.md).padding(4.dp),
+        modifier.clip(Bentuk.md).background(Warna.surface).border(2.dp, Warna.outline, Bentuk.md).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         pilihan.forEach { (nilai, teks) ->
@@ -469,7 +520,7 @@ fun <T> KontrolSegmen(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .clip(Bentuk.sm)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(if (aktif) Warna.primary else Color.Transparent)
                     .clickable(role = Role.Tab) { onPilih(nilai) },
                 contentAlignment = Alignment.Center,
@@ -517,7 +568,7 @@ fun <T> TabTeks(pilihan: List<Pair<T, String>>, terpilih: T, onPilih: (T) -> Uni
                 Text(
                     teks,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (aktif) Warna.ink else Warna.onBiruMuted,
+                    color = if (aktif) Warna.ink else Warna.onLangitMuted,
                 )
             }
         }
@@ -538,7 +589,7 @@ fun ChipPilih(
             .heightIn(min = 40.dp)
             .clip(Bentuk.md)
             .background(if (terpilih) Warna.primaryContainer else Warna.surface)
-            .border(1.dp, if (terpilih) Warna.primary else Warna.outline, Bentuk.md)
+            .border(2.dp, if (terpilih) Warna.primary else Warna.outline, Bentuk.md)
             .clickable(role = Role.Checkbox, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -600,7 +651,7 @@ fun Pengatur(judul: String, nilai: String, keterangan: String?, onKurang: () -> 
             nilai,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 68.dp).padding(horizontal = 4.dp),
+            modifier = Modifier.widthIn(min = 80.dp).padding(horizontal = 8.dp),
         )
         TombolPengatur(Ikon.Tambah, "Tambah $judul", onTambah)
     }

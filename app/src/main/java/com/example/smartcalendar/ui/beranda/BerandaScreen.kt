@@ -33,7 +33,8 @@ import com.example.smartcalendar.ui.RuangBilah
 import com.example.smartcalendar.ui.TampilkanPesan
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.LingkaranOrang
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.PanggungLaras
+import com.example.smartcalendar.ui.komponen.gambar
 import com.example.smartcalendar.ui.komponen.Pegangan
 import com.example.smartcalendar.ui.komponen.PilihanCheckin
 import com.example.smartcalendar.ui.komponen.TombolTeks
@@ -78,7 +79,7 @@ internal fun BerandaScreen(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit, 
             JadwalHari(ui, arah)
             if (ui.catatan.isNotEmpty()) {
                 JudulBagian("Tugas terdekat", "Semua tugas") { arah.tugas(null) }
-                CatatanTempel(ui.catatan, ui.zona, ui.sekarang, onBuka = { arah.tugas(it) })
+                CatatanTempel(ui.catatan, ui.zona, ui.sekarang, ui.petTampil, onBuka = { arah.tugas(it) })
             }
             if (ui.undangan.isNotEmpty()) {
                 JudulBagian("Menunggu jawabanmu")
@@ -152,7 +153,7 @@ private fun CheckinHarian(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit) {
             .fillMaxWidth()
             .padding(top = 12.dp)
             .clip(Bentuk.lg)
-            .background(Warna.biru)
+            .background(Warna.langit)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -161,7 +162,7 @@ private fun CheckinHarian(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit) {
             Text(
                 "Tiga hari ini terasa berat. Kurangi satu hal kalau bisa, dan cerita ke orang terdekatmu.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Warna.onBiruMuted,
+                color = Warna.onLangitMuted,
             )
         }
         if (balasan.saran != null && !ui.saranDilewati) {
@@ -187,8 +188,8 @@ private fun PanelPet(ui: BerandaUiState, onTutup: () -> Unit, onBeban: () -> Uni
             Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            PanggungKapibara(ui.pet.suasana, Modifier.fillMaxWidth().height(190.dp).clip(Bentuk.lg))
-            Text("Kapibara ${ui.pet.suasana.label}", style = MaterialTheme.typography.headlineMedium)
+            PanggungLaras(ui.pet.suasana.gambar(), Modifier.fillMaxWidth().height(210.dp).clip(Bentuk.lg))
+            Text("Laras ${ui.pet.suasana.label}", style = MaterialTheme.typography.headlineMedium)
             Text(ui.alasanPet(), style = MaterialTheme.typography.bodyLarge)
             TombolUtama(
                 "Lihat di Beban",

@@ -38,6 +38,7 @@ import com.example.smartcalendar.ui.komponen.BatasLanskap
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
 import com.example.smartcalendar.ui.komponen.LatarLanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
 import com.example.smartcalendar.ui.komponen.TombolNotifikasi
 import com.example.smartcalendar.ui.komponen.bulan
@@ -56,7 +57,7 @@ private const val JAM_PENUH = 10.0
 @Composable
 internal fun KepalaBeranda(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit) {
     if (ui.bulanTerbuka) {
-        LatarLanskap(Modifier.fillMaxWidth()) {
+        LatarLanskap(Pemandangan.JAWA, Modifier.fillMaxWidth()) {
             Column {
                 KalimatHari(ui) { onEvent(BerandaEvent.GantiTampilan) }
                 KisiBulan(ui) { onEvent(BerandaEvent.PilihHari(it)) }
@@ -65,6 +66,7 @@ internal fun KepalaBeranda(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit) 
         return
     }
     Lanskap(
+        Pemandangan.JAWA,
         teras = ui.petak.map { petak ->
             terasHari(
                 petak.tanggal,
@@ -78,7 +80,7 @@ internal fun KepalaBeranda(ui: BerandaUiState, onEvent: (BerandaEvent) -> Unit) 
         maksimum = maxOf(JAM_PENUH, ui.kapasitasJam + 1, ui.petak.maxOf { it.jam }),
         tinggi = 190.dp,
         penghuni = if (ui.petTampil) {
-            PenghuniLanskap(ui.pet.suasana, "Kapibara ${ui.pet.suasana.label}. ${ui.alasanPet()}") {
+            PenghuniLanskap(ui.pet.suasana, "Laras ${ui.pet.suasana.label}. ${ui.alasanPet()}") {
                 onEvent(BerandaEvent.BukaAlasanPet)
             }
         } else {

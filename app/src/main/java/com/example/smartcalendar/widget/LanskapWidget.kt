@@ -30,8 +30,10 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.unit.ColorProvider
 import com.example.smartcalendar.R
+import com.example.smartcalendar.data.Tema
 import com.example.smartcalendar.engine.RincianSkor
 import com.example.smartcalendar.engine.SuasanaPet
+import com.example.smartcalendar.ui.komponen.gambar
 import com.example.smartcalendar.ui.theme.Palet
 import com.example.smartcalendar.ui.theme.tepi
 import java.time.LocalDate
@@ -41,7 +43,7 @@ import kotlin.math.ceil
  * The landscape of the app in the parts Glance can draw: boxes, tinted images, and text as an image.
  */
 
-/** Off when the user hides the capybara in Profil. */
+/** Off when the user hides Laras in Profil. */
 internal val LocalPetTampil = staticCompositionLocalOf { true }
 
 private const val SKOR_PENUH = 100f
@@ -49,8 +51,7 @@ private val TEPI = 5.dp
 
 /** Ground left under a day without load. */
 private val DASAR = 8.dp
-private val LEBAR_KAPIBARA = 46.dp
-private val TINGGI_KAPIBARA = 37.dp
+private val UKURAN_LARAS = 52.dp
 
 /** A heading in the app's own display font, which a launcher cannot load, so it is sent as a tinted image. */
 @Composable
@@ -59,7 +60,7 @@ internal fun Judul(teks: String, ukuran: Int, warna: ColorProvider = warna { ink
     val metrik = context.resources.displayMetrics
     val cat = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = WarnaAndroid.WHITE
-        typeface = ResourcesCompat.getFont(context, R.font.sofia_sans_extra_condensed)
+        typeface = ResourcesCompat.getFont(context, R.font.nunito)
         fontVariationSettings = "'wght' 800"
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, ukuran.toFloat(), metrik)
     }
@@ -75,37 +76,26 @@ internal fun Judul(teks: String, ukuran: Int, warna: ColorProvider = warna { ink
     )
 }
 
-/** Sky and hills behind [isi]. */
+/** The landscape of Beranda behind [isi]; day or night follows the theme. */
 @Composable
-internal fun Langit(modifier: GlanceModifier = kartu { biru }, isi: @Composable () -> Unit) {
-    Box(modifier) {
-        Bukit(R.drawable.bukit_jauh) { bukitJauh }
-        Bukit(R.drawable.bukit_dekat) { bukitDekat }
+internal fun Langit(isi: @Composable () -> Unit) {
+    val gambar = when (LocalTema.current) {
+        Tema.PERANGKAT -> R.drawable.pemandangan_widget
+        Tema.TERANG -> R.drawable.pemandangan_jawa_siang
+        Tema.GELAP -> R.drawable.pemandangan_jawa_malam
+    }
+    Box(kartu { langit }) {
+        Image(ImageProvider(gambar), contentDescription = null, GlanceModifier.fillMaxSize(), ContentScale.Crop)
         isi()
     }
 }
 
+/** Draws nothing when the user hid her in Profil. */
 @Composable
-private fun Bukit(gambar: Int, pilih: Palet.() -> Color) {
-    Image(
-        ImageProvider(gambar),
-        contentDescription = null,
-        modifier = GlanceModifier.fillMaxSize(),
-        contentScale = ContentScale.FillBounds,
-        colorFilter = ColorFilter.tint(warna(pilih)),
-    )
-}
-
-/** Draws nothing when the user hid it in Profil. */
-@Composable
-internal fun KapibaraWidget(suasana: SuasanaPet) {
+internal fun LarasWidget(suasana: SuasanaPet) {
     if (!LocalPetTampil.current) return
-    val gambar = when (suasana) {
-        SuasanaPet.SEGAR -> R.drawable.kapibara_segar
-        SuasanaPet.BIASA -> R.drawable.kapibara_biasa
-        SuasanaPet.MENGANTUK -> R.drawable.kapibara_mengantuk
-    }
-    Image(ImageProvider(gambar), contentDescription = null, GlanceModifier.size(LEBAR_KAPIBARA, TINGGI_KAPIBARA))
+    val gambar = ImageProvider(suasana.gambar())
+    Image(gambar, contentDescription = null, GlanceModifier.size(UKURAN_LARAS))
 }
 
 /** A terrace edge with [tinggi] of ground below it. */
@@ -126,26 +116,27 @@ internal fun Tanah(
     }
 }
 
-/** The week as terraces in the lower [ruang] of the widget, with the capybara on [hariIni] when it fits. */
+/** The week as terraces in the lower [ruang] of the widget, with Laras on [hariIni] when she fits. */
 @Composable
 internal fun TerasPekan(harian: List<RincianSkor>, hariIni: LocalDate, suasana: SuasanaPet, ruang: Dp) {
-    val puncak = (ruang - TINGGI_KAPIBARA - TEPI - DASAR).coerceAtLeast(DASAR)
+    val puncak = (ruang - UKURAN_LARAS - TEPI - DASAR).coerceAtLeast(DASAR)
     fun tinggiTanah(hari: RincianSkor): Dp = DASAR + puncak * (hari.skor / SKOR_PENUH)
 
     Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             harian.forEach { hari ->
-                Tanah(tinggiTanah(hari), GlanceModifier.defaultWeight(), { tepi(hari.kategori) })
+                val kolom = GlanceModifier.defaultWeight().padding(horizontal = 3.dp)
+                Tanah(tinggiTanah(hari), kolom, { tepi(hari.kategori) })
             }
         }
         val urutan = harian.indexOfFirst { it.tanggal == hariIni }
         if (urutan < 0) return@Box
         val pijakan = tinggiTanah(harian[urutan]) + TEPI
-        if (pijakan + TINGGI_KAPIBARA <= ruang) {
+        if (pijakan + UKURAN_LARAS <= ruang) {
             val lebar = LocalSize.current.width
-            val kiri = (lebar / harian.size * (urutan + 0.5f) - LEBAR_KAPIBARA / 2)
-                .coerceIn(0.dp, (lebar - LEBAR_KAPIBARA).coerceAtLeast(0.dp))
-            Box(GlanceModifier.padding(start = kiri, bottom = pijakan)) { KapibaraWidget(suasana) }
+            val kiri = (lebar / harian.size * (urutan + 0.5f) - UKURAN_LARAS / 2)
+                .coerceIn(0.dp, (lebar - UKURAN_LARAS).coerceAtLeast(0.dp))
+            Box(GlanceModifier.padding(start = kiri, bottom = pijakan)) { LarasWidget(suasana) }
         }
     }
 }

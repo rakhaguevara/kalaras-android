@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -46,8 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -61,35 +62,40 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.ui.komponen.Ikon
+import com.example.smartcalendar.ui.komponen.alas
+import com.example.smartcalendar.ui.komponen.timbulBulat
 import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.WarnaDiAtasTirai
 import com.example.smartcalendar.ui.theme.WarnaTirai
 import kotlinx.coroutines.delay
 
-/** Below this width the unselected tabs give up 4 dp each, so the label of the selected one still fits. */
-private const val LAYAR_SEMPIT = 400
+/** Height of the capsule and of the two circles beside it. */
+private val TINGGI_BILAH = 60.dp
 
-@Composable
-private fun layarSempit(): Boolean = LocalConfiguration.current.screenWidthDp < LAYAR_SEMPIT
+/** Wider than this the tabs only drift apart. */
+private val LEBAR_KAPSUL_MAKS = 360.dp
 
-/** Everything but the label takes 318 dp (338 dp with full-width tabs); the label needs 62 dp at normal text size. */
+/** Besides the label the bar takes 352 dp, with 46 dp for each unselected tab; the label needs 58 dp. */
 @Composable
-private fun labelMuat(): Boolean {
-    val bilah = if (layarSempit()) 318 else 338
-    return LocalConfiguration.current.screenWidthDp >= bilah + 62 * LocalDensity.current.fontScale
-}
+private fun labelMuat(): Boolean =
+    LocalConfiguration.current.screenWidthDp >= 352 + 58 * LocalDensity.current.fontScale
 
 /** One button that blooms out of the plus. */
 internal data class AksiTambah(val label: String, val ikon: ImageVector, val onClick: () -> Unit)
 
-/** Where each action lands, seen from the plus button: two by two, so four labels never touch. */
+/** Where each action lands, seen from the plus button: a quarter circle of 190 dp, from its left to straight up. */
 private val LETAK_AKSI = listOf(
-    DpOffset((-104).dp, (-88).dp),
-    DpOffset(0.dp, (-88).dp),
-    DpOffset((-104).dp, (-180).dp),
-    DpOffset(0.dp, (-180).dp),
+    DpOffset((-190).dp, 0.dp),
+    DpOffset((-164.5).dp, (-95).dp),
+    DpOffset((-95).dp, (-164.5).dp),
+    DpOffset(0.dp, (-190).dp),
 )
+/** One duration for the width, the label, and the pill of a tab, so the label always has its room. */
+private const val GESER_TAB_MS = 250
+
+/** Share of the capsule a tab with its label takes, against 1 for each of the others. */
+private const val BOBOT_BERLABEL = 2.25f
 private const val JEDA_AKSI_MS = 45L
 private const val TUTUP_MS = 240
 
@@ -98,9 +104,12 @@ private val PEGAS = spring<Float>(dampingRatio = 0.65f, stiffness = 158f)
 
 /** Room every tab leaves at its end, so the last item can scroll clear of the floating bar. */
 @Composable
-fun RuangBilah() = Spacer(Modifier.navigationBarsPadding().height(108.dp))
+fun RuangBilah() = Spacer(Modifier.navigationBarsPadding().height(110.dp))
 
-/** Floating menu capsule and the plus button; while open, the page behind dims and back closes it. */
+/**
+ * Floating menu capsule, the last destination (Profil) in its own circle, and the plus button. While the add menu
+ * is open the page behind dims and back closes it.
+ */
 @Composable
 internal fun BoxScope.BilahNavigasi(
     tujuan: List<Tujuan>,
@@ -130,31 +139,43 @@ internal fun BoxScope.BilahNavigasi(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        fun pilih(item: Tujuan) {
+            // A tap on a hidden destination only closes the menu.
+            if (!terbuka) onPilih(item)
+            terbuka = false
+        }
+        // The low end of the quarter circle lands on the tabs, so they step out of sight while it is open.
+        val tampak by animateFloatAsState(if (terbuka) 0f else 1f, tween(TUTUP_MS), label = "bilah")
+        val sembunyi = Modifier
+            .graphicsLayer { alpha = tampak }
+            .then(if (terbuka) Modifier.clearAndSetSemantics { } else Modifier)
         Surface(
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .widthIn(max = LEBAR_KAPSUL_MAKS)
+                .then(sembunyi)
+                .alas(Warna.outline, TINGGI_BILAH / 2, 4.dp),
             shape = Bentuk.pil,
             color = Warna.surface,
-            // A shadow alone does not show over cards in the dark theme.
-            border = BorderStroke(1.dp, Warna.outline),
-            shadowElevation = 8.dp,
+            border = BorderStroke(2.dp, Warna.outline),
         ) {
-            Row(Modifier.padding(5.dp)) {
-                tujuan.forEach { item ->
-                    ItemMenu(
-                        item,
-                        dipilih = item == aktif,
-                        onClick = {
-                            terbuka = false
-                            onPilih(item)
-                        },
-                        // Five 48 dp tabs do not fit in 320 dp: without a label they share the room equally.
-                        modifier = if (labelMuat()) Modifier else Modifier.weight(1f, fill = false),
+            Row(Modifier.fillMaxWidth().padding(6.dp)) {
+                tujuan.dropLast(1).forEach { item ->
+                    val dipilih = item == aktif
+                    // Unselected tabs share the room equally, so each is as easy to hit as it can be.
+                    val bobot by animateFloatAsState(
+                        if (dipilih && labelMuat()) BOBOT_BERLABEL else 1f,
+                        tween(GESER_TAB_MS),
+                        label = "lebar tab",
                     )
+                    ItemMenu(item, dipilih, onClick = { pilih(item) }, modifier = Modifier.weight(bobot))
                 }
             }
         }
+        val samping = tujuan.last()
+        TombolSamping(samping, dipilih = samping == aktif, onClick = { pilih(samping) }, modifier = sembunyi)
         // Fixed size: the labels of the open actions must not squeeze the tabs.
-        Box(Modifier.size(58.dp)) {
+        Box(Modifier.size(TINGGI_BILAH)) {
             aksi.forEachIndexed { urutan, item ->
                 TombolAksi(item, urutan, terbuka, Modifier.align(Alignment.Center)) {
                     terbuka = false
@@ -171,20 +192,21 @@ private fun ItemMenu(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit, modi
     val sentuhan = remember { MutableInteractionSource() }
     val ditekan by sentuhan.collectIsPressedAsState()
     val skala by animateFloatAsState(if (ditekan) 0.7f else 1f, spring(dampingRatio = 0.45f), label = "ikon menu")
-    val latar by animateColorAsState(if (dipilih) Warna.primaryContainer else Color.Transparent, label = "latar menu")
+    // Fades from the same color: from Color.Transparent, which is clear black, the pill would flash grey.
+    val pil = Warna.primaryContainer
+    val tuju = if (dipilih) pil else pil.copy(alpha = 0f)
+    val latar = animateColorAsState(tuju, tween(GESER_TAB_MS), label = "latar menu")
     val warna = if (dipilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted
     Row(
         modifier
             .height(48.dp)
-            .widthIn(min = if (layarSempit() && labelMuat()) 44.dp else 48.dp)
             .clip(CircleShape)
-            .background(latar)
+            .drawBehind { drawRect(latar.value) }
             .clickable(sentuhan, indication = null, role = Role.Tab, onClick = onClick)
             .semantics {
                 selected = dipilih
                 contentDescription = tujuan.label
-            }
-            .padding(horizontal = if (dipilih && labelMuat()) 13.dp else 11.dp),
+            },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -200,30 +222,59 @@ private fun ItemMenu(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit, modi
         // On a narrow screen with large text the icon stands alone instead of a label cut to "...".
         AnimatedVisibility(
             dipilih && labelMuat(),
-            enter = expandHorizontally(tween(300)) + fadeIn(tween(300)),
-            exit = shrinkHorizontally(tween(300)) + fadeOut(tween(150)),
+            enter = expandHorizontally(tween(GESER_TAB_MS), expandFrom = Alignment.Start) + fadeIn(tween(GESER_TAB_MS)),
+            exit = shrinkHorizontally(tween(GESER_TAB_MS), shrinkTowards = Alignment.Start) +
+                fadeOut(tween(GESER_TAB_MS / 2)),
         ) {
             Text(
                 tujuan.label,
                 style = MaterialTheme.typography.labelLarge,
                 color = warna,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = 6.dp),
             )
         }
+    }
+}
+
+/** A destination on its own, round and as tall as the capsule. */
+@Composable
+private fun TombolSamping(tujuan: Tujuan, dipilih: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val latar by animateColorAsState(if (dipilih) Warna.primaryContainer else Warna.surface, label = "latar samping")
+    Box(
+        modifier
+            .size(TINGGI_BILAH)
+            .alas(Warna.outline, TINGGI_BILAH / 2, 4.dp)
+            .clip(CircleShape)
+            .background(latar)
+            .border(2.dp, Warna.outline, CircleShape)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .semantics {
+                selected = dipilih
+                contentDescription = tujuan.label
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            tujuan.ikon,
+            contentDescription = null,
+            tint = if (dipilih) Warna.onPrimaryContainer else Warna.onSurfaceMuted,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
 @Composable
 private fun TombolTambah(terbuka: Boolean, onClick: () -> Unit) {
     val putaran by animateFloatAsState(if (terbuka) 135f else 0f, PEGAS, label = "putaran tambah")
-    Surface(onClick, shape = CircleShape, color = Warna.primary, shadowElevation = 8.dp) {
-        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+    val alas = Modifier.timbulBulat(Warna.jeruk, TINGGI_BILAH / 2, 4.dp)
+    Surface(onClick, alas, shape = CircleShape, color = Warna.jeruk) {
+        Box(Modifier.size(TINGGI_BILAH), contentAlignment = Alignment.Center) {
             Icon(
                 Ikon.Tambah,
                 contentDescription = if (terbuka) "Tutup" else "Tambah",
-                tint = Warna.onPrimary,
-                modifier = Modifier.size(26.dp).rotate(putaran),
+                tint = Warna.onJeruk,
+                modifier = Modifier.size(28.dp).rotate(putaran),
             )
         }
     }
@@ -292,4 +343,4 @@ private fun Modifier.mekar(letak: DpOffset, maju: () -> Float): Modifier = graph
 }
 
 /** Lifts a message above the floating bar. */
-internal val JARAK_PESAN: Dp = 96.dp
+internal val JARAK_PESAN: Dp = 100.dp

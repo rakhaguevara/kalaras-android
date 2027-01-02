@@ -45,7 +45,7 @@ internal fun KartuRingankan(ui: BebanUiState, onTerima: () -> Unit) {
             .padding(top = 16.dp)
             .fillMaxWidth()
             .clip(Bentuk.lg)
-            .background(Warna.biru)
+            .background(Warna.langit)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

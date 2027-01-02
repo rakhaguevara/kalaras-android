@@ -47,12 +47,14 @@ private fun skema(palet: Palet, gelap: Boolean) = (if (gelap) darkColorScheme() 
     inversePrimary = (if (gelap) PaletTerang else PaletGelap).primary,
 )
 
-/** Radii: labels sm, buttons and fields md, cards lg, sheets xl. Time data stays square (no shape). */
+/** Radii, soft like the mascot: labels xs, blocks and bars sm, buttons and fields md, cards lg, sheets xl. */
 object Bentuk {
-    val sm = RoundedCornerShape(6.dp)
-    val md = RoundedCornerShape(10.dp)
-    val lg = RoundedCornerShape(12.dp)
-    val xl = RoundedCornerShape(18.dp)
+    /** Small text labels: at their height a larger radius reads as a squashed pill. */
+    val xs = RoundedCornerShape(6.dp)
+    val sm = RoundedCornerShape(8.dp)
+    val md = RoundedCornerShape(16.dp)
+    val lg = RoundedCornerShape(20.dp)
+    val xl = RoundedCornerShape(28.dp)
 
     /** Only the floating bar and its buttons. */
     val pil = RoundedCornerShape(percent = 50)
@@ -69,7 +71,7 @@ fun KalarasTheme(gelap: Boolean, content: @Composable () -> Unit) {
         colorScheme = warna,
         typography = Typography,
         shapes = Shapes(
-            extraSmall = Bentuk.sm,
+            extraSmall = Bentuk.xs,
             small = Bentuk.sm,
             medium = Bentuk.md,
             large = Bentuk.lg,

@@ -25,7 +25,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-private const val CATATAN_MAKS = 4
+private const val CATATAN_MAKS = 3
 
 /** Shorter gaps stay unnamed on the ruler. */
 private const val CELAH_TAMPIL_JAM = 1.0

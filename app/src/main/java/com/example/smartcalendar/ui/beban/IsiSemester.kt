@@ -24,7 +24,9 @@ import com.example.smartcalendar.engine.kategori
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
 import com.example.smartcalendar.ui.komponen.LatarLanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
+import com.example.smartcalendar.ui.komponen.RUANG_PEMANDANGAN
 import com.example.smartcalendar.ui.komponen.Teras
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.label
@@ -39,14 +41,14 @@ private const val PEKAN_DIJAGA = 3
 internal fun IsiSemester(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepala: @Composable () -> Unit) {
     val dipilih = ui.semester.indexOfFirst { it.awal == ui.mingguSemester }
     if (dipilih < 0) {
-        LatarLanskap(Modifier.fillMaxWidth()) {
+        LatarLanskap(Pemandangan.RINJANI, Modifier.fillMaxWidth()) {
             Column {
                 kepala()
                 Text(
                     "Peta muncul setelah ada kegiatan di kalender.",
                     style = MaterialTheme.typography.titleMedium,
                     color = Warna.ink,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = RUANG_PEMANDANGAN),
                 )
             }
         }
@@ -54,6 +56,7 @@ internal fun IsiSemester(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepala
     }
     val minggu = ui.semester[dipilih]
     Lanskap(
+        Pemandangan.RINJANI,
         teras = ui.semester.mapIndexed { urutan, isi ->
             Teras(
                 nilai = isi.skor.toDouble(),
@@ -69,7 +72,7 @@ internal fun IsiSemester(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepala
         maksimum = SKOR_PENUH,
         tinggi = 230.dp,
         penghuni = ui.pet?.let {
-            PenghuniLanskap(kategori(minggu.skor).suasana(), "Kapibara di minggu ${dipilih + 1}. Buka minggu ini") {
+            PenghuniLanskap(kategori(minggu.skor).suasana(), "Laras di minggu ${dipilih + 1}. Buka minggu ini") {
                 onEvent(BebanEvent.BukaMinggu(minggu.awal))
             }
         },

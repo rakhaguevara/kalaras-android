@@ -62,7 +62,7 @@ internal fun AcaraBarengRoute(onSelesai: () -> Unit, tampilkanPesan: TampilkanPe
 internal fun AcaraBarengScreen(ui: GrupUiState, onEvent: (GrupEvent) -> Unit, onKembali: () -> Unit) {
     val grup = ui.grup
     Column(Modifier.fillMaxSize().imePadding()) {
-        Column(Modifier.fillMaxWidth().background(Warna.biru).statusBarsPadding()) {
+        Column(Modifier.fillMaxWidth().background(Warna.langit).statusBarsPadding()) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onKembali) { Icon(Ikon.Kiri, contentDescription = "Kembali", tint = Warna.ink) }
                 Text(

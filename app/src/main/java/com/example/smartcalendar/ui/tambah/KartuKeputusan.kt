@@ -20,6 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.HasilSimulasi
 import com.example.smartcalendar.engine.SlotAlternatif
+import com.example.smartcalendar.R
+import com.example.smartcalendar.engine.Keputusan
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.ikon
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.status
@@ -57,6 +60,14 @@ internal fun KartuKeputusan(
     }
 }
 
+/** A clash shocks her; otherwise she follows the verdict. */
+private fun HasilSimulasi.gambarLaras(): Int = when {
+    bentrokDraf.isNotEmpty() -> R.drawable.laras_bentrok
+    keputusan == Keputusan.AMAN -> R.drawable.laras_berhasil
+    keputusan == Keputusan.BISA_DENGAN_SYARAT -> R.drawable.laras_mikir
+    else -> R.drawable.laras_overload
+}
+
 @Composable
 private fun KartuRingkasanKeputusan(hasil: HasilSimulasi, ringkasan: String?) {
     val status = hasil.keputusan.status()
@@ -89,13 +100,15 @@ private fun KartuRingkasanKeputusan(hasil: HasilSimulasi, ringkasan: String?) {
             Text(
                 "Perkiraan",
                 modifier = Modifier
-                    .clip(Bentuk.sm)
+                    .clip(Bentuk.xs)
                     .background(Warna.surface)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.labelMedium,
                 color = Warna.ink,
             )
         }
+
+        Laras(hasil.gambarLaras(), Modifier.align(Alignment.CenterHorizontally).size(140.dp))
 
         ringkasan?.let {
             Text(

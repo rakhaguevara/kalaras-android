@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.smartcalendar.engine.angkaJam
 import com.example.smartcalendar.ui.komponen.KartuMap
@@ -28,7 +27,6 @@ internal fun HeaderKalender(minggu: String, ringkasan: String) {
         Text(
             minggu,
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.SemiBold,
             color = Warna.ink,
         )
 

@@ -1,6 +1,7 @@
 package com.example.smartcalendar.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,35 +27,39 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import com.example.smartcalendar.engine.SuasanaPet
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.R
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
 import com.example.smartcalendar.ui.theme.Bentuk
+import com.example.smartcalendar.ui.theme.Palet
 import com.example.smartcalendar.ui.theme.Warna
 import kotlinx.coroutines.launch
 
-private data class Halaman(val judul: String, val isi: String, val suasana: SuasanaPet)
+/** [latar] picks the flat color behind the picture, from the theme in use. */
+private data class Halaman(
+    val judul: String,
+    val isi: String,
+    @DrawableRes val gambar: Int,
+    val latar: Palet.() -> Color,
+)
 
 private val HALAMAN = listOf(
-    Halaman(
-        judul = "Semua jadwalmu di satu tempat",
-        isi = "Kuliah, organisasi, kerja, dan tugas terlihat dalam satu kalender.",
-        suasana = SuasanaPet.SEGAR,
-    ),
-    Halaman(
-        judul = "Cek dulu sebelum bilang iya",
-        isi = "Lihat apakah kegiatan baru bentrok dengan jadwalmu.",
-        suasana = SuasanaPet.BIASA,
-    ),
-    Halaman(
-        judul = "Tahu kapan minggumu penuh",
-        isi = "Geser jadwal sebelum semuanya menumpuk.",
-        suasana = SuasanaPet.MENGANTUK,
-    ),
+    Halaman("Halo, aku Laras", "Aku bantu kamu mengatur kuliah, organisasi, kerja, dan tugas.",
+        R.drawable.laras_onboarding_1) { langit },
+    Halaman("Semua jadwalmu di satu tempat", "Satu kalender untuk semua kegiatan, lengkap dengan tenggatnya.",
+        R.drawable.laras_onboarding_2) { tahapAkanDatang },
+    Halaman("Istirahat ikut dihitung", "Jam tidur dan jeda antarkegiatan masuk ke hitungan bebanmu.",
+        R.drawable.laras_onboarding_3) { tahapBerjalan },
+    Halaman("Cek dulu sebelum bilang iya", "Lihat apakah kegiatan baru bentrok dengan jadwalmu.",
+        R.drawable.laras_onboarding_4) { tahapSelesai },
+    Halaman("Diingatkan sebelum tenggat", "Tugas yang belum punya waktu pengerjaan akan aku ingatkan.",
+        R.drawable.laras_onboarding_5) { catatanTempel.first().first },
+    Halaman("Siap mulai?", "Geser jadwal sebelum semuanya menumpuk.", R.drawable.laras_onboarding_6) { langit },
 )
 
 @Composable
@@ -93,13 +100,24 @@ fun OnboardingScreen(onSelesai: () -> Unit) {
     }
 }
 
-/** The land fills the top of the page, up to the status bar; the text scrolls with it when it is large. */
+/** The picture fills the top of the page, up to the status bar; the text scrolls with it when it is large. */
 @Composable
 private fun IsiHalaman(halaman: Halaman) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val tinggiLanskap = maxHeight * 0.64f
+        val tinggiGambar = maxHeight * 0.62f
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PanggungKapibara(halaman.suasana, Modifier.fillMaxWidth().height(tinggiLanskap), lebar = 190.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(tinggiGambar)
+                    .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
+                    .background(halaman.latar(Warna))
+                    .statusBarsPadding()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Laras(halaman.gambar, Modifier.fillMaxSize())
+            }
             Text(
                 halaman.judul,
                 style = MaterialTheme.typography.headlineLarge,

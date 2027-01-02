@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.Acara
 import com.example.smartcalendar.engine.Bentrok
 import com.example.smartcalendar.engine.RincianSkor
@@ -31,6 +32,7 @@ import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KakiStatus
 import com.example.smartcalendar.ui.komponen.KartuJadwal
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.panjang
@@ -158,7 +160,7 @@ internal fun DaftarTimeline(
 /** Blue rail on the left, with a dot where an event starts. */
 @Composable
 private fun BarisRel(titik: Boolean, isi: @Composable () -> Unit) {
-    val warna = Warna.biru
+    val warna = Warna.langit
     Box(
         Modifier
             .fillMaxWidth()
@@ -247,11 +249,17 @@ internal fun TeksKosong(filter: Filter, tidakAdaAcaraMingguIni: Boolean) {
         Filter.DRAF -> "Tidak ada draf di hari ini."
     }
 
-    Text(
-        teks,
-        style = MaterialTheme.typography.bodyMedium,
-        color = Warna.onSurfaceMuted,
-    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (filter == Filter.SEMUA) {
+            val gambar = if (tidakAdaAcaraMingguIni) R.drawable.laras_kosong else R.drawable.laras_lega
+            Laras(gambar, Modifier.size(150.dp))
+        }
+        Text(
+            teks,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Warna.onSurfaceMuted,
+        )
+    }
 }
 
 @Composable
@@ -261,7 +269,7 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .timbulBulat(Warna.background, 12.dp)
+            .timbulBulat(Warna.background, 20.dp)
             .clip(Bentuk.lg)
             .background(Warna.background)
             .then(if (bentrok) Modifier.border(1.5.dp, Warna.caution, Bentuk.lg) else Modifier)
@@ -303,7 +311,7 @@ internal fun KartuAcaraMinggu(acara: Acara, zona: ZoneId, bentrok: Boolean, onCl
         Text(
             acara.kategori.label,
             modifier = Modifier
-                .clip(Bentuk.sm)
+                .clip(Bentuk.xs)
                 .background(warnaKategori.isi)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelMedium,
@@ -382,7 +390,7 @@ private fun KartuAcaraTimeline(acara: Acara, zona: ZoneId, bentrok: Boolean, onC
                 Text(
                     acara.kategori.label,
                     modifier = Modifier
-                        .clip(Bentuk.sm)
+                        .clip(Bentuk.xs)
                         .background(warnaKategori.isi)
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,

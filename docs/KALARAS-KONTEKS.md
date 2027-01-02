@@ -18,7 +18,7 @@ Ringkasan satu halaman supaya chat lain di project Arka langsung tahu keadaan te
 ## Android per 2 Januari 2027
 - Berjalan dengan data demo dan respons AI tersimpan. Login (email, Google, nomor HP) sudah dipasang; penyimpanan data akun, Supabase, dan panggilan AI nyata belum.
 - Sudah ada: Beranda berlanskap, Beban (minggu, semester, review), Tugas dan baca poster contoh, Grup dan ajakan, widget, pengingat deadline lokal, tema terang dan gelap.
-- Keputusan pemilik (2 Januari 2027): kapibara, gunung, awan, rumput, folder, dan bar kalender bertampilan 3D. Model ada di `aset3d/`, dibuat dengan Sculta.
+- Keputusan pemilik (2 Januari 2027, menggantikan aset 3D di hari yang sama): seluruh tampilan Android mengikuti gaya maskot Laras. Aturannya di DESIGN-ANDROID.
 - Keadaan tiap fitur F1 sampai F17 ada di PRD, bagian "Keadaan versi Android".
 
 ## Fitur yang berubah

@@ -38,9 +38,9 @@ class BebanWidget : WidgetKalaras() {
                 ruang = LocalSize.current.height - TINGGI_KEPALA * besarHuruf,
             )
             Column(GlanceModifier.padding(start = 14.dp, top = 10.dp)) {
-                Teks("Beban hari ini", ukuran = 12.sp, warna = warna { onBiruMuted }, baris = 1)
+                Teks("Beban hari ini", ukuran = 12.sp, warna = warna { onLangitMuted }, baris = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Judul(rincian.skor.toString(), ukuran = 38)
+                    Judul(rincian.skor.toString(), ukuran = 32)
                     Teks(
                         rincian.kategori.label,
                         ukuran = 14.sp,

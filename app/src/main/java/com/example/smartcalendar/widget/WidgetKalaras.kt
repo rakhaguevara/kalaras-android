@@ -85,7 +85,7 @@ private fun BelumMasuk() {
     }
 }
 
-private val LocalTema = staticCompositionLocalOf { Tema.PERANGKAT }
+internal val LocalTema = staticCompositionLocalOf { Tema.PERANGKAT }
 
 /** A palette color for a widget: fixed to the theme chosen in the app, or switched by the launcher. */
 @Composable

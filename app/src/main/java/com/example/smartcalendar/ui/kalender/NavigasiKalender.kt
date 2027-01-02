@@ -155,8 +155,8 @@ internal fun NavigasiMinggu(ui: KalenderUiState, onGeser: (Int) -> Unit, onHariI
 @Composable
 internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
     Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().padding(bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         (0L..6L).forEach { offset ->
             val tanggal = ui.awal.plusDays(offset)
@@ -167,13 +167,13 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .timbulBulat(if (dipilih) Warna.primaryContainer else Warna.surface, 12.dp)
-                    .clip(Bentuk.lg)
+                    .timbulBulat(if (dipilih) Warna.primaryContainer else Warna.surface, 8.dp)
+                    .clip(Bentuk.sm)
                     .background(if (dipilih) Warna.primaryContainer else Warna.surface)
                     .clickable(role = Role.Tab) {
                         onPilih(tanggal)
                     }
-                    .padding(vertical = 8.dp)
+                    .padding(top = 8.dp)
                     .semantics {
                         selected = dipilih
                         contentDescription = buildString {
@@ -200,7 +200,7 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
                                 Modifier.border(
                                     1.5.dp,
                                     Warna.primary,
-                                    Bentuk.sm,
+                                    Bentuk.xs,
                                 )
                             } else {
                                 Modifier
@@ -227,11 +227,13 @@ internal fun JalurHari(ui: KalenderUiState, onPilih: (LocalDate) -> Unit) {
 internal fun PenandaBeban(rincian: RincianSkor) {
     val status = rincian.kategori.warna()
 
+    // Full width: the tile's own corners round it.
     Row(
         Modifier
-            .clip(Bentuk.sm)
+            .fillMaxWidth()
             .background(status.wadah)
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .padding(vertical = 5.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

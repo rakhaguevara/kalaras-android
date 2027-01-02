@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.example.smartcalendar.R
 import com.example.smartcalendar.engine.StatusTugas
 import com.example.smartcalendar.engine.TahapTugas
 import com.example.smartcalendar.engine.Tugas
@@ -49,6 +50,7 @@ import com.example.smartcalendar.engine.tahap
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.KartuMap
 import com.example.smartcalendar.ui.komponen.KartuPermukaan
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -77,6 +79,13 @@ private val TahapTugas.warna: Color
 @Composable
 internal fun GarisWaktu(state: TugasUiState, onEvent: (TugasEvent) -> Unit, onPecah: (String) -> Unit) {
     if (state.blok.isEmpty()) {
+        val tuntas = state.menunggu.isEmpty() && state.selesai.isNotEmpty()
+        val gambar = when {
+            !state.adaTugas -> R.drawable.laras_kosong
+            tuntas -> R.drawable.laras_pesta
+            else -> R.drawable.laras_lega
+        }
+        Laras(gambar, Modifier.fillMaxWidth().height(170.dp).padding(top = 12.dp))
         Text(
             if (state.adaTugas) "Belum ada waktu mengerjakan tugas di hari ini." else "Belum ada tugas.",
             style = MaterialTheme.typography.bodyLarge,
@@ -173,7 +182,7 @@ private fun PanahBuka(terbuka: Boolean) {
 @Composable
 private fun TandaPeringatan(teks: String, modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(Bentuk.sm).background(Warna.cautionContainer).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier.clip(Bentuk.xs).background(Warna.cautionContainer).padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

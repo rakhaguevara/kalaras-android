@@ -22,6 +22,7 @@ import com.example.smartcalendar.ui.komponen.BatasLanskap
 import com.example.smartcalendar.ui.komponen.ChipBeban
 import com.example.smartcalendar.ui.komponen.Ikon
 import com.example.smartcalendar.ui.komponen.Lanskap
+import com.example.smartcalendar.ui.komponen.Pemandangan
 import com.example.smartcalendar.ui.komponen.PenghuniLanskap
 import com.example.smartcalendar.ui.komponen.label
 import com.example.smartcalendar.ui.komponen.rentangMingguTanpaTahun
@@ -55,6 +56,7 @@ internal fun IsiMinggu(
 private fun LanskapMinggu(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepala: @Composable () -> Unit) {
     val harian = ui.analisis.harian
     Lanskap(
+        Pemandangan.BROMO,
         teras = harian.map { hari ->
             terasHari(hari.tanggal, hari.skor.toDouble(), hari.kategori, "skor ${hari.skor}, ${hari.kategori.label}")
         },
@@ -63,7 +65,7 @@ private fun LanskapMinggu(ui: BebanUiState, onEvent: (BebanEvent) -> Unit, kepal
         maksimum = SKOR_PENUH,
         tinggi = 214.dp,
         penghuni = ui.pet?.let { pet ->
-            PenghuniLanskap(pet.suasana, "Kapibara ${pet.suasana.label}. Cara hitung skor") {
+            PenghuniLanskap(pet.suasana, "Laras ${pet.suasana.label}. Cara hitung skor") {
                 onEvent(BebanEvent.BukaRincian(ui.tanggalDipilih))
             }
         },

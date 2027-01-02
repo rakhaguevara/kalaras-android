@@ -134,7 +134,7 @@ private fun KartuSesi(form: FormDraf, tanggal: LocalDate) {
                     Text(
                         text = kategori.label,
                         modifier = Modifier
-                            .clip(Bentuk.sm)
+                            .clip(Bentuk.xs)
                             .background(kategori.warna().isi)
                             .padding(
                                 horizontal = 10.dp,

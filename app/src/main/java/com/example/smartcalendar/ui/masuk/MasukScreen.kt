@@ -32,9 +32,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.smartcalendar.engine.SuasanaPet
+import com.example.smartcalendar.R
 import com.example.smartcalendar.mvvm.KumpulkanEfek
-import com.example.smartcalendar.ui.komponen.PanggungKapibara
+import com.example.smartcalendar.ui.komponen.PanggungLaras
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.komponen.TombolTeks
 import com.example.smartcalendar.ui.komponen.TombolUtama
@@ -91,7 +91,7 @@ internal fun MasukScreen(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
 // Halaman masuk
 @Composable
 private fun HalamanMasuk(state: MasukUiState, onEvent: (MasukEvent) -> Unit) {
-    PanggungKapibara(SuasanaPet.SEGAR, Modifier.fillMaxWidth().height(180.dp).clip(Bentuk.lg), lebar = 120.dp)
+    PanggungLaras(R.drawable.laras_sapa, Modifier.fillMaxWidth().height(200.dp).clip(Bentuk.lg), 150.dp)
     Judul("Masuk")
     KolomEmail(state.email, onEvent)
     KolomSandi("Kata sandi", state.sandi, { onEvent(MasukEvent.IsiSandi(it)) }, onSelesai = {
@@ -223,7 +223,7 @@ private fun Pesan(state: MasukUiState) {
     Text(
         teks,
         style = MaterialTheme.typography.bodyMedium,
-        color = if (state.galat != null) Warna.alert else Warna.safe,
+        color = if (state.galat != null) Warna.alert else Warna.onSafeContainer,
     )
 }
 

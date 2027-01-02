@@ -74,12 +74,12 @@ class KalenderWidget : WidgetKalaras() {
 @Composable
 private fun KepalaBulan(keadaan: Keadaan, jam: Jam) {
     val hariIni = jam.hariIni()
-    Langit(GlanceModifier.fillMaxWidth().height(TINGGI_KEPALA).background(warna { biru })) {
+    Box(GlanceModifier.fillMaxWidth().height(TINGGI_KEPALA).background(warna { langit })) {
         Box(GlanceModifier.fillMaxSize().padding(start = 14.dp), contentAlignment = Alignment.CenterStart) {
-            Judul(hariIni.bulanTahun(), ukuran = 22)
+            Judul(hariIni.bulanTahun(), ukuran = 18)
         }
         Box(GlanceModifier.fillMaxSize().padding(end = 14.dp), contentAlignment = Alignment.BottomEnd) {
-            KapibaraWidget(keadaanPet(keadaan.kalender, hariIni, keadaan.profil).suasana)
+            LarasWidget(keadaanPet(keadaan.kalender, hariIni, keadaan.profil).suasana)
         }
     }
 }

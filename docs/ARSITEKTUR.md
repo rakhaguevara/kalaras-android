@@ -15,7 +15,6 @@ app/       aplikasinya
   pengingat/ notifikasi deadline dan pekerja latar (WorkManager)
   widget/    widget layar utama (Glance)
   di/        Modul.kt, tempat semua objek dirakit
-aset3d/     model 3D dan skrip pembuat PNG (node aset3d/buat.mjs), di luar build Gradle
 ```
 
 Di disk, isi `app/` ada di `app/src/main/java/com/example/smartcalendar/`.

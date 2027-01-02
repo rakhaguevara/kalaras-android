@@ -47,7 +47,7 @@ internal fun KartuPenjelasan(penjelasan: Penjelasan) {
         Text(
             "Penjelasan AI",
             modifier = Modifier
-                .clip(Bentuk.sm)
+                .clip(Bentuk.xs)
                 .background(Warna.surface.copy(alpha = 0.75f))
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -111,7 +111,7 @@ internal fun KartuUmpanBalik(koreksi: Koreksi?, onKoreksi: (Koreksi) -> Unit) {
             )
 
             ChipPilih(
-                teks = "👎 Terlalu ketat",
+                teks = "Terlalu ketat",
                 terpilih = koreksi == Koreksi.TERLALU_KETAT,
                 onClick = {
                     onKoreksi(Koreksi.TERLALU_KETAT)
@@ -120,7 +120,7 @@ internal fun KartuUmpanBalik(koreksi: Koreksi?, onKoreksi: (Koreksi) -> Unit) {
             )
 
             ChipPilih(
-                teks = "👍 Terlalu longgar",
+                teks = "Terlalu longgar",
                 terpilih = koreksi == Koreksi.TERLALU_LONGGAR,
                 onClick = {
                     onKoreksi(Koreksi.TERLALU_LONGGAR)

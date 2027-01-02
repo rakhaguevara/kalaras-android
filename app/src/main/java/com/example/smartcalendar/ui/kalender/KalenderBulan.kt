@@ -184,7 +184,7 @@ private fun AngkaTanggal(
                 width = 40.dp,
                 height = 42.dp,
             )
-            .then(if (dipilih) Modifier.timbulBulat(Warna.primary, 10.dp, tebal = 3.dp) else Modifier)
+            .then(if (dipilih) Modifier.timbulBulat(Warna.primary, 16.dp, tebal = 3.dp) else Modifier)
             .clip(Bentuk.md)
             .background(
                 when {

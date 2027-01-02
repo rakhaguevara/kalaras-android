@@ -80,6 +80,16 @@ fun Tugas.tenggatTeks(zona: ZoneId, sekarang: Instant): String {
     return if (status == StatusTugas.BELUM && !deadline.isAfter(sekarang)) "Lewat tenggat $hari" else "Tenggat $hari"
 }
 
+/** The date on a task note; "Hari ini" only when the deadline really is today. */
+fun Tugas.tenggatRingkas(zona: ZoneId, sekarang: Instant): String {
+    val hari = deadline.tanggal(zona)
+    return when {
+        !deadline.isAfter(sekarang) -> "Lewat ${hari.panjang()}"
+        hari == sekarang.tanggal(zona) -> "Hari ini, ${deadline.jamTeks(zona)}"
+        else -> hari.panjang()
+    }
+}
+
 val Prioritas.label: String
     get() = when (this) {
         Prioritas.TINGGI -> "Tinggi"

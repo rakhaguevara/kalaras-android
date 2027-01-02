@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,10 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.example.smartcalendar.BuildConfig
+import com.example.smartcalendar.R
 import com.example.smartcalendar.data.Jam
 import com.example.smartcalendar.data.KalenderRepository
 import com.example.smartcalendar.pengingat.tampilkanPengingat
 import com.example.smartcalendar.ui.komponen.BarisSaklar
+import com.example.smartcalendar.ui.komponen.Laras
 import com.example.smartcalendar.ui.komponen.TombolSekunder
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.widget.BebanWidgetReceiver
@@ -58,6 +61,8 @@ internal fun IsiPengingat(aktif: Boolean, onEvent: (ProfilEvent) -> Unit) {
     }
     val mintaIzin = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { nyalakan() }
 
+    val gambar = if (aktif) R.drawable.laras_dukung else R.drawable.laras_memohon
+    Laras(gambar, Modifier.fillMaxWidth().height(140.dp))
     BarisSaklar("Pengingat tenggat", "Saat tenggat tinggal 2 hari dan belum ada waktu kerja", aktif) { nyala ->
         when {
             !nyala -> onEvent(ProfilEvent.AturPengingat(false))

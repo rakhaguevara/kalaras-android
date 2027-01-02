@@ -200,7 +200,7 @@ private fun KepalaDetail(kejadian: Acara, onTutup: () -> Unit) {
             Text(
                 kejadian.kategori.label,
                 modifier = Modifier
-                    .clip(Bentuk.sm)
+                    .clip(Bentuk.xs)
                     .background(warnaKategori.isi)
                     .padding(
                         horizontal = 12.dp,

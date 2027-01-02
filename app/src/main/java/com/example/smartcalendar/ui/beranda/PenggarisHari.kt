@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +31,8 @@ import com.example.smartcalendar.engine.Rentang
 import com.example.smartcalendar.ui.komponen.durasiTeks
 import com.example.smartcalendar.ui.komponen.jamTeks
 import com.example.smartcalendar.ui.komponen.rentangJam
-import com.example.smartcalendar.ui.komponen.timbul
+import com.example.smartcalendar.ui.komponen.timbulBulat
+import com.example.smartcalendar.ui.theme.Bentuk
 import com.example.smartcalendar.ui.theme.Warna
 import com.example.smartcalendar.ui.theme.warna
 import java.time.Duration
@@ -87,8 +89,12 @@ internal fun PenggarisHari(
                 ringkas = tinggi < tinggiJam * 0.95f,
                 onClick = { onBuka(isi) },
                 modifier = Modifier
-                    .offset(lebarJam + lebar * lajur.urutan, tinggiJam * (isi.mulai.jamKe() - dari))
-                    .size(lebar - if (lajur.jumlah > 1) 2.dp else 0.dp, tinggi - 1.dp),
+                    .offset(lebarJam + lebar * lajur.urutan, tinggiJam * (isi.mulai.jamKe() - dari) + 2.dp)
+                    // 8 dp less: 2 above, 4 for the edge under the block, 2 below. Short ones keep one line of text.
+                    .size(
+                        lebar - if (lajur.jumlah > 1) 6.dp else 0.dp,
+                        maxOf(tinggi - 8.dp, minOf(tinggi - 1.dp, 22.dp)),
+                    ),
             )
         }
     }
@@ -112,14 +118,21 @@ private fun GarisJam(jam: Int, atas: Dp, lebarJam: Dp) {
 @Composable
 private fun LabelKosong(kosong: Rentang, modifier: Modifier) {
     Box(modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
-        Text("Kosong ${durasiTeks(kosong.jam)}", style = MaterialTheme.typography.labelLarge, color = Warna.safe)
+        Text(
+            "Kosong ${durasiTeks(kosong.jam)}",
+            style = MaterialTheme.typography.labelLarge,
+            color = Warna.onSafeContainer,
+        )
     }
 }
 
 @Composable
 private fun BlokHari(acara: Acara, zona: ZoneId, ringkas: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val warna = acara.kategori.warna().garis
     val dasar = modifier
-        .timbul(acara.kategori.warna().garis)
+        .timbulBulat(warna, 8.dp)
+        .clip(Bentuk.sm)
+        .background(warna)
         .clickable(role = Role.Button, onClick = onClick)
     if (ringkas) {
         Row(

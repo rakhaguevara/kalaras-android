@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bukit depan, datar; warnanya diberi tint dari palet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="200dp"
+    android:viewportWidth="360"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0 128C48 84 112 88 160 128C196 96 262 82 304 118C324 104 346 104 360 112V200H0Z" />
+</vector>
